@@ -104,6 +104,13 @@ export const api = {
   }
 };
 
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertProvider = z.infer<typeof insertProviderSchema>;
+export type InsertService = z.infer<typeof insertServiceSchema>;
+export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type InsertProduct = z.infer<typeof insertProductSchema>;
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
+
 export function buildUrl(path: string, params?: Record<string, string | number>): string {
   let url = path;
   if (params) {

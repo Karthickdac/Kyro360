@@ -125,7 +125,9 @@ export async function registerRoutes(
           password: "password", // In real app, hash this
           role: "admin",
           name: "Admin User",
-          email: "admin@example.com"
+          email: "admin@example.com",
+          firstName: "Admin",
+          lastName: "User"
       });
       
       const providerUser = await storage.createUser({
@@ -133,7 +135,9 @@ export async function registerRoutes(
           password: "password",
           role: "provider",
           name: "John Doe CCTV",
-          email: "john@example.com"
+          email: "john@example.com",
+          firstName: "John",
+          lastName: "Doe"
       });
       
       const providerProfile = await storage.createProvider({
@@ -165,7 +169,9 @@ export async function registerRoutes(
           password: "password",
           role: "customer",
           name: "Alice Smith",
-          email: "alice@example.com"
+          email: "alice@example.com",
+          firstName: "Alice",
+          lastName: "Smith"
       });
 
       await storage.createProduct({
