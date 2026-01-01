@@ -9,11 +9,22 @@ export const errorSchemas = {
 
 export const api = {
   users: {
-    // Auth handled by passport/session, but we might want profile info
     me: {
       method: 'GET' as const,
       path: '/api/user',
       responses: { 200: z.any() } 
+    },
+    sendOtp: {
+      method: 'POST' as const,
+      path: '/api/auth/otp/send',
+      input: z.object({ phoneNumber: z.string() }),
+      responses: { 200: z.object({ success: z.boolean(), message: z.string() }) }
+    },
+    verifyOtp: {
+      method: 'POST' as const,
+      path: '/api/auth/otp/verify',
+      input: z.object({ phoneNumber: z.string(), otp: z.string() }),
+      responses: { 200: z.any() }
     }
   },
   providers: {

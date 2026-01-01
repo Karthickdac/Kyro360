@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { setupAuth } from "./replit_integrations/auth";
+import { pingSMS } from "./pingsms";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -11,6 +12,61 @@ export async function registerRoutes(
 ): Promise<Server> {
   // Auth setup
   setupAuth(app);
+
+  // OTP Routes
+  app.post(api.users.sendOtp.path, async (req, res) => {
+    try {
+      const { phoneNumber } = api.users.sendOtp.input.parse(req.body);
+      let user = await storage.getUserByPhone(phoneNumber);
+      
+      if (!user) {
+        user = await storage.createUser({
+          phoneNumber,
+          username: `user_${phoneNumber}`,
+          role: "customer"
+        });
+      }
+
+      const otp = pingSMS.generateOTP();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
+
+      await storage.updateUser(user.id, {
+        otp,
+        otpExpiresAt: expiresAt
+      });
+
+      const result = await pingSMS.sendOTP(phoneNumber, otp);
+      if (result.success) {
+        res.json({ success: true, message: "OTP sent successfully" });
+      } else {
+        res.status(500).json({ success: false, message: "Failed to send OTP" });
+      }
+    } catch (err) {
+      res.status(400).json({ message: "Invalid request" });
+    }
+  });
+
+  app.post(api.users.verifyOtp.path, async (req, res) => {
+    try {
+      const { phoneNumber, otp } = api.users.verifyOtp.input.parse(req.body);
+      const user = await storage.getUserByPhone(phoneNumber);
+
+      if (!user || user.otp !== otp || !user.otpExpiresAt || user.otpExpiresAt < new Date()) {
+        return res.status(400).json({ message: "Invalid or expired OTP" });
+      }
+
+      // Clear OTP
+      await storage.updateUser(user.id, { otp: null, otpExpiresAt: null });
+
+      // Log user in
+      req.login({ claims: { sub: user.id } }, (err) => {
+        if (err) return res.status(500).json({ message: "Login failed" });
+        res.json(user);
+      });
+    } catch (err) {
+      res.status(400).json({ message: "Invalid request" });
+    }
+  });
 
   // API Routes
   
