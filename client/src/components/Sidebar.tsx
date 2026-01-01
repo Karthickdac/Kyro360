@@ -53,7 +53,7 @@ export function Sidebar({ className }: SidebarProps) {
           <div className="bg-primary/10 p-2 rounded-lg">
             <Shield className="w-6 h-6 text-primary" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground font-display">SecureView</h1>
+          <h1 className="text-xl font-bold tracking-tight text-foreground font-display">Kyro 360</h1>
         </div>
 
         <div className="space-y-1">
