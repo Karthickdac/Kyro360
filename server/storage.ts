@@ -1,38 +1,173 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import {
+  users, providers, services, leads, products, orders, orderItems,
+  type User, type InsertUser, type Provider, type InsertProvider, type Service, type InsertService,
+  type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder
+} from "@shared/schema";
+import { eq, ilike, and, desc } from "drizzle-orm";
 
 export interface IStorage {
+  // User & Auth
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+
+  // Providers
+  getProvider(id: number): Promise<Provider | undefined>;
+  getProviderByUserId(userId: string): Promise<Provider | undefined>;
+  getProviders(search?: string): Promise<Provider[]>;
+  createProvider(provider: InsertProvider): Promise<Provider>;
+  updateProvider(id: number, updates: Partial<InsertProvider>): Promise<Provider>;
+
+  // Services
+  getServices(providerId?: number, category?: string): Promise<Service[]>;
+  createService(service: InsertService): Promise<Service>;
+
+  // Leads
+  getLeads(role?: string, userId?: string): Promise<Lead[]>; // Role based filtering
+  getLead(id: number): Promise<Lead | undefined>;
+  createLead(lead: InsertLead): Promise<Lead>;
+  updateLead(id: number, updates: Partial<Lead>): Promise<Lead>;
+
+  // Products & Orders
+  getProducts(): Promise<Product[]>;
+  createProduct(product: InsertProduct): Promise<Product>;
+  createOrder(userId: string, items: { productId: number, quantity: number }[]): Promise<Order>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values(user).returning();
+    return newUser;
+  }
+
+  async getProvider(id: number): Promise<Provider | undefined> {
+    const [provider] = await db.select().from(providers).where(eq(providers.id, id));
+    return provider;
+  }
+
+  async getProviderByUserId(userId: string): Promise<Provider | undefined> {
+    const [provider] = await db.select().from(providers).where(eq(providers.userId, userId));
+    return provider;
+  }
+
+  async getProviders(search?: string): Promise<Provider[]> {
+    if (search) {
+      // Join with users to search by name/bio
+       return await db.select({
+         id: providers.id,
+         userId: providers.userId,
+         bio: providers.bio,
+         rating: providers.rating,
+         isAvailable: providers.isAvailable,
+         subscriptionActive: providers.subscriptionActive
+       })
+       .from(providers)
+       .innerJoin(users, eq(providers.userId, users.id))
+       .where(ilike(users.username, `%${search}%`));
+    }
+    return await db.select().from(providers);
+  }
+
+  async createProvider(provider: InsertProvider): Promise<Provider> {
+    const [newProvider] = await db.insert(providers).values(provider).returning();
+    return newProvider;
+  }
+
+  async updateProvider(id: number, updates: Partial<InsertProvider>): Promise<Provider> {
+    const [updated] = await db.update(providers).set(updates).where(eq(providers.id, id)).returning();
+    return updated;
+  }
+
+  async getServices(providerId?: number, category?: string): Promise<Service[]> {
+    const conditions = [];
+    if (providerId) conditions.push(eq(services.providerId, providerId));
+    if (category) conditions.push(eq(services.category, category));
+
+    if (conditions.length > 0) {
+      return await db.select().from(services).where(and(...conditions));
+    }
+    return await db.select().from(services);
+  }
+
+  async createService(service: InsertService): Promise<Service> {
+    const [newService] = await db.insert(services).values(service).returning();
+    return newService;
+  }
+
+  async getLeads(role?: string, userId?: string): Promise<Lead[]> {
+    if (role === 'customer' && userId) {
+      return await db.select().from(leads).where(eq(leads.customerId, userId)).orderBy(desc(leads.createdAt));
+    }
+    if (role === 'provider' && userId) {
+      // Get provider profile first
+      const provider = await this.getProviderByUserId(userId);
+      if (!provider) return [];
+      return await db.select().from(leads).where(eq(leads.providerId, provider.id)).orderBy(desc(leads.createdAt));
+    }
+    // Admin sees all
+    return await db.select().from(leads).orderBy(desc(leads.createdAt));
+  }
+
+  async getLead(id: number): Promise<Lead | undefined> {
+    const [lead] = await db.select().from(leads).where(eq(leads.id, id));
+    return lead;
+  }
+
+  async createLead(lead: InsertLead): Promise<Lead> {
+    const [newLead] = await db.insert(leads).values(lead).returning();
+    return newLead;
+  }
+
+  async updateLead(id: number, updates: Partial<Lead>): Promise<Lead> {
+    const [updated] = await db.update(leads).set(updates).where(eq(leads.id, id)).returning();
+    return updated;
+  }
+
+  async getProducts(): Promise<Product[]> {
+    return await db.select().from(products);
+  }
+
+  async createProduct(product: InsertProduct): Promise<Product> {
+    const [newProduct] = await db.insert(products).values(product).returning();
+    return newProduct;
+  }
+
+  async createOrder(userId: string, items: { productId: number, quantity: number }[]): Promise<Order> {
+    // Calculate total (mock for now, assume 100 per item if not fetching)
+    // Real impl would fetch product prices.
+    let total = 0;
+    for (const item of items) {
+       const [prod] = await db.select().from(products).where(eq(products.id, item.productId));
+       if (prod) total += Number(prod.price) * item.quantity;
+    }
+
+    const [order] = await db.insert(orders).values({
+      userId,
+      status: "completed",
+      total: String(total)
+    }).returning();
+
+    for (const item of items) {
+      await db.insert(orderItems).values({
+        orderId: order.id,
+        productId: item.productId,
+        quantity: item.quantity
+      });
+    }
+
+    return order;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

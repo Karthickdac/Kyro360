@@ -1,18 +1,128 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, numeric, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
+import { users, sessions } from "./models/auth";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export { users, sessions };
+
+export const providers = pgTable("providers", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  bio: text("bio"),
+  rating: numeric("rating").default("0"),
+  isAvailable: boolean("is_available").default(true),
+  subscriptionActive: boolean("subscription_active").default(false),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const services = pgTable("services", {
+  id: serial("id").primaryKey(),
+  providerId: integer("provider_id").references(() => providers.id).notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  price: numeric("price").notNull(),
+  category: text("category").notNull(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
+export const leads = pgTable("leads", {
+  id: serial("id").primaryKey(),
+  customerId: varchar("customer_id").references(() => users.id).notNull(),
+  providerId: integer("provider_id").references(() => providers.id), // Nullable for unassigned
+  status: text("status").notNull().default("new"), // new, assigned, in_progress, completed
+  description: text("description").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const products = pgTable("products", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  price: numeric("price").notNull(),
+  imageUrl: text("image_url"),
+});
+
+export const orders = pgTable("orders", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(), // Provider buying
+  status: text("status").notNull().default("pending"),
+  total: numeric("total").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const orderItems = pgTable("order_items", {
+  id: serial("id").primaryKey(),
+  orderId: integer("order_id").references(() => orders.id).notNull(),
+  productId: integer("product_id").references(() => products.id).notNull(),
+  quantity: integer("quantity").notNull(),
+});
+
+// Relations
+export const usersRelations = relations(users, ({ one, many }) => ({
+  providerProfile: one(providers, {
+    fields: [users.id],
+    references: [providers.userId],
+  }),
+  leads: many(leads),
+  orders: many(orders),
+}));
+
+export const providersRelations = relations(providers, ({ one, many }) => ({
+  user: one(users, {
+    fields: [providers.userId],
+    references: [users.id],
+  }),
+  services: many(services),
+  leads: many(leads),
+}));
+
+export const leadsRelations = relations(leads, ({ one }) => ({
+  customer: one(users, {
+    fields: [leads.customerId],
+    references: [users.id],
+  }),
+  provider: one(providers, {
+    fields: [leads.providerId],
+    references: [providers.id],
+  }),
+}));
+
+export const ordersRelations = relations(orders, ({ one, many }) => ({
+  user: one(users, {
+    fields: [orders.userId],
+    references: [users.id],
+  }),
+  items: many(orderItems),
+}));
+
+export const orderItemsRelations = relations(orderItems, ({ one }) => ({
+  order: one(orders, {
+    fields: [orderItems.orderId],
+    references: [orders.id],
+  }),
+  product: one(products, {
+    fields: [orderItems.productId],
+    references: [products.id],
+  }),
+}));
+
+
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertProviderSchema = createInsertSchema(providers).omit({ id: true });
+export const insertServiceSchema = createInsertSchema(services).omit({ id: true });
+export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true, status: true, providerId: true });
+export const insertProductSchema = createInsertSchema(products).omit({ id: true });
+export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true });
+
 export type User = typeof users.$inferSelect;
+export type Provider = typeof providers.$inferSelect;
+export type Service = typeof services.$inferSelect;
+export type Lead = typeof leads.$inferSelect;
+export type Product = typeof products.$inferSelect;
+export type Order = typeof orders.$inferSelect;
+export type OrderItem = typeof orderItems.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertProvider = z.infer<typeof insertProviderSchema>;
+export type InsertService = z.infer<typeof insertServiceSchema>;
+export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type InsertProduct = z.infer<typeof insertProductSchema>;
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
