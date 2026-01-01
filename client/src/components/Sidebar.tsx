@@ -81,7 +81,7 @@ export function Sidebar({ className }: SidebarProps) {
             {user.username?.charAt(0).toUpperCase()}
           </div>
           <div className="flex-1 overflow-hidden">
-            <p className="text-sm font-medium truncate">{user.name || user.username}</p>
+            <p className="text-sm font-medium truncate">{user.firstName} {user.lastName}</p>
             <p className="text-xs text-muted-foreground capitalize">{user.role}</p>
           </div>
         </div>

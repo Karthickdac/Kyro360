@@ -39,8 +39,8 @@ export default function AdminDashboard() {
       <div className="space-y-4">
         <h2 className="text-xl font-bold font-display">Recent Leads</h2>
         <div className="grid gap-4">
-          {leads?.map((lead: any) => (
-            <LeadCard key={lead.id} lead={lead} providers={providers} />
+          {leads && leads.map((lead: any) => (
+            <LeadCard key={lead.id} lead={lead} providers={providers || []} />
           ))}
           {leads?.length === 0 && (
             <div className="text-center p-12 bg-muted/20 rounded-xl border border-dashed">

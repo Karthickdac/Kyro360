@@ -122,9 +122,7 @@ export async function registerRoutes(
       // Create seed data
       const admin = await storage.createUser({
           username: "admin",
-          password: "password", // In real app, hash this
           role: "admin",
-          name: "Admin User",
           email: "admin@example.com",
           firstName: "Admin",
           lastName: "User"
@@ -132,9 +130,7 @@ export async function registerRoutes(
       
       const providerUser = await storage.createUser({
           username: "provider1",
-          password: "password",
           role: "provider",
-          name: "John Doe CCTV",
           email: "john@example.com",
           firstName: "John",
           lastName: "Doe"
@@ -166,9 +162,7 @@ export async function registerRoutes(
 
       const customerUser = await storage.createUser({
           username: "customer1",
-          password: "password",
           role: "customer",
-          name: "Alice Smith",
           email: "alice@example.com",
           firstName: "Alice",
           lastName: "Smith"
