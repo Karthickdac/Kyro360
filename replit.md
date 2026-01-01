@@ -1,0 +1,79 @@
+# CCTV Services Platform
+
+## Overview
+
+A multi-tenant service marketplace platform for CCTV installation and maintenance services. The application connects customers seeking CCTV services with service providers, while administrators manage the platform's product catalog and operations. Built as a full-stack TypeScript application with mobile deployment capabilities via Capacitor.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter (lightweight React router)
+- **State Management**: TanStack React Query for server state
+- **UI Components**: shadcn/ui component library built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom theme configuration
+- **Form Handling**: React Hook Form with Zod validation
+
+### Backend Architecture
+- **Runtime**: Node.js with Express
+- **Language**: TypeScript (ES modules)
+- **API Design**: RESTful endpoints defined in shared routes contract
+- **Build System**: Vite for client, esbuild for server bundling
+
+### Authentication
+- **Method**: Replit Auth via OpenID Connect
+- **Session Storage**: PostgreSQL-backed sessions using connect-pg-simple
+- **User Roles**: Three-tier role system (customer, provider, admin)
+
+### Data Layer
+- **ORM**: Drizzle ORM with PostgreSQL dialect
+- **Schema Location**: `shared/schema.ts` with auth models in `shared/models/auth.ts`
+- **Migrations**: Drizzle Kit with push-based schema sync
+
+### Project Structure
+```
+├── client/           # React frontend
+│   └── src/
+│       ├── components/   # UI components including shadcn/ui
+│       ├── hooks/        # Custom React hooks for data fetching
+│       ├── pages/        # Route components organized by role
+│       └── lib/          # Utilities and query client
+├── server/           # Express backend
+│   ├── replit_integrations/auth/  # Authentication module
+│   └── storage.ts    # Database access layer
+├── shared/           # Shared types, schemas, and API contracts
+└── migrations/       # Database migrations
+```
+
+### Role-Based Access
+- **Customers**: Find services, create service requests (leads)
+- **Providers**: Manage profile, view assigned leads, purchase equipment
+- **Admins**: Dashboard overview, product catalog management
+
+### API Contract Pattern
+Routes are defined in `shared/routes.ts` using Zod schemas for both input validation and response types, enabling type-safe API consumption on the frontend.
+
+## External Dependencies
+
+### Database
+- **PostgreSQL**: Primary database via `DATABASE_URL` environment variable
+- **Drizzle ORM**: Type-safe database queries and schema management
+
+### Authentication
+- **Replit Auth**: OpenID Connect provider for user authentication
+- **Passport.js**: Authentication middleware with OpenID Connect strategy
+- **express-session**: Session management with PostgreSQL store
+
+### Mobile Deployment
+- **Capacitor**: Cross-platform mobile app deployment (iOS/Android)
+- **App ID**: `com.replit.cctvservices`
+
+### Required Environment Variables
+- `DATABASE_URL`: PostgreSQL connection string
+- `SESSION_SECRET`: Secret for session encryption
+- `ISSUER_URL`: OpenID Connect issuer (defaults to Replit)
+- `REPL_ID`: Replit environment identifier
