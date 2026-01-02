@@ -20,6 +20,8 @@ export const providers = pgTable("providers", {
   rating: numeric("rating").default("0"),
   isAvailable: boolean("is_available").default(true),
   subscriptionActive: boolean("subscription_active").default(false),
+  requestTypes: text("request_types").array(),
+  serviceTypes: text("service_types").array(),
 });
 
 export const services = pgTable("services", {
