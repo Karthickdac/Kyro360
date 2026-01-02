@@ -70,8 +70,13 @@ export async function registerRoutes(
 
   // API Routes
   
-  // Users
+  // Users - both paths for compatibility
   app.get(api.users.me.path, (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    res.json(req.user);
+  });
+
+  app.get("/api/auth/user", (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     res.json(req.user);
   });
