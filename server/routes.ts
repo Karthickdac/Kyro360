@@ -227,6 +227,38 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(providersWithUsers);
   });
 
+  app.get("/api/providers/me", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+    
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider) return res.status(404).json({ message: "Provider profile not found" });
+    res.json(provider);
+  });
+
+  app.patch("/api/providers/me", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+    
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider) return res.status(404).json({ message: "Provider profile not found" });
+    
+    const schema = z.object({
+      requestTypes: z.array(z.string()).optional(),
+      shopName: z.string().optional(),
+      shopAddress: z.string().optional(),
+      shopContact: z.string().optional(),
+    });
+    
+    const data = schema.parse(req.body);
+    const updated = await storage.updateProvider(provider.id, data);
+    res.json(updated);
+  });
+
   app.get("/api/providers/:id", async (req, res) => {
     const provider = await storage.getProvider(Number(req.params.id));
     if (!provider) return res.status(404).json({ message: "Provider not found" });
