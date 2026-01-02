@@ -5,13 +5,13 @@ import {
   Users, 
   ShoppingBag, 
   Settings, 
-  Shield, 
   LogOut,
   MapPin,
   ClipboardList
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "./ui/button";
+import logoImg from "@assets/IMG_1671_1767323627806.png";
 
 interface SidebarProps {
   className?: string;
@@ -49,10 +49,8 @@ export function Sidebar({ className }: SidebarProps) {
   return (
     <div className={cn("flex flex-col h-full bg-card border-r border-border", className)}>
       <div className="p-6">
-        <div className="flex items-center gap-2 mb-8">
-          <div className="bg-primary/10 p-2 rounded-lg">
-            <Shield className="w-6 h-6 text-primary" />
-          </div>
+        <div className="flex items-center gap-3 mb-8">
+          <img src={logoImg} alt="Kyro 360" className="w-10 h-10" />
           <h1 className="text-xl font-bold tracking-tight text-foreground font-display">Kyro 360</h1>
         </div>
 

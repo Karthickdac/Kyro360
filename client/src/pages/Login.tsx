@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Shield, Phone, Loader2, ArrowLeft } from "lucide-react";
+import { Phone, Loader2, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { Redirect } from "wouter";
+import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import splashBg from "@assets/IMG_1672_1767323627806.png";
+import logoImg from "@assets/IMG_1671_1767323627806.png";
 
 type Step = "phone" | "otp";
 
@@ -18,6 +20,7 @@ export default function Login() {
   const [step, setStep] = useState<Step>("phone");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [otp, setOtp] = useState("");
+  const [, setLocation] = useLocation();
 
   const sendOtpMutation = useMutation({
     mutationFn: async (phone: string) => {
@@ -47,12 +50,27 @@ export default function Login() {
     }
   });
 
-  if (isLoading) return null;
-  
+  useEffect(() => {
+    if (!isLoading && user) {
+      const target = user.role === 'admin' ? "/admin" : user.role === 'provider' ? "/provider" : "/customer";
+      window.location.href = target;
+    }
+  }, [isLoading, user]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   if (user) {
-    if (user.role === 'admin') return <Redirect to="/admin" />;
-    if (user.role === 'provider') return <Redirect to="/provider" />;
-    return <Redirect to="/customer" />;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
   const handleSendOtp = (e: React.FormEvent) => {
@@ -70,19 +88,25 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4 relative overflow-hidden">
-      <div className="absolute inset-0 z-0">
-        <div className="absolute top-0 left-0 w-full h-[50vh] bg-gradient-to-b from-blue-50 to-transparent dark:from-blue-950/20" />
-      </div>
+    <div 
+      className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
+      style={{ 
+        backgroundImage: `url(${splashBg})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center'
+      }}
+    >
+      <div className="absolute inset-0 bg-black/30 z-0" />
 
-      <Card className="w-full max-w-md p-8 shadow-2xl border-border/50 relative z-10 bg-card/80 backdrop-blur-sm">
+      <Card className="w-full max-w-md p-8 shadow-2xl border-border/50 relative z-10 bg-card/95 backdrop-blur-sm">
         <div className="flex flex-col items-center text-center space-y-6">
-          <div className="bg-primary/10 p-4 rounded-2xl mb-2 animate-in zoom-in duration-500">
-            <Shield className="w-12 h-12 text-primary" />
-          </div>
+          <img 
+            src={logoImg} 
+            alt="Kyro 360" 
+            className="w-28 h-28 animate-in zoom-in duration-500"
+          />
           
           <div className="space-y-2">
-            <h1 className="text-3xl font-display font-bold tracking-tight">Kyro 360</h1>
             <p className="text-muted-foreground">
               {step === "phone" ? "Enter your phone number to sign in" : "Enter the verification code"}
             </p>

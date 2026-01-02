@@ -1,4 +1,4 @@
-import { Switch, Route, Redirect } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/Sidebar";
 import { Loader2 } from "lucide-react";
+import { useEffect } from "react";
 
 // Pages
 import Login from "@/pages/Login";
@@ -25,17 +26,22 @@ function ProtectedRoute({
   allowedRoles?: string[] 
 }) {
   const { user, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      setLocation("/login");
+    } else if (!isLoading && user && allowedRoles && !allowedRoles.includes(user.role)) {
+      setLocation("/login");
+    }
+  }, [isLoading, user, allowedRoles, setLocation]);
 
   if (isLoading) {
     return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
 
-  if (!user) {
-    return <Redirect to="/login" />;
-  }
-
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Redirect to="/login" />; // Or unauthorized page
+  if (!user || (allowedRoles && !allowedRoles.includes(user.role))) {
+    return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
 
   return (
@@ -80,10 +86,8 @@ function Router() {
         <ProtectedRoute component={CustomerHome} allowedRoles={['customer']} />
       </Route>
 
-      {/* Default Route */}
-      <Route path="/">
-        <Redirect to="/login" />
-      </Route>
+      {/* Default Route - redirect to login */}
+      <Route path="/" component={Login} />
 
       <Route component={NotFound} />
     </Switch>
