@@ -1,9 +1,10 @@
 import { db } from "./db";
 import {
   users, providers, services, leads, products, orders, orderItems,
-  type User, type InsertUser, type Provider, type InsertProvider, type Service, type InsertService,
+  type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder
 } from "@shared/schema";
+import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc } from "drizzle-orm";
 
 export interface IStorage {
