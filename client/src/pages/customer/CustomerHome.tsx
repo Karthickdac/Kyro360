@@ -113,8 +113,8 @@ export default function CustomerHome() {
               <div className="space-y-1.5">
                 <label className="text-sm text-muted-foreground">Request Type</label>
                 <Select value={requestType} onValueChange={setRequestType}>
-                  <SelectTrigger data-testid="select-request-type">
-                    <SelectValue placeholder="All Types" />
+                  <SelectTrigger data-testid="select-request-type" className="w-full">
+                    <SelectValue placeholder="All Types" className="truncate" />
                   </SelectTrigger>
                   <SelectContent>
                     {REQUEST_TYPES.map((type) => (
@@ -129,8 +129,8 @@ export default function CustomerHome() {
               <div className="space-y-1.5">
                 <label className="text-sm text-muted-foreground">Service Type</label>
                 <Select value={serviceType} onValueChange={setServiceType}>
-                  <SelectTrigger data-testid="select-service-type">
-                    <SelectValue placeholder="All Services" />
+                  <SelectTrigger data-testid="select-service-type" className="w-full">
+                    <SelectValue placeholder="All Services" className="truncate" />
                   </SelectTrigger>
                   <SelectContent>
                     {SERVICE_TYPES.map((type) => (
@@ -145,8 +145,8 @@ export default function CustomerHome() {
               <div className="space-y-1.5">
                 <label className="text-sm text-muted-foreground">District</label>
                 <Select value={district} onValueChange={handleDistrictChange}>
-                  <SelectTrigger data-testid="select-district">
-                    <SelectValue placeholder="All Districts" />
+                  <SelectTrigger data-testid="select-district" className="w-full">
+                    <SelectValue placeholder="All Districts" className="truncate" />
                   </SelectTrigger>
                   <SelectContent>
                     {districtsList.map((d: string) => (
@@ -161,8 +161,8 @@ export default function CustomerHome() {
               <div className="space-y-1.5">
                 <label className="text-sm text-muted-foreground">City</label>
                 <Select value={city} onValueChange={setCity} disabled={!district}>
-                  <SelectTrigger data-testid="select-city">
-                    <SelectValue placeholder={district ? "Select City" : "Select District First"} />
+                  <SelectTrigger data-testid="select-city" className="w-full">
+                    <SelectValue placeholder={district ? "Select City" : "Select District First"} className="truncate" />
                   </SelectTrigger>
                   <SelectContent>
                     {cities.map((c: string) => (
