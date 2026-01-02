@@ -101,15 +101,25 @@ export async function registerRoutes(
 
   // API Routes
   
-  // Users - both paths for compatibility
-  app.get(api.users.me.path, (req, res) => {
+  // Users - get current authenticated user with full data
+  app.get(api.users.me.path, async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
-    res.json(req.user);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub || sessionUser?.id;
+    if (!userId) return res.sendStatus(401);
+    const user = await storage.getUser(userId);
+    if (!user) return res.sendStatus(401);
+    res.json(user);
   });
 
-  app.get("/api/auth/user", (req, res) => {
+  app.get("/api/auth/user", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
-    res.json(req.user);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub || sessionUser?.id;
+    if (!userId) return res.sendStatus(401);
+    const user = await storage.getUser(userId);
+    if (!user) return res.sendStatus(401);
+    res.json(user);
   });
 
   // Providers
