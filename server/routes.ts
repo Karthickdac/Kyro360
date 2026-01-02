@@ -13,7 +13,9 @@ export async function registerRoutes(
   // Auth setup
   setupAuth(app);
 
-  // OTP Routes
+  // OTP Routes (Dev mode: bypass validation)
+  const DEV_MODE = process.env.NODE_ENV === "development";
+
   app.post(api.users.sendOtp.path, async (req, res) => {
     try {
       const { phoneNumber } = api.users.sendOtp.input.parse(req.body);
@@ -27,8 +29,18 @@ export async function registerRoutes(
         });
       }
 
+      if (DEV_MODE) {
+        // Dev mode: use fixed OTP "123456"
+        await storage.updateUser(user.id, {
+          otp: "123456",
+          otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000)
+        });
+        console.log(`[DEV] OTP for ${phoneNumber}: 123456`);
+        return res.json({ success: true, message: "OTP sent (dev mode: use 123456)" });
+      }
+
       const otp = pingSMS.generateOTP();
-      const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
       await storage.updateUser(user.id, {
         otp,
@@ -49,16 +61,30 @@ export async function registerRoutes(
   app.post(api.users.verifyOtp.path, async (req, res) => {
     try {
       const { phoneNumber, otp } = api.users.verifyOtp.input.parse(req.body);
-      const user = await storage.getUserByPhone(phoneNumber);
+      let user = await storage.getUserByPhone(phoneNumber);
+
+      if (DEV_MODE) {
+        // Dev mode: accept any OTP, create user if needed
+        if (!user) {
+          user = await storage.createUser({
+            phoneNumber,
+            username: `user_${phoneNumber}`,
+            role: "customer"
+          });
+        }
+        req.login({ claims: { sub: user.id } }, (err) => {
+          if (err) return res.status(500).json({ message: "Login failed" });
+          res.json(user);
+        });
+        return;
+      }
 
       if (!user || user.otp !== otp || !user.otpExpiresAt || user.otpExpiresAt < new Date()) {
         return res.status(400).json({ message: "Invalid or expired OTP" });
       }
 
-      // Clear OTP
       await storage.updateUser(user.id, { otp: null, otpExpiresAt: null });
 
-      // Log user in
       req.login({ claims: { sub: user.id } }, (err) => {
         if (err) return res.status(500).json({ message: "Login failed" });
         res.json(user);
