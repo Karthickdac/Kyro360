@@ -1,11 +1,12 @@
 import { db } from "./db";
 import {
-  users, providers, services, leads, products, orders, orderItems,
+  users, providers, services, leads, products, orders, orderItems, providerReviews,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
-  type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder
+  type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder,
+  type ProviderReview, type InsertReview
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
-import { eq, ilike, and, desc } from "drizzle-orm";
+import { eq, ilike, and, desc, avg, sql } from "drizzle-orm";
 
 export interface IStorage {
   // User & Auth
@@ -27,10 +28,16 @@ export interface IStorage {
   createService(service: InsertService): Promise<Service>;
 
   // Leads
-  getLeads(role?: string, userId?: string): Promise<Lead[]>; // Role based filtering
+  getLeads(role?: string, userId?: string): Promise<Lead[]>;
   getLead(id: number): Promise<Lead | undefined>;
   createLead(lead: InsertLead): Promise<Lead>;
   updateLead(id: number, updates: Partial<Lead>): Promise<Lead>;
+  createLeadFromCall(customerId: string, providerId: number, description: string): Promise<Lead>;
+
+  // Reviews
+  getProviderReviews(providerId: number): Promise<(ProviderReview & { customerName: string })[]>;
+  createReview(review: InsertReview): Promise<ProviderReview>;
+  getProviderAverageRating(providerId: number): Promise<number>;
 
   // Products & Orders
   getProducts(): Promise<Product[]>;
@@ -90,7 +97,9 @@ export class DatabaseStorage implements IStorage {
          bio: providers.bio,
          rating: providers.rating,
          isAvailable: providers.isAvailable,
-         subscriptionActive: providers.subscriptionActive
+         subscriptionActive: providers.subscriptionActive,
+         requestTypes: providers.requestTypes,
+         serviceTypes: providers.serviceTypes,
        })
        .from(providers)
        .innerJoin(users, eq(providers.userId, users.id))
@@ -152,6 +161,59 @@ export class DatabaseStorage implements IStorage {
   async updateLead(id: number, updates: Partial<Lead>): Promise<Lead> {
     const [updated] = await db.update(leads).set(updates).where(eq(leads.id, id)).returning();
     return updated;
+  }
+
+  async createLeadFromCall(customerId: string, providerId: number, description: string): Promise<Lead> {
+    const [newLead] = await db.insert(leads).values({
+      customerId,
+      providerId,
+      description,
+      status: "assigned",
+      source: "call",
+      assignedAt: new Date(),
+    }).returning();
+    return newLead;
+  }
+
+  async getProviderReviews(providerId: number): Promise<(ProviderReview & { customerName: string })[]> {
+    const reviews = await db
+      .select({
+        id: providerReviews.id,
+        providerId: providerReviews.providerId,
+        customerId: providerReviews.customerId,
+        rating: providerReviews.rating,
+        comment: providerReviews.comment,
+        createdAt: providerReviews.createdAt,
+        customerName: users.fullName,
+      })
+      .from(providerReviews)
+      .leftJoin(users, eq(providerReviews.customerId, users.id))
+      .where(eq(providerReviews.providerId, providerId))
+      .orderBy(desc(providerReviews.createdAt));
+    return reviews.map(r => ({ ...r, customerName: r.customerName || "Anonymous" }));
+  }
+
+  async createReview(review: InsertReview): Promise<ProviderReview> {
+    const [newReview] = await db.insert(providerReviews).values(review).returning();
+    
+    // Update provider's average rating
+    const avgResult = await db
+      .select({ avgRating: avg(providerReviews.rating) })
+      .from(providerReviews)
+      .where(eq(providerReviews.providerId, review.providerId));
+    
+    const avgRating = avgResult[0]?.avgRating || "0";
+    await db.update(providers).set({ rating: avgRating }).where(eq(providers.id, review.providerId));
+    
+    return newReview;
+  }
+
+  async getProviderAverageRating(providerId: number): Promise<number> {
+    const result = await db
+      .select({ avgRating: avg(providerReviews.rating) })
+      .from(providerReviews)
+      .where(eq(providerReviews.providerId, providerId));
+    return Number(result[0]?.avgRating) || 0;
   }
 
   async getProducts(): Promise<Product[]> {

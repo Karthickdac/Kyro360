@@ -14,6 +14,7 @@ import NotFound from "@/pages/not-found";
 import CustomerHome from "@/pages/customer/CustomerHome";
 import CustomerRequests from "@/pages/customer/CustomerRequests";
 import CustomerProfile from "@/pages/customer/CustomerProfile";
+import ProviderDetail from "@/pages/customer/ProviderDetail";
 
 import ProviderDashboard from "@/pages/provider/ProviderDashboard";
 import ProviderLeads from "@/pages/provider/ProviderLeads";
@@ -65,6 +66,9 @@ function Router() {
       </Route>
       <Route path="/customer/profile">
         <ProtectedRoute component={CustomerProfile} allowedRoles={["customer"]} />
+      </Route>
+      <Route path="/customer/provider/:id">
+        <ProtectedRoute component={ProviderDetail} allowedRoles={["customer"]} />
       </Route>
 
       {/* Provider Routes */}

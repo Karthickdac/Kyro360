@@ -36,9 +36,20 @@ export const services = pgTable("services", {
 export const leads = pgTable("leads", {
   id: serial("id").primaryKey(),
   customerId: varchar("customer_id").references(() => users.id).notNull(),
-  providerId: integer("provider_id").references(() => providers.id), // Nullable for unassigned
+  providerId: integer("provider_id").references(() => providers.id),
   status: text("status").notNull().default("new"), // new, assigned, in_progress, completed
+  source: text("source").default("web"), // web, call, manual
   description: text("description").notNull(),
+  assignedAt: timestamp("assigned_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const providerReviews = pgTable("provider_reviews", {
+  id: serial("id").primaryKey(),
+  providerId: integer("provider_id").references(() => providers.id).notNull(),
+  customerId: varchar("customer_id").references(() => users.id).notNull(),
+  rating: integer("rating").notNull(), // 1-5
+  comment: text("comment"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -82,6 +93,18 @@ export const providersRelations = relations(providers, ({ one, many }) => ({
   }),
   services: many(services),
   leads: many(leads),
+  reviews: many(providerReviews),
+}));
+
+export const providerReviewsRelations = relations(providerReviews, ({ one }) => ({
+  provider: one(providers, {
+    fields: [providerReviews.providerId],
+    references: [providers.id],
+  }),
+  customer: one(users, {
+    fields: [providerReviews.customerId],
+    references: [users.id],
+  }),
 }));
 
 export const leadsRelations = relations(leads, ({ one }) => ({
@@ -118,9 +141,10 @@ export const orderItemsRelations = relations(orderItems, ({ one }) => ({
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProviderSchema = createInsertSchema(providers).omit({ id: true });
 export const insertServiceSchema = createInsertSchema(services).omit({ id: true });
-export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true, status: true, providerId: true });
+export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true, status: true, providerId: true, source: true, assignedAt: true });
 export const insertProductSchema = createInsertSchema(products).omit({ id: true });
 export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true });
+export const insertReviewSchema = createInsertSchema(providerReviews).omit({ id: true, createdAt: true });
 
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -129,9 +153,11 @@ export type Lead = typeof leads.$inferSelect;
 export type Product = typeof products.$inferSelect;
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
+export type ProviderReview = typeof providerReviews.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertProvider = z.infer<typeof insertProviderSchema>;
 export type InsertService = z.infer<typeof insertServiceSchema>;
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
+export type InsertReview = z.infer<typeof insertReviewSchema>;

@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { MapPin, Star, Phone, Filter, X } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Loader2 } from "lucide-react";
+import { Link } from "wouter";
 import type { Provider, User } from "@shared/schema";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
@@ -189,53 +190,62 @@ export default function CustomerHome() {
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((provider) => (
-                <Card key={provider.id} data-testid={`card-provider-${provider.id}`}>
-                  <CardContent className="p-4 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-semibold">
-                          {provider.shopName || provider.user?.fullName || `${provider.user?.firstName || ""} ${provider.user?.lastName || ""}`.trim() || "Provider"}
-                        </h3>
-                        <p className="text-sm text-muted-foreground line-clamp-2">{provider.bio || "CCTV Service Provider"}</p>
+                <Link 
+                  key={provider.id} 
+                  href={`/customer/provider/${provider.id}`}
+                  className="block"
+                >
+                  <Card 
+                    className="hover-elevate cursor-pointer h-full"
+                    data-testid={`card-provider-${provider.id}`}
+                  >
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-semibold">
+                            {provider.shopName || provider.user?.fullName || `${provider.user?.firstName || ""} ${provider.user?.lastName || ""}`.trim() || "Provider"}
+                          </h3>
+                          <p className="text-sm text-muted-foreground line-clamp-2">{provider.bio || "CCTV Service Provider"}</p>
+                        </div>
+                        <div className="flex items-center gap-1 text-sm shrink-0">
+                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                          <span>{provider.rating && parseFloat(provider.rating) > 0 ? provider.rating : "New"}</span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1 text-sm shrink-0">
-                        <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                        <span>{provider.rating && parseFloat(provider.rating) > 0 ? provider.rating : "New"}</span>
-                      </div>
-                    </div>
-                    
-                    {(provider.shopDistrict || provider.shopCity) && (
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <MapPin className="w-3 h-3" />
-                        <span>{[provider.shopCity, provider.shopDistrict].filter(Boolean).join(", ")}</span>
-                      </div>
-                    )}
+                      
+                      {(provider.shopDistrict || provider.shopCity) && (
+                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                          <MapPin className="w-3 h-3" />
+                          <span>{[provider.shopCity, provider.shopDistrict].filter(Boolean).join(", ")}</span>
+                        </div>
+                      )}
 
-                    <div className="flex flex-wrap gap-1">
-                      {provider.requestTypes?.map((type) => (
-                        <span key={type} className="text-xs bg-muted px-2 py-0.5 rounded">
-                          {REQUEST_TYPES.find(t => t.value === type)?.label || type}
-                        </span>
-                      ))}
-                      {provider.serviceTypes?.map((type) => (
-                        <span key={type} className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded">
-                          {SERVICE_TYPES.find(t => t.value === type)?.label || type}
-                        </span>
-                      ))}
-                    </div>
+                      <div className="flex flex-wrap gap-1">
+                        {provider.requestTypes?.map((type) => (
+                          <span key={type} className="text-xs bg-muted px-2 py-0.5 rounded">
+                            {REQUEST_TYPES.find(t => t.value === type)?.label || type}
+                          </span>
+                        ))}
+                        {provider.serviceTypes?.map((type) => (
+                          <span key={type} className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded">
+                            {SERVICE_TYPES.find(t => t.value === type)?.label || type}
+                          </span>
+                        ))}
+                      </div>
 
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className={`flex items-center gap-1 ${provider.isAvailable ? "text-green-600" : "text-red-500"}`}>
-                        {provider.isAvailable ? "Available" : "Busy"}
-                      </span>
-                    </div>
-                    
-                    <Button className="w-full" size="sm" data-testid={`button-contact-${provider.id}`}>
-                      <Phone className="w-4 h-4 mr-2" />
-                      Contact Provider
-                    </Button>
-                  </CardContent>
-                </Card>
+                      <div className="flex items-center gap-2 text-sm">
+                        <span className={`flex items-center gap-1 ${provider.isAvailable ? "text-green-600" : "text-red-500"}`}>
+                          {provider.isAvailable ? "Available" : "Busy"}
+                        </span>
+                      </div>
+                      
+                      <Button className="w-full" size="sm" data-testid={`button-contact-${provider.id}`}>
+                        <Phone className="w-4 h-4 mr-2" />
+                        Contact Provider
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </Link>
               ))}
               {filtered.length === 0 && (
                 <div className="col-span-full text-center py-12 text-muted-foreground">

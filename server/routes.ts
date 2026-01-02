@@ -290,6 +290,60 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json({ ...provider, user });
   });
 
+  app.get("/api/providers/:id/reviews", async (req, res) => {
+    const providerId = Number(req.params.id);
+    const reviews = await storage.getProviderReviews(providerId);
+    res.json(reviews);
+  });
+
+  app.post("/api/providers/:id/reviews", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const providerId = Number(req.params.id);
+    const provider = await storage.getProvider(providerId);
+    if (!provider) return res.status(404).json({ message: "Provider not found" });
+
+    const schema = z.object({
+      rating: z.number().min(1).max(5),
+      comment: z.string().optional(),
+    });
+    
+    const { rating, comment } = schema.parse(req.body);
+    const review = await storage.createReview({
+      providerId,
+      customerId: userId,
+      rating,
+      comment: comment || null,
+    });
+    res.status(201).json(review);
+  });
+
+  app.post("/api/providers/:id/lead-call", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const providerId = Number(req.params.id);
+    const provider = await storage.getProvider(providerId);
+    if (!provider) return res.status(404).json({ message: "Provider not found" });
+
+    const schema = z.object({
+      description: z.string().optional(),
+    });
+    
+    const { description } = schema.parse(req.body);
+    const lead = await storage.createLeadFromCall(
+      userId,
+      providerId,
+      description || "Customer initiated call to provider"
+    );
+    res.status(201).json(lead);
+  });
+
   // ========== LEADS ==========
   app.get("/api/leads", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
