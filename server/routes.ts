@@ -18,10 +18,14 @@ export async function registerRoutes(
 
   app.post(api.users.sendOtp.path, async (req, res) => {
     try {
+      console.log("[OTP] Send request body:", req.body);
       const { phoneNumber } = api.users.sendOtp.input.parse(req.body);
+      console.log("[OTP] Phone number:", phoneNumber);
+      
       let user = await storage.getUserByPhone(phoneNumber);
       
       if (!user) {
+        console.log("[OTP] Creating new user for:", phoneNumber);
         user = await storage.createUser({
           phoneNumber,
           username: `user_${phoneNumber}`,
@@ -53,8 +57,9 @@ export async function registerRoutes(
       } else {
         res.status(500).json({ success: false, message: "Failed to send OTP" });
       }
-    } catch (err) {
-      res.status(400).json({ message: "Invalid request" });
+    } catch (err: any) {
+      console.error("[OTP] Error:", err.message || err);
+      res.status(400).json({ message: "Invalid request", error: err.message });
     }
   });
 
