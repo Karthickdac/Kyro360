@@ -1,15 +1,94 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/use-auth";
+import { Loader2 } from "lucide-react";
+import { useEffect } from "react";
+
 import Home from "@/pages/Home";
+import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
+
+import CustomerHome from "@/pages/customer/CustomerHome";
+import CustomerRequests from "@/pages/customer/CustomerRequests";
+import CustomerProfile from "@/pages/customer/CustomerProfile";
+
+import ProviderDashboard from "@/pages/provider/ProviderDashboard";
+import ProviderLeads from "@/pages/provider/ProviderLeads";
+import ProviderProfile from "@/pages/provider/ProviderProfile";
+
+import AdminDashboard from "@/pages/admin/AdminDashboard";
+import AdminLeads from "@/pages/admin/AdminLeads";
+import AdminProviders from "@/pages/admin/AdminProviders";
+
+function ProtectedRoute({ component: Component, allowedRoles }: { component: React.ComponentType; allowedRoles?: string[] }) {
+  const { user, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      setLocation("/login");
+    } else if (!isLoading && user && allowedRoles && !allowedRoles.includes(user.role)) {
+      setLocation("/login");
+    }
+  }, [isLoading, user, allowedRoles, setLocation]);
+
+  if (isLoading) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (!user || (allowedRoles && !allowedRoles.includes(user.role))) {
+    return null;
+  }
+
+  return <Component />;
+}
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/login" component={Login} />
+
+      {/* Customer Routes */}
+      <Route path="/customer">
+        <ProtectedRoute component={CustomerHome} allowedRoles={["customer"]} />
+      </Route>
+      <Route path="/customer/requests">
+        <ProtectedRoute component={CustomerRequests} allowedRoles={["customer"]} />
+      </Route>
+      <Route path="/customer/profile">
+        <ProtectedRoute component={CustomerProfile} allowedRoles={["customer"]} />
+      </Route>
+
+      {/* Provider Routes */}
+      <Route path="/provider">
+        <ProtectedRoute component={ProviderDashboard} allowedRoles={["provider"]} />
+      </Route>
+      <Route path="/provider/leads">
+        <ProtectedRoute component={ProviderLeads} allowedRoles={["provider"]} />
+      </Route>
+      <Route path="/provider/profile">
+        <ProtectedRoute component={ProviderProfile} allowedRoles={["provider"]} />
+      </Route>
+
+      {/* Admin Routes */}
+      <Route path="/admin">
+        <ProtectedRoute component={AdminDashboard} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/leads">
+        <ProtectedRoute component={AdminLeads} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/providers">
+        <ProtectedRoute component={AdminProviders} allowedRoles={["admin"]} />
+      </Route>
+
       <Route component={NotFound} />
     </Switch>
   );
