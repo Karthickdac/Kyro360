@@ -212,6 +212,27 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     });
   });
 
+  // ========== USER PROFILE ==========
+  app.patch("/api/users/me", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+    
+    const schema = z.object({
+      fullName: z.string().optional(),
+      dob: z.string().optional(),
+      address: z.string().optional(),
+      district: z.string().optional(),
+      city: z.string().optional(),
+      pinCode: z.string().optional(),
+    });
+    
+    const data = schema.parse(req.body);
+    const updated = await storage.updateUser(userId, data);
+    res.json(updated);
+  });
+
   // ========== PROVIDERS ==========
   app.get("/api/providers", async (req, res) => {
     const search = req.query.search as string | undefined;
@@ -252,6 +273,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       shopName: z.string().optional(),
       shopAddress: z.string().optional(),
       shopContact: z.string().optional(),
+      shopDistrict: z.string().optional(),
+      shopCity: z.string().optional(),
+      shopPinCode: z.string().optional(),
     });
     
     const data = schema.parse(req.body);
