@@ -122,6 +122,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         shopAddress: z.string().optional(),
         shopContact: z.string().optional(),
         shopPhoto: z.string().optional(),
+        serviceTypes: z.array(z.string()).optional(),
       });
 
       const data = schema.parse(req.body);
@@ -168,6 +169,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
             shopPinCode: data.pinCode,
             shopContact: data.shopContact || "",
             shopPhoto: data.shopPhoto || "",
+            requestTypes: data.serviceTypes || [],
           });
         } else {
           await storage.createProvider({
@@ -179,6 +181,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
             shopPinCode: data.pinCode,
             shopContact: data.shopContact || "",
             shopPhoto: data.shopPhoto || "",
+            requestTypes: data.serviceTypes || [],
           });
         }
       }

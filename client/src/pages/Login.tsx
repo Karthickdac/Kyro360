@@ -6,12 +6,19 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { Loader2, Shield, Eye, Wrench, ArrowRight, ArrowLeft, Upload, User, Building2 } from "lucide-react";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
+
+const SERVICE_TYPE_OPTIONS = [
+  { value: "residential", label: "Residential" },
+  { value: "commercial", label: "Commercial" },
+  { value: "industry", label: "Industry" },
+];
 
 type Step = "phone" | "otp" | "register";
 
@@ -28,6 +35,7 @@ interface FormData {
   shopAddress: string;
   shopContact: string;
   shopPhoto: string;
+  serviceTypes: string[];
 }
 
 export default function Login() {
@@ -51,7 +59,8 @@ export default function Login() {
     shopName: "",
     shopAddress: "",
     shopContact: "",
-    shopPhoto: ""
+    shopPhoto: "",
+    serviceTypes: []
   });
 
   const [cities, setCities] = useState<string[]>([]);
@@ -172,6 +181,11 @@ export default function Login() {
     
     if (formData.userType === "provider" && (!formData.shopName || !formData.shopAddress || !formData.shopContact)) {
       toast({ title: "Please fill all shop details", variant: "destructive" });
+      return;
+    }
+
+    if (formData.userType === "provider" && formData.serviceTypes.length === 0) {
+      toast({ title: "Please select at least one service type", variant: "destructive" });
       return;
     }
 
@@ -454,6 +468,35 @@ export default function Login() {
                             onChange={(e) => setFormData(prev => ({ ...prev, shopContact: e.target.value.replace(/\D/g, "").slice(0, 10) }))}
                             data-testid="input-shopcontact"
                           />
+                        </div>
+
+                        <div className="space-y-3">
+                          <Label>Service Types *</Label>
+                          <div className="space-y-2">
+                            {SERVICE_TYPE_OPTIONS.map((option) => (
+                              <div key={option.value} className="flex items-center space-x-2">
+                                <Checkbox
+                                  id={`service-${option.value}`}
+                                  checked={formData.serviceTypes.includes(option.value)}
+                                  onCheckedChange={(checked) => {
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      serviceTypes: checked
+                                        ? [...prev.serviceTypes, option.value]
+                                        : prev.serviceTypes.filter(t => t !== option.value)
+                                    }));
+                                  }}
+                                  data-testid={`checkbox-service-${option.value}`}
+                                />
+                                <label
+                                  htmlFor={`service-${option.value}`}
+                                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                                >
+                                  {option.label}
+                                </label>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       </>
                     )}
