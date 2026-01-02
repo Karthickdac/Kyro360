@@ -15,20 +15,26 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       const { phoneNumber } = z.object({ phoneNumber: z.string().min(10) }).parse(req.body);
       
       let user = await storage.getUserByPhone(phoneNumber);
-      if (!user) {
+      const isNewUser = !user;
+
+      const otp = process.env.NODE_ENV === "development" ? "123456" : Math.floor(100000 + Math.random() * 900000).toString();
+      const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      
+      if (user) {
+        await storage.updateUser(user.id, { otp, otpExpiresAt });
+      } else {
         user = await storage.createUser({
           phoneNumber,
           username: `user_${phoneNumber}`,
-          role: "customer"
+          role: "customer",
+          otp,
+          otpExpiresAt,
+          isRegistered: "false"
         });
       }
 
-      const otp = "123456"; // Dev mode fixed OTP
-      const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
-      await storage.updateUser(user.id, { otp, otpExpiresAt });
-
-      console.log(`[DEV] OTP for ${phoneNumber}: ${otp}`);
-      res.json({ success: true, message: "OTP sent (dev mode: use 123456)" });
+      console.log(`[OTP] OTP for ${phoneNumber}: ${otp}`);
+      res.json({ success: true, isNewUser, message: process.env.NODE_ENV === "development" ? "OTP sent (dev mode: use 123456)" : "OTP sent" });
     } catch (err) {
       console.error("[OTP] Error:", err);
       res.status(400).json({ message: "Invalid request" });
@@ -44,23 +50,22 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
       const user = await storage.getUserByPhone(phoneNumber);
       
-      // Dev mode: accept any OTP
-      if (process.env.NODE_ENV === "development" || otp === "123456") {
-        if (!user) {
-          return res.status(400).json({ message: "User not found" });
-        }
-        req.login({ claims: { sub: user.id } }, (err) => {
-          if (err) return res.status(500).json({ message: "Login failed" });
-          res.json(user);
-        });
-        return;
+      if (!user) {
+        return res.status(400).json({ message: "User not found. Please request OTP first." });
       }
 
-      if (!user || user.otp !== otp || !user.otpExpiresAt || user.otpExpiresAt < new Date()) {
+      const isDevMode = process.env.NODE_ENV === "development";
+      const isValidOtp = isDevMode ? (otp === "123456" || otp === user.otp) : (user.otp === otp);
+      
+      if (!isValidOtp || (!isDevMode && (!user.otpExpiresAt || user.otpExpiresAt < new Date()))) {
         return res.status(400).json({ message: "Invalid or expired OTP" });
       }
 
       await storage.updateUser(user.id, { otp: null, otpExpiresAt: null });
+
+      if (user.isRegistered !== "true") {
+        return res.json({ needsRegistration: true, phoneNumber, userId: user.id });
+      }
 
       req.login({ claims: { sub: user.id } }, (err) => {
         if (err) return res.status(500).json({ message: "Login failed" });
@@ -68,6 +73,93 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       });
     } catch (err) {
       res.status(400).json({ message: "Invalid request" });
+    }
+  });
+
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const schema = z.object({
+        phoneNumber: z.string().min(10),
+        userType: z.enum(["customer", "provider"]),
+        fullName: z.string().min(1),
+        email: z.string().email(),
+        dob: z.string(),
+        address: z.string().optional(),
+        district: z.string(),
+        city: z.string(),
+        pinCode: z.string(),
+        shopName: z.string().optional(),
+        shopAddress: z.string().optional(),
+        shopContact: z.string().optional(),
+        shopPhoto: z.string().optional(),
+      });
+
+      const data = schema.parse(req.body);
+      
+      let user = await storage.getUserByPhone(data.phoneNumber);
+      
+      if (!user) {
+        user = await storage.createUser({
+          phoneNumber: data.phoneNumber,
+          username: `user_${data.phoneNumber}`,
+          role: data.userType,
+          fullName: data.fullName,
+          email: data.email,
+          dob: data.dob,
+          address: data.address || "",
+          district: data.district,
+          city: data.city,
+          pinCode: data.pinCode,
+          isRegistered: "true",
+        });
+      } else {
+        await storage.updateUser(user.id, {
+          role: data.userType,
+          fullName: data.fullName,
+          email: data.email,
+          dob: data.dob,
+          address: data.address || "",
+          district: data.district,
+          city: data.city,
+          pinCode: data.pinCode,
+          isRegistered: "true",
+        });
+        user = await storage.getUser(user.id);
+      }
+
+      if (data.userType === "provider" && user) {
+        const existingProvider = await storage.getProviderByUserId(user.id);
+        if (existingProvider) {
+          await storage.updateProvider(existingProvider.id, {
+            shopName: data.shopName || "",
+            shopAddress: data.shopAddress || "",
+            shopDistrict: data.district,
+            shopCity: data.city,
+            shopPinCode: data.pinCode,
+            shopContact: data.shopContact || "",
+            shopPhoto: data.shopPhoto || "",
+          });
+        } else {
+          await storage.createProvider({
+            userId: user.id,
+            shopName: data.shopName || "",
+            shopAddress: data.shopAddress || "",
+            shopDistrict: data.district,
+            shopCity: data.city,
+            shopPinCode: data.pinCode,
+            shopContact: data.shopContact || "",
+            shopPhoto: data.shopPhoto || "",
+          });
+        }
+      }
+
+      req.login({ claims: { sub: user!.id } }, (err) => {
+        if (err) return res.status(500).json({ message: "Registration failed" });
+        res.json(user);
+      });
+    } catch (err) {
+      console.error("[Register] Error:", err);
+      res.status(400).json({ message: "Invalid registration data" });
     }
   });
 

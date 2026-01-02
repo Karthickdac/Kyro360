@@ -1,21 +1,128 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
-import { Loader2, Shield, Eye, Wrench, ArrowRight } from "lucide-react";
+import { Loader2, Shield, Eye, Wrench, ArrowRight, ArrowLeft, Upload, User, Building2 } from "lucide-react";
+import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
+
+type Step = "phone" | "otp" | "register";
+
+interface FormData {
+  userType: "customer" | "provider";
+  fullName: string;
+  email: string;
+  dob: string;
+  address: string;
+  district: string;
+  city: string;
+  pinCode: string;
+  shopName: string;
+  shopAddress: string;
+  shopContact: string;
+  shopPhoto: string;
+}
 
 export default function Login() {
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
-  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [step, setStep] = useState<Step>("phone");
   const [loading, setLoading] = useState(false);
+  const [isNewUser, setIsNewUser] = useState(false);
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  
+  const [formData, setFormData] = useState<FormData>({
+    userType: "customer",
+    fullName: "",
+    email: "",
+    dob: "",
+    address: "",
+    district: "",
+    city: "",
+    pinCode: "",
+    shopName: "",
+    shopAddress: "",
+    shopContact: "",
+    shopPhoto: ""
+  });
+
+  const [cities, setCities] = useState<string[]>([]);
+  const [detectingLocation, setDetectingLocation] = useState(false);
+
+  useEffect(() => {
+    if (formData.district) {
+      setCities(getCitiesForDistrict(formData.district));
+      if (!getCitiesForDistrict(formData.district).includes(formData.city)) {
+        setFormData(prev => ({ ...prev, city: "" }));
+      }
+    }
+  }, [formData.district]);
+
+  const detectLocation = async () => {
+    setDetectingLocation(true);
+    try {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            try {
+              const { latitude, longitude } = position.coords;
+              const response = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+              );
+              const data = await response.json();
+              
+              if (data.address) {
+                const district = data.address.state_district || data.address.county || "";
+                const city = data.address.city || data.address.town || data.address.village || "";
+                const pinCode = data.address.postcode || "";
+                
+                const matchedDistrict = districtsList.find(d => 
+                  district.toLowerCase().includes(d.toLowerCase()) || 
+                  d.toLowerCase().includes(district.toLowerCase())
+                );
+                
+                if (matchedDistrict) {
+                  const matchedCities = getCitiesForDistrict(matchedDistrict);
+                  const matchedCity = matchedCities.find(c => 
+                    city.toLowerCase().includes(c.toLowerCase()) || 
+                    c.toLowerCase().includes(city.toLowerCase())
+                  );
+                  
+                  setFormData(prev => ({
+                    ...prev,
+                    district: matchedDistrict,
+                    city: matchedCity || matchedCities[0] || "",
+                    pinCode: pinCode
+                  }));
+                  toast({ title: "Location detected successfully" });
+                } else {
+                  toast({ title: "Could not match location to Tamil Nadu district", variant: "destructive" });
+                }
+              }
+            } catch {
+              toast({ title: "Failed to detect location", variant: "destructive" });
+            }
+            setDetectingLocation(false);
+          },
+          () => {
+            toast({ title: "Location access denied", variant: "destructive" });
+            setDetectingLocation(false);
+          }
+        );
+      }
+    } catch {
+      toast({ title: "Location detection not available", variant: "destructive" });
+      setDetectingLocation(false);
+    }
+  };
 
   const sendOtp = async () => {
     if (phone.length < 10) {
@@ -24,7 +131,9 @@ export default function Login() {
     }
     setLoading(true);
     try {
-      await apiRequest("POST", "/api/auth/otp/send", { phoneNumber: phone });
+      const res = await apiRequest("POST", "/api/auth/otp/send", { phoneNumber: phone });
+      const data = await res.json();
+      setIsNewUser(data.isNewUser);
       setStep("otp");
       toast({ title: "OTP sent to your phone" });
     } catch {
@@ -38,15 +147,61 @@ export default function Login() {
     setLoading(true);
     try {
       const res = await apiRequest("POST", "/api/auth/otp/verify", { phoneNumber: phone, otp });
-      const user = await res.json();
-      toast({ title: "Login successful!" });
-      if (user.role === "admin") setLocation("/admin");
-      else if (user.role === "provider") setLocation("/provider");
-      else setLocation("/customer");
+      const data = await res.json();
+      
+      if (data.needsRegistration) {
+        setStep("register");
+        detectLocation();
+      } else {
+        toast({ title: "Login successful!" });
+        if (data.role === "admin") setLocation("/admin");
+        else if (data.role === "provider") setLocation("/provider");
+        else setLocation("/customer");
+      }
     } catch {
       toast({ title: "Invalid OTP", variant: "destructive" });
     }
     setLoading(false);
+  };
+
+  const handleRegister = async () => {
+    if (!formData.fullName || !formData.email || !formData.dob || !formData.district || !formData.city || !formData.pinCode) {
+      toast({ title: "Please fill all required fields", variant: "destructive" });
+      return;
+    }
+    
+    if (formData.userType === "provider" && (!formData.shopName || !formData.shopAddress || !formData.shopContact)) {
+      toast({ title: "Please fill all shop details", variant: "destructive" });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await apiRequest("POST", "/api/auth/register", {
+        phoneNumber: phone,
+        ...formData
+      });
+      const user = await res.json();
+      toast({ title: "Registration successful!" });
+      
+      if (user.role === "admin") setLocation("/admin");
+      else if (user.role === "provider") setLocation("/provider");
+      else setLocation("/customer");
+    } catch {
+      toast({ title: "Registration failed", variant: "destructive" });
+    }
+    setLoading(false);
+  };
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData(prev => ({ ...prev, shopPhoto: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   return (
@@ -103,8 +258,8 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Right Panel - Login Form */}
-      <div className="flex-1 flex items-center justify-center p-6 bg-gray-50 dark:bg-background">
+      {/* Right Panel - Login/Register Form */}
+      <div className="flex-1 flex items-center justify-center p-6 bg-gray-50 dark:bg-background overflow-y-auto">
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden text-center mb-8">
@@ -113,90 +268,338 @@ export default function Login() {
 
           <Card className="border-0 shadow-xl">
             <CardContent className="p-8">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold text-foreground">
-                  {step === "phone" ? "Welcome Back" : "Verify OTP"}
-                </h2>
-                <p className="text-muted-foreground mt-2">
-                  {step === "phone" 
-                    ? "Sign in to access your dashboard" 
-                    : `Enter the 6-digit code sent to +91 ${phone}`
-                  }
-                </p>
-              </div>
+              {step === "phone" && (
+                <>
+                  <div className="text-center mb-8">
+                    <h2 className="text-2xl font-bold text-foreground">Welcome</h2>
+                    <p className="text-muted-foreground mt-2">Sign in to access your dashboard</p>
+                  </div>
 
-              {step === "phone" ? (
-                <div className="space-y-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-foreground">Mobile Number</label>
-                    <div className="flex gap-2">
-                      <div className="flex items-center px-3 bg-muted rounded-md text-sm font-medium">
-                        +91
+                  <div className="space-y-6">
+                    <div className="space-y-2">
+                      <Label>Mobile Number</Label>
+                      <div className="flex gap-2">
+                        <div className="flex items-center px-3 bg-muted rounded-md text-sm font-medium">
+                          +91
+                        </div>
+                        <Input
+                          type="tel"
+                          placeholder="Enter 10-digit number"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                          className="flex-1"
+                          data-testid="input-phone"
+                        />
                       </div>
-                      <Input
-                        type="tel"
-                        placeholder="Enter 10-digit number"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                        className="flex-1"
-                        data-testid="input-phone"
-                      />
                     </div>
+                    <Button 
+                      className="w-full bg-[#dc2626] hover:bg-[#b91c1c]" 
+                      size="lg"
+                      onClick={sendOtp} 
+                      disabled={loading || phone.length < 10} 
+                      data-testid="button-send-otp"
+                    >
+                      {loading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <>
+                          Get OTP
+                          <ArrowRight className="w-4 h-4 ml-2" />
+                        </>
+                      )}
+                    </Button>
                   </div>
-                  <Button 
-                    className="w-full bg-[#dc2626] hover:bg-[#b91c1c]" 
-                    size="lg"
-                    onClick={sendOtp} 
-                    disabled={loading || phone.length < 10} 
-                    data-testid="button-send-otp"
-                  >
-                    {loading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <>
-                        Get OTP
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </>
-                    )}
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  <div className="flex justify-center">
-                    <InputOTP maxLength={6} value={otp} onChange={setOtp} data-testid="input-otp">
-                      <InputOTPGroup>
-                        <InputOTPSlot index={0} />
-                        <InputOTPSlot index={1} />
-                        <InputOTPSlot index={2} />
-                        <InputOTPSlot index={3} />
-                        <InputOTPSlot index={4} />
-                        <InputOTPSlot index={5} />
-                      </InputOTPGroup>
-                    </InputOTP>
-                  </div>
-                  <Button 
-                    className="w-full bg-[#dc2626] hover:bg-[#b91c1c]" 
-                    size="lg"
-                    onClick={verifyOtp} 
-                    disabled={loading || otp.length !== 6} 
-                    data-testid="button-verify-otp"
-                  >
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Verify & Continue"}
-                  </Button>
-                  <button 
-                    className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
-                    onClick={() => { setStep("phone"); setOtp(""); }}
-                  >
-                    Change phone number
-                  </button>
-                </div>
+                </>
               )}
 
-              <div className="mt-8 pt-6 border-t text-center">
-                <p className="text-xs text-muted-foreground">
-                  By continuing, you agree to our Terms of Service and Privacy Policy
-                </p>
-              </div>
+              {step === "otp" && (
+                <>
+                  <div className="text-center mb-8">
+                    <h2 className="text-2xl font-bold text-foreground">Verify OTP</h2>
+                    <p className="text-muted-foreground mt-2">Enter the 6-digit code sent to +91 {phone}</p>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div className="flex justify-center">
+                      <InputOTP maxLength={6} value={otp} onChange={setOtp} data-testid="input-otp">
+                        <InputOTPGroup>
+                          <InputOTPSlot index={0} />
+                          <InputOTPSlot index={1} />
+                          <InputOTPSlot index={2} />
+                          <InputOTPSlot index={3} />
+                          <InputOTPSlot index={4} />
+                          <InputOTPSlot index={5} />
+                        </InputOTPGroup>
+                      </InputOTP>
+                    </div>
+                    <Button 
+                      className="w-full bg-[#dc2626] hover:bg-[#b91c1c]" 
+                      size="lg"
+                      onClick={verifyOtp} 
+                      disabled={loading || otp.length !== 6} 
+                      data-testid="button-verify-otp"
+                    >
+                      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Verify & Continue"}
+                    </Button>
+                    <button 
+                      className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
+                      onClick={() => { setStep("phone"); setOtp(""); }}
+                    >
+                      <ArrowLeft className="w-4 h-4 inline mr-1" />
+                      Change phone number
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {step === "register" && (
+                <>
+                  <div className="text-center mb-6">
+                    <h2 className="text-2xl font-bold text-foreground">Create Account</h2>
+                    <p className="text-muted-foreground mt-2">Complete your registration</p>
+                  </div>
+
+                  <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+                    {/* User Type Toggle */}
+                    <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-lg">
+                      <button
+                        type="button"
+                        onClick={() => setFormData(prev => ({ ...prev, userType: "customer" }))}
+                        className={`flex items-center justify-center gap-2 py-3 rounded-md transition-all ${
+                          formData.userType === "customer" 
+                            ? "bg-background shadow-sm font-medium" 
+                            : "text-muted-foreground"
+                        }`}
+                        data-testid="button-customer-type"
+                      >
+                        <User className="w-4 h-4" />
+                        Customer
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFormData(prev => ({ ...prev, userType: "provider" }))}
+                        className={`flex items-center justify-center gap-2 py-3 rounded-md transition-all ${
+                          formData.userType === "provider" 
+                            ? "bg-background shadow-sm font-medium" 
+                            : "text-muted-foreground"
+                        }`}
+                        data-testid="button-partner-type"
+                      >
+                        <Building2 className="w-4 h-4" />
+                        Partner
+                      </button>
+                    </div>
+
+                    {/* Common Fields */}
+                    <div className="space-y-2">
+                      <Label>Full Name *</Label>
+                      <Input
+                        placeholder="Enter your full name"
+                        value={formData.fullName}
+                        onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
+                        data-testid="input-fullname"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Email ID *</Label>
+                      <Input
+                        type="email"
+                        placeholder="Enter your email"
+                        value={formData.email}
+                        onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                        data-testid="input-email"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Date of Birth *</Label>
+                      <Input
+                        type="date"
+                        value={formData.dob}
+                        onChange={(e) => setFormData(prev => ({ ...prev, dob: e.target.value }))}
+                        data-testid="input-dob"
+                      />
+                    </div>
+
+                    {/* Partner-specific Fields */}
+                    {formData.userType === "provider" && (
+                      <>
+                        <div className="space-y-2">
+                          <Label>Business/Shop Name *</Label>
+                          <Input
+                            placeholder="Enter your shop name"
+                            value={formData.shopName}
+                            onChange={(e) => setFormData(prev => ({ ...prev, shopName: e.target.value }))}
+                            data-testid="input-shopname"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>Shop Address *</Label>
+                          <Textarea
+                            placeholder="Enter your shop address"
+                            value={formData.shopAddress}
+                            onChange={(e) => setFormData(prev => ({ ...prev, shopAddress: e.target.value }))}
+                            data-testid="input-shopaddress"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>Shop Contact Number *</Label>
+                          <Input
+                            type="tel"
+                            placeholder="Enter shop contact"
+                            value={formData.shopContact}
+                            onChange={(e) => setFormData(prev => ({ ...prev, shopContact: e.target.value.replace(/\D/g, "").slice(0, 10) }))}
+                            data-testid="input-shopcontact"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {/* Customer Address */}
+                    {formData.userType === "customer" && (
+                      <div className="space-y-2">
+                        <Label>Address</Label>
+                        <Textarea
+                          placeholder="Enter your address"
+                          value={formData.address}
+                          onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
+                          data-testid="input-address"
+                        />
+                      </div>
+                    )}
+
+                    {/* Location Fields */}
+                    <div className="flex items-center justify-between">
+                      <Label>Location</Label>
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={detectLocation}
+                        disabled={detectingLocation}
+                        data-testid="button-detect-location"
+                      >
+                        {detectingLocation ? (
+                          <Loader2 className="w-4 h-4 animate-spin mr-1" />
+                        ) : null}
+                        Detect Location
+                      </Button>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>District *</Label>
+                      <Select
+                        value={formData.district}
+                        onValueChange={(val) => setFormData(prev => ({ ...prev, district: val }))}
+                      >
+                        <SelectTrigger data-testid="select-district">
+                          <SelectValue placeholder="Select district" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {districtsList.map((d) => (
+                            <SelectItem key={d} value={d}>{d}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>City *</Label>
+                      <Select
+                        value={formData.city}
+                        onValueChange={(val) => setFormData(prev => ({ ...prev, city: val }))}
+                        disabled={!formData.district}
+                      >
+                        <SelectTrigger data-testid="select-city">
+                          <SelectValue placeholder={formData.district ? "Select city" : "Select district first"} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {cities.map((c) => (
+                            <SelectItem key={c} value={c}>{c}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Pin Code *</Label>
+                      <Input
+                        type="text"
+                        placeholder="Enter pin code"
+                        value={formData.pinCode}
+                        onChange={(e) => setFormData(prev => ({ ...prev, pinCode: e.target.value.replace(/\D/g, "").slice(0, 6) }))}
+                        data-testid="input-pincode"
+                      />
+                    </div>
+
+                    {/* Shop Photo for Partner */}
+                    {formData.userType === "provider" && (
+                      <div className="space-y-2">
+                        <Label>Shop Photo / Business Card</Label>
+                        <div className="border-2 border-dashed rounded-lg p-4 text-center">
+                          {formData.shopPhoto ? (
+                            <div className="relative">
+                              <img 
+                                src={formData.shopPhoto} 
+                                alt="Shop" 
+                                className="max-h-40 mx-auto rounded-md"
+                              />
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="mt-2"
+                                onClick={() => setFormData(prev => ({ ...prev, shopPhoto: "" }))}
+                              >
+                                Remove
+                              </Button>
+                            </div>
+                          ) : (
+                            <label className="cursor-pointer block">
+                              <Upload className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+                              <span className="text-sm text-muted-foreground">Click to upload</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handlePhotoUpload}
+                                className="hidden"
+                                data-testid="input-shopphoto"
+                              />
+                            </label>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    <Button 
+                      className="w-full bg-[#dc2626] hover:bg-[#b91c1c] mt-4" 
+                      size="lg"
+                      onClick={handleRegister}
+                      disabled={loading}
+                      data-testid="button-register"
+                    >
+                      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Complete Registration"}
+                    </Button>
+
+                    <button 
+                      className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
+                      onClick={() => { setStep("phone"); setOtp(""); }}
+                    >
+                      <ArrowLeft className="w-4 h-4 inline mr-1" />
+                      Start over
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {step !== "register" && (
+                <div className="mt-8 pt-6 border-t text-center">
+                  <p className="text-xs text-muted-foreground">
+                    By continuing, you agree to our Terms of Service and Privacy Policy
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 

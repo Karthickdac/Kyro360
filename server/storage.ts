@@ -80,6 +80,13 @@ export class DatabaseStorage implements IStorage {
        return await db.select({
          id: providers.id,
          userId: providers.userId,
+         shopName: providers.shopName,
+         shopAddress: providers.shopAddress,
+         shopDistrict: providers.shopDistrict,
+         shopCity: providers.shopCity,
+         shopPinCode: providers.shopPinCode,
+         shopContact: providers.shopContact,
+         shopPhoto: providers.shopPhoto,
          bio: providers.bio,
          rating: providers.rating,
          isAvailable: providers.isAvailable,
