@@ -1,12 +1,12 @@
 import { db } from "./db";
 import {
-  users, providers, services, leads, products, orders, orderItems, providerReviews,
+  users, providers, services, leads, products, orders, orderItems, providerReviews, conversations, messages,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder,
-  type ProviderReview, type InsertReview
+  type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
-import { eq, ilike, and, desc, avg, sql } from "drizzle-orm";
+import { eq, ilike, and, desc, avg, sql, or } from "drizzle-orm";
 
 export interface IStorage {
   // User & Auth
@@ -43,6 +43,14 @@ export interface IStorage {
   getProducts(): Promise<Product[]>;
   createProduct(product: InsertProduct): Promise<Product>;
   createOrder(userId: string, items: { productId: number, quantity: number }[]): Promise<Order>;
+
+  // Conversations & Messages
+  getOrCreateConversation(customerId: string, providerId: number): Promise<Conversation>;
+  getConversation(id: number): Promise<Conversation | undefined>;
+  getConversationMessages(conversationId: number): Promise<(Message & { senderName: string })[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
+  markMessagesAsRead(conversationId: number, userId: string): Promise<void>;
+  getUserConversations(userId: string): Promise<(Conversation & { lastMessage?: string; unreadCount: number })[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -249,6 +257,128 @@ export class DatabaseStorage implements IStorage {
     }
 
     return order;
+  }
+
+  async getOrCreateConversation(customerId: string, providerId: number): Promise<Conversation> {
+    const [existing] = await db
+      .select()
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.customerId, customerId),
+          eq(conversations.providerId, providerId)
+        )
+      );
+    
+    if (existing) {
+      return existing;
+    }
+    
+    const [newConversation] = await db
+      .insert(conversations)
+      .values({ customerId, providerId })
+      .returning();
+    
+    return newConversation;
+  }
+
+  async getConversation(id: number): Promise<Conversation | undefined> {
+    const [conversation] = await db
+      .select()
+      .from(conversations)
+      .where(eq(conversations.id, id));
+    return conversation;
+  }
+
+  async getConversationMessages(conversationId: number): Promise<(Message & { senderName: string })[]> {
+    const result = await db
+      .select({
+        id: messages.id,
+        conversationId: messages.conversationId,
+        senderId: messages.senderId,
+        content: messages.content,
+        isRead: messages.isRead,
+        createdAt: messages.createdAt,
+        senderName: users.fullName,
+      })
+      .from(messages)
+      .leftJoin(users, eq(messages.senderId, users.id))
+      .where(eq(messages.conversationId, conversationId))
+      .orderBy(messages.createdAt);
+    
+    return result.map(m => ({ ...m, senderName: m.senderName || "Unknown" }));
+  }
+
+  async createMessage(message: InsertMessage): Promise<Message> {
+    const [newMessage] = await db.insert(messages).values(message).returning();
+    
+    await db
+      .update(conversations)
+      .set({ updatedAt: new Date() })
+      .where(eq(conversations.id, message.conversationId));
+    
+    return newMessage;
+  }
+
+  async markMessagesAsRead(conversationId: number, userId: string): Promise<void> {
+    await db
+      .update(messages)
+      .set({ isRead: true })
+      .where(
+        and(
+          eq(messages.conversationId, conversationId),
+          sql`${messages.senderId} != ${userId}`
+        )
+      );
+  }
+
+  async getUserConversations(userId: string): Promise<(Conversation & { lastMessage?: string; unreadCount: number })[]> {
+    const provider = await this.getProviderByUserId(userId);
+    
+    let convs: Conversation[];
+    if (provider) {
+      convs = await db
+        .select()
+        .from(conversations)
+        .where(eq(conversations.providerId, provider.id))
+        .orderBy(desc(conversations.updatedAt));
+    } else {
+      convs = await db
+        .select()
+        .from(conversations)
+        .where(eq(conversations.customerId, userId))
+        .orderBy(desc(conversations.updatedAt));
+    }
+    
+    const result = await Promise.all(
+      convs.map(async (conv) => {
+        const [lastMsg] = await db
+          .select({ content: messages.content })
+          .from(messages)
+          .where(eq(messages.conversationId, conv.id))
+          .orderBy(desc(messages.createdAt))
+          .limit(1);
+        
+        const [unreadResult] = await db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(messages)
+          .where(
+            and(
+              eq(messages.conversationId, conv.id),
+              eq(messages.isRead, false),
+              sql`${messages.senderId} != ${userId}`
+            )
+          );
+        
+        return {
+          ...conv,
+          lastMessage: lastMsg?.content,
+          unreadCount: unreadResult?.count || 0,
+        };
+      })
+    );
+    
+    return result;
   }
 }
 
