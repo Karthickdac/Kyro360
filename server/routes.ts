@@ -514,6 +514,45 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.sendStatus(204);
   });
 
+  // ========== ADMIN USER MANAGEMENT ==========
+  app.get("/api/admin/customers", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const customers = await storage.getUsersByRole("customer");
+    res.json(customers);
+  });
+
+  app.get("/api/admin/partners", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const partners = await storage.getProviders();
+    res.json(partners);
+  });
+
+  app.patch("/api/admin/partners/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({
+      isVerified: z.boolean().optional(),
+    });
+
+    const data = schema.parse(req.body);
+    const partner = await storage.updateProvider(Number(req.params.id), data);
+    res.json(partner);
+  });
+
   // ========== CONVERSATIONS & MESSAGES ==========
   app.post("/api/conversations", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);

@@ -13,6 +13,7 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByPhone(phoneNumber: string): Promise<User | undefined>;
+  getUsersByRole(role: string): Promise<User[]>;
   createUser(user: UpsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User>;
 
@@ -81,6 +82,10 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  async getUsersByRole(role: string): Promise<User[]> {
+    return await db.select().from(users).where(eq(users.role, role));
+  }
+
   async getProvider(id: number): Promise<Provider | undefined> {
     const [provider] = await db.select().from(providers).where(eq(providers.id, id));
     return provider;
@@ -97,6 +102,7 @@ export class DatabaseStorage implements IStorage {
        return await db.select({
          id: providers.id,
          userId: providers.userId,
+         ownerName: providers.ownerName,
          shopName: providers.shopName,
          shopAddress: providers.shopAddress,
          shopDistrict: providers.shopDistrict,
@@ -107,6 +113,7 @@ export class DatabaseStorage implements IStorage {
          bio: providers.bio,
          rating: providers.rating,
          isAvailable: providers.isAvailable,
+         isVerified: providers.isVerified,
          subscriptionActive: providers.subscriptionActive,
          requestTypes: providers.requestTypes,
          serviceTypes: providers.serviceTypes,

@@ -9,6 +9,7 @@ export { users, sessions };
 export const providers = pgTable("providers", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),
+  ownerName: varchar("owner_name"),
   shopName: text("shop_name"),
   shopAddress: text("shop_address"),
   shopDistrict: varchar("shop_district"),
@@ -19,6 +20,7 @@ export const providers = pgTable("providers", {
   bio: text("bio"),
   rating: numeric("rating").default("0"),
   isAvailable: boolean("is_available").default(true),
+  isVerified: boolean("is_verified").default(false),
   subscriptionActive: boolean("subscription_active").default(false),
   requestTypes: text("request_types").array(),
   serviceTypes: text("service_types").array(),

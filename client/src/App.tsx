@@ -28,6 +28,8 @@ import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminLeads from "@/pages/admin/AdminLeads";
 import AdminProviders from "@/pages/admin/AdminProviders";
 import AdminProducts from "@/pages/admin/AdminProducts";
+import AdminCustomers from "@/pages/admin/AdminCustomers";
+import AdminPartners from "@/pages/admin/AdminPartners";
 
 function ProtectedRoute({ component: Component, allowedRoles }: { component: React.ComponentType; allowedRoles?: string[] }) {
   const { user, isLoading } = useAuth();
@@ -111,6 +113,12 @@ function Router() {
       </Route>
       <Route path="/admin/products">
         <ProtectedRoute component={AdminProducts} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/customers">
+        <ProtectedRoute component={AdminCustomers} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/partners">
+        <ProtectedRoute component={AdminPartners} allowedRoles={["admin"]} />
       </Route>
 
       <Route component={NotFound} />
