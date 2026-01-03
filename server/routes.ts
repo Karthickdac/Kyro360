@@ -220,7 +220,33 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!userId) return res.sendStatus(401);
     
     const schema = z.object({
+      firstName: z.string().optional(),
+      lastName: z.string().optional(),
       fullName: z.string().optional(),
+      email: z.string().email().optional().or(z.literal("")),
+      dob: z.string().optional(),
+      address: z.string().optional(),
+      district: z.string().optional(),
+      city: z.string().optional(),
+      pinCode: z.string().optional(),
+    });
+    
+    const data = schema.parse(req.body);
+    const updated = await storage.updateUser(userId, data);
+    res.json(updated);
+  });
+
+  app.patch("/api/user/profile", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+    
+    const schema = z.object({
+      firstName: z.string().optional(),
+      lastName: z.string().optional(),
+      fullName: z.string().optional(),
+      email: z.string().email().optional().or(z.literal("")),
       dob: z.string().optional(),
       address: z.string().optional(),
       district: z.string().optional(),
