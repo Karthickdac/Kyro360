@@ -234,8 +234,12 @@ export default function Login() {
         
         <div className="space-y-8">
           <div>
-            <h1 className="text-4xl font-bold leading-tight mb-4 text-[hsl(221,83%,60%)]">
-              Enterprise CCTV Solutions Platform
+            <h1 className="text-3xl font-bold leading-tight mb-4">
+              <span className="text-white">Your Trusted Partner for</span>
+              <br />
+              <span className="text-4xl bg-gradient-to-r from-[hsl(221,83%,60%)] to-[hsl(180,70%,50%)] bg-clip-text text-transparent">
+                Complete CCTV Solutions
+              </span>
             </h1>
             <p className="text-lg text-gray-300 leading-relaxed">
               Connect with certified security professionals. Find, fix, and secure your premises with trusted experts.
