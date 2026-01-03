@@ -402,4 +402,91 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     });
     res.json(lead);
   });
+
+  // ========== CONVERSATIONS & MESSAGES ==========
+  app.post("/api/conversations", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const { providerId } = z.object({ providerId: z.number() }).parse(req.body);
+    const provider = await storage.getProvider(providerId);
+    if (!provider) return res.status(404).json({ message: "Provider not found" });
+
+    const conversation = await storage.getOrCreateConversation(userId, providerId);
+    res.json(conversation);
+  });
+
+  app.get("/api/conversations", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const conversations = await storage.getUserConversations(userId);
+    res.json(conversations);
+  });
+
+  app.get("/api/conversations/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const conversationId = Number(req.params.id);
+    const conversation = await storage.getConversation(conversationId);
+    if (!conversation) return res.status(404).json({ message: "Conversation not found" });
+
+    const provider = await storage.getProviderByUserId(userId);
+    const isParticipant = conversation.customerId === userId || 
+                          (provider && conversation.providerId === provider.id);
+    if (!isParticipant) return res.status(403).json({ message: "Forbidden" });
+
+    res.json(conversation);
+  });
+
+  app.get("/api/conversations/:id/messages", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const conversationId = Number(req.params.id);
+    const conversation = await storage.getConversation(conversationId);
+    if (!conversation) return res.status(404).json({ message: "Conversation not found" });
+
+    const provider = await storage.getProviderByUserId(userId);
+    const isParticipant = conversation.customerId === userId || 
+                          (provider && conversation.providerId === provider.id);
+    if (!isParticipant) return res.status(403).json({ message: "Forbidden" });
+
+    await storage.markMessagesAsRead(conversationId, userId);
+    const messages = await storage.getConversationMessages(conversationId);
+    res.json(messages);
+  });
+
+  app.post("/api/conversations/:id/messages", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const conversationId = Number(req.params.id);
+    const conversation = await storage.getConversation(conversationId);
+    if (!conversation) return res.status(404).json({ message: "Conversation not found" });
+
+    const provider = await storage.getProviderByUserId(userId);
+    const isParticipant = conversation.customerId === userId || 
+                          (provider && conversation.providerId === provider.id);
+    if (!isParticipant) return res.status(403).json({ message: "Forbidden" });
+
+    const { content } = z.object({ content: z.string().min(1) }).parse(req.body);
+    const message = await storage.createMessage({
+      conversationId,
+      senderId: userId,
+      content,
+    });
+    res.status(201).json(message);
+  });
 }
