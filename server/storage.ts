@@ -34,6 +34,7 @@ export interface IStorage {
   createLead(lead: InsertLead): Promise<Lead>;
   updateLead(id: number, updates: Partial<Lead>): Promise<Lead>;
   createLeadFromCall(customerId: string, providerId: number, description: string): Promise<Lead>;
+  getLeadsWithDetails(): Promise<(Lead & { customerName?: string; customerPhone?: string; customerCity?: string; providerName?: string; providerPhone?: string })[]>;
 
   // Reviews
   getProviderReviews(providerId: number): Promise<(ProviderReview & { customerName: string })[]>;
@@ -190,6 +191,46 @@ export class DatabaseStorage implements IStorage {
       assignedAt: new Date(),
     }).returning();
     return newLead;
+  }
+
+  async getLeadsWithDetails(): Promise<(Lead & { customerName?: string; customerPhone?: string; customerCity?: string; providerName?: string; providerPhone?: string })[]> {
+    const allLeads = await db.select().from(leads).orderBy(desc(leads.createdAt));
+    
+    const result = await Promise.all(allLeads.map(async (lead) => {
+      let customerName: string | undefined;
+      let customerPhone: string | undefined;
+      let customerCity: string | undefined;
+      let providerName: string | undefined;
+      let providerPhone: string | undefined;
+
+      if (lead.customerId) {
+        const customer = await this.getUser(lead.customerId);
+        if (customer) {
+          customerName = customer.fullName || customer.username || undefined;
+          customerPhone = customer.phoneNumber || undefined;
+          customerCity = customer.city || undefined;
+        }
+      }
+
+      if (lead.providerId) {
+        const [provider] = await db.select().from(providers).where(eq(providers.id, lead.providerId));
+        if (provider) {
+          providerName = provider.shopName || undefined;
+          providerPhone = provider.shopContact || undefined;
+        }
+      }
+
+      return {
+        ...lead,
+        customerName,
+        customerPhone,
+        customerCity,
+        providerName,
+        providerPhone,
+      };
+    }));
+
+    return result;
   }
 
   async getProviderReviews(providerId: number): Promise<(ProviderReview & { customerName: string })[]> {

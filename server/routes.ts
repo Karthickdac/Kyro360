@@ -514,6 +514,18 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.sendStatus(204);
   });
 
+  // ========== ADMIN LEADS DETAILED ==========
+  app.get("/api/admin/leads/detailed", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const leads = await storage.getLeadsWithDetails();
+    res.json(leads);
+  });
+
   // ========== ADMIN USER MANAGEMENT ==========
   app.get("/api/admin/customers", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
