@@ -20,6 +20,7 @@ import type { Conversation, Message } from "@shared/schema";
 interface ConversationWithDetails extends Conversation {
   lastMessage?: string;
   unreadCount: number;
+  customerName?: string;
   providerName?: string;
 }
 
@@ -115,7 +116,7 @@ export default function CustomerMessages() {
                           <div className="flex items-center gap-2 min-w-0">
                             <Store className="w-4 h-4 shrink-0" />
                             <span className="font-medium truncate">
-                              {conv.providerName || "Provider"}
+                              {conv.providerName}
                             </span>
                           </div>
                           {conv.unreadCount > 0 && (
@@ -161,7 +162,7 @@ export default function CustomerMessages() {
                   </Button>
                   <Store className="w-5 h-5" />
                   <CardTitle className="text-lg">
-                    {selectedConv?.providerName || "Provider"}
+                    {selectedConv?.providerName}
                   </CardTitle>
                 </div>
               ) : (

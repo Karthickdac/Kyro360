@@ -50,7 +50,7 @@ export interface IStorage {
   getConversationMessages(conversationId: number): Promise<(Message & { senderName: string })[]>;
   createMessage(message: InsertMessage): Promise<Message>;
   markMessagesAsRead(conversationId: number, userId: string): Promise<void>;
-  getUserConversations(userId: string): Promise<(Conversation & { lastMessage?: string; unreadCount: number })[]>;
+  getUserConversations(userId: string): Promise<(Conversation & { lastMessage?: string; unreadCount: number; customerName?: string; providerName?: string })[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -332,7 +332,7 @@ export class DatabaseStorage implements IStorage {
       );
   }
 
-  async getUserConversations(userId: string): Promise<(Conversation & { lastMessage?: string; unreadCount: number })[]> {
+  async getUserConversations(userId: string): Promise<(Conversation & { lastMessage?: string; unreadCount: number; customerName?: string; providerName?: string })[]> {
     const provider = await this.getProviderByUserId(userId);
     
     let convs: Conversation[];
@@ -370,10 +370,22 @@ export class DatabaseStorage implements IStorage {
             )
           );
         
+        const [customer] = await db
+          .select({ fullName: users.fullName, firstName: users.firstName })
+          .from(users)
+          .where(eq(users.id, conv.customerId));
+        
+        const [providerData] = await db
+          .select({ shopName: providers.shopName })
+          .from(providers)
+          .where(eq(providers.id, conv.providerId));
+        
         return {
           ...conv,
           lastMessage: lastMsg?.content,
           unreadCount: unreadResult?.count || 0,
+          customerName: customer?.fullName || customer?.firstName || "Customer",
+          providerName: providerData?.shopName || "Provider",
         };
       })
     );

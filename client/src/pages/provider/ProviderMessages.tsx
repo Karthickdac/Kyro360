@@ -20,6 +20,8 @@ import type { Conversation, Message, User as UserType } from "@shared/schema";
 interface ConversationWithDetails extends Conversation {
   lastMessage?: string;
   unreadCount: number;
+  customerName?: string;
+  providerName?: string;
 }
 
 interface MessageWithSender extends Message {
@@ -118,7 +120,9 @@ export default function ProviderMessages() {
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
                             <User className="w-4 h-4 shrink-0" />
-                            <span className="font-medium truncate">Customer</span>
+                            <span className="font-medium truncate">
+                              {conv.customerName}
+                            </span>
                           </div>
                           {conv.unreadCount > 0 && (
                             <span className="bg-destructive text-destructive-foreground text-xs px-2 py-0.5 rounded-full shrink-0">
@@ -162,7 +166,7 @@ export default function ProviderMessages() {
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
                   <User className="w-5 h-5" />
-                  <CardTitle className="text-lg">Customer Chat</CardTitle>
+                  <CardTitle className="text-lg">{selectedConv?.customerName}</CardTitle>
                 </div>
               ) : (
                 <CardTitle className="text-lg text-muted-foreground">
