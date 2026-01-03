@@ -228,7 +228,7 @@ export default function Login() {
         
         <div className="space-y-8">
           <div>
-            <h1 className="text-4xl font-bold leading-tight mb-4">
+            <h1 className="text-4xl font-bold leading-tight mb-4 text-[hsl(221,83%,60%)]">
               Enterprise CCTV Solutions Platform
             </h1>
             <p className="text-lg text-gray-300 leading-relaxed">
