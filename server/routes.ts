@@ -410,6 +410,11 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const userId = sessionUser?.claims?.sub;
     if (!userId) return res.sendStatus(401);
 
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "customer") {
+      return res.status(403).json({ message: "Only customers can initiate conversations" });
+    }
+
     const { providerId } = z.object({ providerId: z.number() }).parse(req.body);
     const provider = await storage.getProvider(providerId);
     if (!provider) return res.status(404).json({ message: "Provider not found" });
