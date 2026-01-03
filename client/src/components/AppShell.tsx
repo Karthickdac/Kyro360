@@ -15,6 +15,7 @@ interface NavItem {
 const customerNav: NavItem[] = [
   { label: "Home", href: "/customer", icon: <Home className="w-4 h-4" /> },
   { label: "My Requests", href: "/customer/requests", icon: <ShoppingBag className="w-4 h-4" /> },
+  { label: "Messages", href: "/customer/messages", icon: <MessageCircle className="w-4 h-4" /> },
   { label: "Profile", href: "/customer/profile", icon: <User className="w-4 h-4" /> },
 ];
 
