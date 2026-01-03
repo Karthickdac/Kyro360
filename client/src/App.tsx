@@ -27,6 +27,7 @@ import ProviderProducts from "@/pages/provider/ProviderProducts";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminLeads from "@/pages/admin/AdminLeads";
 import AdminProviders from "@/pages/admin/AdminProviders";
+import AdminProducts from "@/pages/admin/AdminProducts";
 
 function ProtectedRoute({ component: Component, allowedRoles }: { component: React.ComponentType; allowedRoles?: string[] }) {
   const { user, isLoading } = useAuth();
@@ -107,6 +108,9 @@ function Router() {
       </Route>
       <Route path="/admin/providers">
         <ProtectedRoute component={AdminProviders} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/products">
+        <ProtectedRoute component={AdminProducts} allowedRoles={["admin"]} />
       </Route>
 
       <Route component={NotFound} />

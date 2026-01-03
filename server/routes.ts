@@ -456,6 +456,64 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.status(201).json(order);
   });
 
+  // ========== ADMIN PRODUCT MANAGEMENT ==========
+  app.post("/api/admin/products", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({
+      name: z.string().min(1),
+      description: z.string().nullable().optional(),
+      brand: z.string().nullable().optional(),
+      category: z.string().nullable().optional(),
+      customerPrice: z.number().min(0),
+      partnerPrice: z.number().min(0),
+      imageUrl: z.string().nullable().optional(),
+      inStock: z.boolean().optional(),
+    });
+
+    const data = schema.parse(req.body);
+    const product = await storage.createProduct(data);
+    res.status(201).json(product);
+  });
+
+  app.patch("/api/admin/products/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({
+      name: z.string().min(1).optional(),
+      description: z.string().nullable().optional(),
+      brand: z.string().nullable().optional(),
+      category: z.string().nullable().optional(),
+      customerPrice: z.number().min(0).optional(),
+      partnerPrice: z.number().min(0).optional(),
+      imageUrl: z.string().nullable().optional(),
+      inStock: z.boolean().optional(),
+    });
+
+    const data = schema.parse(req.body);
+    const product = await storage.updateProduct(Number(req.params.id), data);
+    res.json(product);
+  });
+
+  app.delete("/api/admin/products/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    await storage.deleteProduct(Number(req.params.id));
+    res.sendStatus(204);
+  });
+
   // ========== CONVERSATIONS & MESSAGES ==========
   app.post("/api/conversations", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);

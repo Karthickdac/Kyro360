@@ -41,7 +41,9 @@ export interface IStorage {
 
   // Products & Orders
   getProducts(): Promise<Product[]>;
-  createProduct(product: InsertProduct): Promise<Product>;
+  createProduct(product: { name: string; customerPrice: number; partnerPrice: number; description?: string | null; brand?: string | null; category?: string | null; imageUrl?: string | null; inStock?: boolean }): Promise<Product>;
+  updateProduct(id: number, updates: { name?: string; customerPrice?: number; partnerPrice?: number; description?: string | null; brand?: string | null; category?: string | null; imageUrl?: string | null; inStock?: boolean }): Promise<Product>;
+  deleteProduct(id: number): Promise<void>;
   createOrder(userId: string, items: { productId: number, quantity: number }[], isPartner?: boolean): Promise<Order>;
 
   // Conversations & Messages
@@ -228,9 +230,37 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(products);
   }
 
-  async createProduct(product: InsertProduct): Promise<Product> {
-    const [newProduct] = await db.insert(products).values(product).returning();
+  async createProduct(product: { name: string; customerPrice: number; partnerPrice: number; description?: string | null; brand?: string | null; category?: string | null; imageUrl?: string | null; inStock?: boolean }): Promise<Product> {
+    const [newProduct] = await db.insert(products).values({
+      name: product.name,
+      description: product.description ?? null,
+      brand: product.brand ?? null,
+      category: product.category ?? null,
+      customerPrice: String(product.customerPrice),
+      partnerPrice: String(product.partnerPrice),
+      imageUrl: product.imageUrl ?? null,
+      inStock: product.inStock ?? true,
+    }).returning();
     return newProduct;
+  }
+
+  async updateProduct(id: number, updates: { name?: string; customerPrice?: number; partnerPrice?: number; description?: string | null; brand?: string | null; category?: string | null; imageUrl?: string | null; inStock?: boolean }): Promise<Product> {
+    const updateData: Record<string, unknown> = {};
+    if (updates.name !== undefined) updateData.name = updates.name;
+    if (updates.description !== undefined) updateData.description = updates.description;
+    if (updates.brand !== undefined) updateData.brand = updates.brand;
+    if (updates.category !== undefined) updateData.category = updates.category;
+    if (updates.customerPrice !== undefined) updateData.customerPrice = String(updates.customerPrice);
+    if (updates.partnerPrice !== undefined) updateData.partnerPrice = String(updates.partnerPrice);
+    if (updates.imageUrl !== undefined) updateData.imageUrl = updates.imageUrl;
+    if (updates.inStock !== undefined) updateData.inStock = updates.inStock;
+
+    const [updated] = await db.update(products).set(updateData).where(eq(products.id, id)).returning();
+    return updated;
+  }
+
+  async deleteProduct(id: number): Promise<void> {
+    await db.delete(products).where(eq(products.id, id));
   }
 
   async createOrder(userId: string, items: { productId: number, quantity: number }[], isPartner: boolean = true): Promise<Order> {

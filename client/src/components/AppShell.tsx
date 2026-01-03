@@ -31,6 +31,7 @@ const providerNav: NavItem[] = [
 const adminNav: NavItem[] = [
   { label: "Dashboard", href: "/admin", icon: <LayoutDashboard className="w-4 h-4" /> },
   { label: "Providers", href: "/admin/providers", icon: <User className="w-4 h-4" /> },
+  { label: "Products", href: "/admin/products", icon: <Package className="w-4 h-4" /> },
   { label: "Leads", href: "/admin/leads", icon: <ShoppingBag className="w-4 h-4" /> },
 ];
 
