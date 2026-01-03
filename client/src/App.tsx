@@ -19,6 +19,7 @@ import ProviderDetail from "@/pages/customer/ProviderDetail";
 import ProviderDashboard from "@/pages/provider/ProviderDashboard";
 import ProviderLeads from "@/pages/provider/ProviderLeads";
 import ProviderProfile from "@/pages/provider/ProviderProfile";
+import ProviderMessages from "@/pages/provider/ProviderMessages";
 
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminLeads from "@/pages/admin/AdminLeads";
@@ -80,6 +81,9 @@ function Router() {
       </Route>
       <Route path="/provider/profile">
         <ProtectedRoute component={ProviderProfile} allowedRoles={["provider"]} />
+      </Route>
+      <Route path="/provider/messages">
+        <ProtectedRoute component={ProviderMessages} allowedRoles={["provider"]} />
       </Route>
 
       {/* Admin Routes */}

@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
 
@@ -21,6 +21,7 @@ const customerNav: NavItem[] = [
 const providerNav: NavItem[] = [
   { label: "Dashboard", href: "/provider", icon: <LayoutDashboard className="w-4 h-4" /> },
   { label: "My Leads", href: "/provider/leads", icon: <ShoppingBag className="w-4 h-4" /> },
+  { label: "Messages", href: "/provider/messages", icon: <MessageCircle className="w-4 h-4" /> },
   { label: "Profile", href: "/provider/profile", icon: <User className="w-4 h-4" /> },
 ];
 
