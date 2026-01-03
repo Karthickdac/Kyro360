@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -18,9 +20,11 @@ import {
   Loader2,
   Store,
   CheckCircle,
-  User
+  User,
+  MessageCircle,
+  Send
 } from "lucide-react";
-import type { Provider, User as UserType, ProviderReview } from "@shared/schema";
+import type { Provider, User as UserType, ProviderReview, Conversation, Message } from "@shared/schema";
 
 interface ProviderWithUser extends Provider {
   user: UserType;
@@ -30,11 +34,19 @@ interface ReviewWithCustomer extends ProviderReview {
   customerName: string;
 }
 
+interface MessageWithSender extends Message {
+  senderName: string;
+}
+
 export default function ProviderDetail() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const { toast } = useToast();
   const [callNotes, setCallNotes] = useState("");
+  const [showChat, setShowChat] = useState(false);
+  const [chatMessage, setChatMessage] = useState("");
+  const [conversationId, setConversationId] = useState<number | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { data: provider, isLoading: providerLoading } = useQuery<ProviderWithUser>({
     queryKey: [`/api/providers/${id}`],
@@ -45,6 +57,64 @@ export default function ProviderDetail() {
     queryKey: [`/api/providers/${id}/reviews`],
     enabled: !!id,
   });
+
+  const { data: chatMessages, isLoading: messagesLoading, refetch: refetchMessages } = useQuery<MessageWithSender[]>({
+    queryKey: [`/api/conversations/${conversationId}/messages`],
+    enabled: !!conversationId,
+    refetchInterval: showChat ? 3000 : false,
+  });
+
+  useEffect(() => {
+    if (messagesEndRef.current && chatMessages) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [chatMessages]);
+
+  const startConversationMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/conversations", {
+        providerId: Number(id),
+      });
+      return res.json();
+    },
+    onSuccess: (data: Conversation) => {
+      setConversationId(data.id);
+      setShowChat(true);
+    },
+    onError: () => {
+      toast({ title: "Failed to start conversation", variant: "destructive" });
+    },
+  });
+
+  const sendMessageMutation = useMutation({
+    mutationFn: async (content: string) => {
+      const res = await apiRequest("POST", `/api/conversations/${conversationId}/messages`, {
+        content,
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      setChatMessage("");
+      refetchMessages();
+    },
+    onError: () => {
+      toast({ title: "Failed to send message", variant: "destructive" });
+    },
+  });
+
+  const handleStartChat = () => {
+    if (!user) {
+      toast({ title: "Please login to chat with provider", variant: "destructive" });
+      return;
+    }
+    startConversationMutation.mutate();
+  };
+
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!chatMessage.trim()) return;
+    sendMessageMutation.mutate(chatMessage.trim());
+  };
 
   const callMutation = useMutation({
     mutationFn: async () => {
@@ -211,8 +281,102 @@ export default function ProviderDetail() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
+              <MessageCircle className="w-5 h-5" />
+              Chat with Provider
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {!showChat ? (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Start a conversation with this provider to discuss your CCTV requirements.
+                </p>
+                <Button 
+                  onClick={handleStartChat}
+                  disabled={startConversationMutation.isPending || !provider.isAvailable}
+                  size="lg"
+                  className="w-full"
+                  data-testid="button-start-chat"
+                >
+                  {startConversationMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  ) : (
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                  )}
+                  Start Chat
+                </Button>
+              </>
+            ) : (
+              <div className="space-y-4">
+                <ScrollArea className="h-[300px] border rounded-md p-4">
+                  {messagesLoading ? (
+                    <div className="flex items-center justify-center h-full">
+                      <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : chatMessages && chatMessages.length > 0 ? (
+                    <div className="space-y-3">
+                      {chatMessages.map((msg) => {
+                        const isMe = msg.senderId === user?.id;
+                        return (
+                          <div
+                            key={msg.id}
+                            className={`flex ${isMe ? "justify-end" : "justify-start"}`}
+                          >
+                            <div
+                              className={`max-w-[80%] rounded-md px-3 py-2 ${
+                                isMe
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-muted"
+                              }`}
+                              data-testid={`message-${msg.id}`}
+                            >
+                              <p className="text-sm">{msg.content}</p>
+                              <p className={`text-xs mt-1 ${isMe ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                                {msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      <div ref={messagesEndRef} />
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center h-full text-muted-foreground">
+                      <p>No messages yet. Send a message to start the conversation.</p>
+                    </div>
+                  )}
+                </ScrollArea>
+                <form onSubmit={handleSendMessage} className="flex gap-2">
+                  <Input
+                    placeholder="Type your message..."
+                    value={chatMessage}
+                    onChange={(e) => setChatMessage(e.target.value)}
+                    disabled={sendMessageMutation.isPending}
+                    data-testid="input-chat-message"
+                  />
+                  <Button 
+                    type="submit" 
+                    size="icon"
+                    disabled={sendMessageMutation.isPending || !chatMessage.trim()}
+                    data-testid="button-send-message"
+                  >
+                    {sendMessageMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Send className="w-4 h-4" />
+                    )}
+                  </Button>
+                </form>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
               <Phone className="w-5 h-5" />
-              Contact Provider
+              Quick Contact
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
