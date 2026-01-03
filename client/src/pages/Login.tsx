@@ -222,8 +222,8 @@ export default function Login() {
     <div className="min-h-screen flex">
       {/* Left Panel - Branding */}
       <div className="hidden lg:flex lg:w-1/2 bg-[#0f1c3f] text-white flex-col justify-between p-12">
-        <div>
-          <img src={kyroLogo} alt="Kyro 360" className="h-16 mb-2" />
+        <div className="flex justify-center">
+          <img src={kyroLogo} alt="Kyro 360" className="h-24 mb-4" />
         </div>
         
         <div className="space-y-8">
