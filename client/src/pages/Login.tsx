@@ -235,10 +235,13 @@ export default function Login() {
         <div className="space-y-8">
           <div>
             <h1 className="text-3xl font-bold leading-tight mb-4">
-              <span className="text-white">Your Trusted Partner for</span>
+              <span className="text-gray-400 text-xl uppercase tracking-widest">Secure. Monitor. Protect.</span>
               <br />
-              <span className="text-4xl bg-gradient-to-r from-[hsl(221,83%,60%)] to-[hsl(180,70%,50%)] bg-clip-text text-transparent">
-                Complete CCTV Solutions
+              <span className="text-4xl text-white mt-2 block">
+                Tamil Nadu's #1 CCTV 
+              </span>
+              <span className="text-4xl bg-gradient-to-r from-[hsl(221,83%,60%)] to-[hsl(45,100%,60%)] bg-clip-text text-transparent">
+                Service Marketplace
               </span>
             </h1>
             <p className="text-lg text-gray-300 leading-relaxed">
