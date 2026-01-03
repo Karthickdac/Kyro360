@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -24,8 +25,8 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Plus, Pencil, Trash2, Package, Loader2 } from "lucide-react";
-import type { Product } from "@shared/schema";
+import { Plus, Pencil, Trash2, Package, Loader2, Tag, Building2 } from "lucide-react";
+import type { Product, ProductCategory, ProductBrand } from "@shared/schema";
 
 export default function AdminProducts() {
   const { toast } = useToast();
@@ -42,8 +43,21 @@ export default function AdminProducts() {
     inStock: true,
   });
 
+  const [categoryName, setCategoryName] = useState("");
+  const [editingCategory, setEditingCategory] = useState<ProductCategory | null>(null);
+  const [brandName, setBrandName] = useState("");
+  const [editingBrand, setEditingBrand] = useState<ProductBrand | null>(null);
+
   const { data: products, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+  });
+
+  const { data: categories } = useQuery<ProductCategory[]>({
+    queryKey: ["/api/product-categories"],
+  });
+
+  const { data: brands } = useQuery<ProductBrand[]>({
+    queryKey: ["/api/product-brands"],
   });
 
   const createMutation = useMutation({
@@ -107,6 +121,66 @@ export default function AdminProducts() {
     },
   });
 
+  const createCategoryMutation = useMutation({
+    mutationFn: async (name: string) => apiRequest("POST", "/api/admin/product-categories", { name }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/product-categories"] });
+      setCategoryName("");
+      toast({ title: "Category added" });
+    },
+    onError: () => toast({ title: "Failed to add category", variant: "destructive" }),
+  });
+
+  const updateCategoryMutation = useMutation({
+    mutationFn: async ({ id, name, isActive }: { id: number; name: string; isActive: boolean }) =>
+      apiRequest("PATCH", `/api/admin/product-categories/${id}`, { name, isActive }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/product-categories"] });
+      setEditingCategory(null);
+      toast({ title: "Category updated" });
+    },
+    onError: () => toast({ title: "Failed to update category", variant: "destructive" }),
+  });
+
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (id: number) => apiRequest("DELETE", `/api/admin/product-categories/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/product-categories"] });
+      toast({ title: "Category deleted" });
+    },
+    onError: () => toast({ title: "Failed to delete category", variant: "destructive" }),
+  });
+
+  const createBrandMutation = useMutation({
+    mutationFn: async (name: string) => apiRequest("POST", "/api/admin/product-brands", { name }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/product-brands"] });
+      setBrandName("");
+      toast({ title: "Brand added" });
+    },
+    onError: () => toast({ title: "Failed to add brand", variant: "destructive" }),
+  });
+
+  const updateBrandMutation = useMutation({
+    mutationFn: async ({ id, name, isActive }: { id: number; name: string; isActive: boolean }) =>
+      apiRequest("PATCH", `/api/admin/product-brands/${id}`, { name, isActive }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/product-brands"] });
+      setEditingBrand(null);
+      toast({ title: "Brand updated" });
+    },
+    onError: () => toast({ title: "Failed to update brand", variant: "destructive" }),
+  });
+
+  const deleteBrandMutation = useMutation({
+    mutationFn: async (id: number) => apiRequest("DELETE", `/api/admin/product-brands/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/product-brands"] });
+      toast({ title: "Brand deleted" });
+    },
+    onError: () => toast({ title: "Failed to delete brand", variant: "destructive" }),
+  });
+
   const resetForm = () => {
     setFormData({
       name: "",
@@ -146,8 +220,8 @@ export default function AdminProducts() {
     }
   };
 
-  const brands = Array.from(new Set(products?.map(p => p.brand).filter(Boolean) || []));
-  const categories = Array.from(new Set(products?.map(p => p.category).filter(Boolean) || []));
+  const activeCategories = categories?.filter(c => c.isActive) || [];
+  const activeBrands = brands?.filter(b => b.isActive) || [];
 
   const ProductForm = () => (
     <div className="space-y-4">
@@ -173,32 +247,40 @@ export default function AdminProducts() {
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="brand">Brand</Label>
-          <Input
-            id="brand"
-            data-testid="input-product-brand"
-            value={formData.brand}
-            onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-            placeholder="e.g., Hikvision"
-            list="brand-list"
-          />
-          <datalist id="brand-list">
-            {brands.map(b => <option key={b} value={b!} />)}
-          </datalist>
+          <Label>Category</Label>
+          <Select
+            value={formData.category}
+            onValueChange={(value) => setFormData({ ...formData, category: value })}
+          >
+            <SelectTrigger data-testid="select-product-category">
+              <SelectValue placeholder="Select category" />
+            </SelectTrigger>
+            <SelectContent>
+              {activeCategories.map((c) => (
+                <SelectItem key={c.id} value={c.name}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="category">Category</Label>
-          <Input
-            id="category"
-            data-testid="input-product-category"
-            value={formData.category}
-            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-            placeholder="e.g., Dome Cameras"
-            list="category-list"
-          />
-          <datalist id="category-list">
-            {categories.map(c => <option key={c} value={c!} />)}
-          </datalist>
+          <Label>Brand</Label>
+          <Select
+            value={formData.brand}
+            onValueChange={(value) => setFormData({ ...formData, brand: value })}
+          >
+            <SelectTrigger data-testid="select-product-brand">
+              <SelectValue placeholder="Select brand" />
+            </SelectTrigger>
+            <SelectContent>
+              {activeBrands.map((b) => (
+                <SelectItem key={b.id} value={b.name}>
+                  {b.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
@@ -273,116 +355,344 @@ export default function AdminProducts() {
   return (
     <AppShell>
       <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Product Management</h1>
-            <p className="text-muted-foreground">Add, edit, and manage your product catalog</p>
-          </div>
-          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-            <DialogTrigger asChild>
-              <Button data-testid="button-add-product" onClick={resetForm}>
-                <Plus className="w-4 h-4 mr-2" />
-                Add Product
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-lg">
-              <DialogHeader>
-                <DialogTitle>Add New Product</DialogTitle>
-              </DialogHeader>
-              <ProductForm />
-            </DialogContent>
-          </Dialog>
+        <div>
+          <h1 className="text-2xl font-bold" data-testid="text-page-title">Product Management</h1>
+          <p className="text-muted-foreground">Manage products, categories, and brands</p>
         </div>
 
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-          </div>
-        ) : !products?.length ? (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <Package className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">No products yet. Add your first product to get started.</p>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-4">
-            {products.map((product) => (
-              <Card key={product.id} data-testid={`card-product-${product.id}`}>
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between gap-4 flex-wrap">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold" data-testid={`text-product-name-${product.id}`}>
-                          {product.name}
-                        </h3>
-                        {product.brand && (
-                          <Badge variant="secondary" data-testid={`badge-brand-${product.id}`}>
-                            {product.brand}
-                          </Badge>
-                        )}
-                        {product.category && (
-                          <Badge variant="outline" data-testid={`badge-category-${product.id}`}>
-                            {product.category}
-                          </Badge>
-                        )}
-                        {!product.inStock && (
-                          <Badge variant="destructive">Out of Stock</Badge>
-                        )}
-                      </div>
-                      {product.description && (
-                        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                          {product.description}
-                        </p>
-                      )}
-                      <div className="flex gap-4 mt-2 text-sm">
-                        <span data-testid={`text-customer-price-${product.id}`}>
-                          Customer: <strong>Rs. {product.customerPrice?.toLocaleString()}</strong>
-                        </span>
-                        <span data-testid={`text-partner-price-${product.id}`}>
-                          Partner: <strong className="text-green-600">Rs. {product.partnerPrice?.toLocaleString()}</strong>
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <Dialog open={editingProduct?.id === product.id} onOpenChange={(open) => !open && setEditingProduct(null)}>
-                        <DialogTrigger asChild>
+        <Tabs defaultValue="products" className="space-y-4">
+          <TabsList>
+            <TabsTrigger value="products" data-testid="tab-products">
+              <Package className="w-4 h-4 mr-2" />
+              Products
+            </TabsTrigger>
+            <TabsTrigger value="categories" data-testid="tab-categories">
+              <Tag className="w-4 h-4 mr-2" />
+              Categories
+            </TabsTrigger>
+            <TabsTrigger value="brands" data-testid="tab-brands">
+              <Building2 className="w-4 h-4 mr-2" />
+              Brands
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="products" className="space-y-4">
+            <div className="flex justify-end">
+              <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+                <DialogTrigger asChild>
+                  <Button data-testid="button-add-product" onClick={resetForm}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Product
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle>Add New Product</DialogTitle>
+                  </DialogHeader>
+                  <ProductForm />
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            {isLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+              </div>
+            ) : !products?.length ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <Package className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground">No products yet. Add your first product to get started.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-4">
+                {products.map((product) => (
+                  <Card key={product.id} data-testid={`card-product-${product.id}`}>
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between gap-4 flex-wrap">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-semibold" data-testid={`text-product-name-${product.id}`}>
+                              {product.name}
+                            </h3>
+                            {product.brand && (
+                              <Badge variant="secondary" data-testid={`badge-brand-${product.id}`}>
+                                {product.brand}
+                              </Badge>
+                            )}
+                            {product.category && (
+                              <Badge variant="outline" data-testid={`badge-category-${product.id}`}>
+                                {product.category}
+                              </Badge>
+                            )}
+                            {!product.inStock && (
+                              <Badge variant="destructive">Out of Stock</Badge>
+                            )}
+                          </div>
+                          {product.description && (
+                            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                              {product.description}
+                            </p>
+                          )}
+                          <div className="flex gap-4 mt-2 text-sm">
+                            <span data-testid={`text-customer-price-${product.id}`}>
+                              Customer: <strong>Rs. {product.customerPrice}</strong>
+                            </span>
+                            <span data-testid={`text-partner-price-${product.id}`}>
+                              Partner: <strong className="text-green-600 dark:text-green-400">Rs. {product.partnerPrice}</strong>
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Dialog open={editingProduct?.id === product.id} onOpenChange={(open) => !open && setEditingProduct(null)}>
+                            <DialogTrigger asChild>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                data-testid={`button-edit-${product.id}`}
+                                onClick={() => openEditDialog(product)}
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-lg">
+                              <DialogHeader>
+                                <DialogTitle>Edit Product</DialogTitle>
+                              </DialogHeader>
+                              <ProductForm />
+                            </DialogContent>
+                          </Dialog>
                           <Button
                             size="icon"
                             variant="ghost"
-                            data-testid={`button-edit-${product.id}`}
-                            onClick={() => openEditDialog(product)}
+                            data-testid={`button-delete-${product.id}`}
+                            onClick={() => {
+                              if (confirm("Are you sure you want to delete this product?")) {
+                                deleteMutation.mutate(product.id);
+                              }
+                            }}
+                            disabled={deleteMutation.isPending}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="categories" className="space-y-4">
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex gap-2 items-end">
+                  <div className="flex-1">
+                    <Label htmlFor="newCategory">Add New Category</Label>
+                    <Input
+                      id="newCategory"
+                      data-testid="input-new-category"
+                      value={categoryName}
+                      onChange={(e) => setCategoryName(e.target.value)}
+                      placeholder="Enter category name"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && categoryName.trim()) {
+                          createCategoryMutation.mutate(categoryName.trim());
+                        }
+                      }}
+                    />
+                  </div>
+                  <Button
+                    data-testid="button-add-category"
+                    onClick={() => categoryName.trim() && createCategoryMutation.mutate(categoryName.trim())}
+                    disabled={!categoryName.trim() || createCategoryMutation.isPending}
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid gap-2">
+              {categories?.map((category) => (
+                <Card key={category.id} data-testid={`card-category-${category.id}`}>
+                  <CardContent className="p-3">
+                    {editingCategory?.id === category.id ? (
+                      <div className="flex gap-2 items-center">
+                        <Input
+                          value={editingCategory.name}
+                          onChange={(e) => setEditingCategory({ ...editingCategory, name: e.target.value })}
+                          data-testid={`input-edit-category-${category.id}`}
+                        />
+                        <Switch
+                          checked={editingCategory.isActive ?? true}
+                          onCheckedChange={(checked) => setEditingCategory({ ...editingCategory, isActive: checked })}
+                          data-testid={`switch-category-active-${category.id}`}
+                        />
+                        <Button
+                          size="sm"
+                          data-testid={`button-save-category-${category.id}`}
+                          onClick={() => updateCategoryMutation.mutate({ id: category.id, name: editingCategory.name, isActive: editingCategory.isActive ?? true })}
+                          disabled={updateCategoryMutation.isPending}
+                        >
+                          Save
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => setEditingCategory(null)}>
+                          Cancel
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Tag className="w-4 h-4 text-muted-foreground" />
+                          <span data-testid={`text-category-name-${category.id}`}>{category.name}</span>
+                          {!category.isActive && <Badge variant="secondary">Inactive</Badge>}
+                        </div>
+                        <div className="flex gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            data-testid={`button-edit-category-${category.id}`}
+                            onClick={() => setEditingCategory(category)}
                           >
                             <Pencil className="w-4 h-4" />
                           </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-lg">
-                          <DialogHeader>
-                            <DialogTitle>Edit Product</DialogTitle>
-                          </DialogHeader>
-                          <ProductForm />
-                        </DialogContent>
-                      </Dialog>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        data-testid={`button-delete-${product.id}`}
-                        onClick={() => {
-                          if (confirm("Are you sure you want to delete this product?")) {
-                            deleteMutation.mutate(product.id);
-                          }
-                        }}
-                        disabled={deleteMutation.isPending}
-                      >
-                        <Trash2 className="w-4 h-4 text-destructive" />
-                      </Button>
-                    </div>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            data-testid={`button-delete-category-${category.id}`}
+                            onClick={() => {
+                              if (confirm("Delete this category?")) {
+                                deleteCategoryMutation.mutate(category.id);
+                              }
+                            }}
+                            disabled={deleteCategoryMutation.isPending}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+              {!categories?.length && (
+                <Card>
+                  <CardContent className="py-8 text-center text-muted-foreground">
+                    No categories yet. Add your first category above.
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="brands" className="space-y-4">
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex gap-2 items-end">
+                  <div className="flex-1">
+                    <Label htmlFor="newBrand">Add New Brand</Label>
+                    <Input
+                      id="newBrand"
+                      data-testid="input-new-brand"
+                      value={brandName}
+                      onChange={(e) => setBrandName(e.target.value)}
+                      placeholder="Enter brand name"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && brandName.trim()) {
+                          createBrandMutation.mutate(brandName.trim());
+                        }
+                      }}
+                    />
                   </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
+                  <Button
+                    data-testid="button-add-brand"
+                    onClick={() => brandName.trim() && createBrandMutation.mutate(brandName.trim())}
+                    disabled={!brandName.trim() || createBrandMutation.isPending}
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid gap-2">
+              {brands?.map((brand) => (
+                <Card key={brand.id} data-testid={`card-brand-${brand.id}`}>
+                  <CardContent className="p-3">
+                    {editingBrand?.id === brand.id ? (
+                      <div className="flex gap-2 items-center">
+                        <Input
+                          value={editingBrand.name}
+                          onChange={(e) => setEditingBrand({ ...editingBrand, name: e.target.value })}
+                          data-testid={`input-edit-brand-${brand.id}`}
+                        />
+                        <Switch
+                          checked={editingBrand.isActive ?? true}
+                          onCheckedChange={(checked) => setEditingBrand({ ...editingBrand, isActive: checked })}
+                          data-testid={`switch-brand-active-${brand.id}`}
+                        />
+                        <Button
+                          size="sm"
+                          data-testid={`button-save-brand-${brand.id}`}
+                          onClick={() => updateBrandMutation.mutate({ id: brand.id, name: editingBrand.name, isActive: editingBrand.isActive ?? true })}
+                          disabled={updateBrandMutation.isPending}
+                        >
+                          Save
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => setEditingBrand(null)}>
+                          Cancel
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Building2 className="w-4 h-4 text-muted-foreground" />
+                          <span data-testid={`text-brand-name-${brand.id}`}>{brand.name}</span>
+                          {!brand.isActive && <Badge variant="secondary">Inactive</Badge>}
+                        </div>
+                        <div className="flex gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            data-testid={`button-edit-brand-${brand.id}`}
+                            onClick={() => setEditingBrand(brand)}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            data-testid={`button-delete-brand-${brand.id}`}
+                            onClick={() => {
+                              if (confirm("Delete this brand?")) {
+                                deleteBrandMutation.mutate(brand.id);
+                              }
+                            }}
+                            disabled={deleteBrandMutation.isPending}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+              {!brands?.length && (
+                <Card>
+                  <CardContent className="py-8 text-center text-muted-foreground">
+                    No brands yet. Add your first brand above.
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </AppShell>
   );

@@ -514,6 +514,96 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.sendStatus(204);
   });
 
+  // ========== PRODUCT CATEGORIES ==========
+  app.get("/api/product-categories", async (_req, res) => {
+    const categories = await storage.getProductCategories();
+    res.json(categories);
+  });
+
+  app.post("/api/admin/product-categories", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const { name } = z.object({ name: z.string().min(1) }).parse(req.body);
+    const trimmedName = name.trim();
+    if (!trimmedName) return res.status(400).json({ message: "Category name cannot be empty" });
+    const category = await storage.createProductCategory(trimmedName);
+    res.status(201).json(category);
+  });
+
+  app.patch("/api/admin/product-categories/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const { name, isActive } = z.object({ name: z.string().min(1), isActive: z.boolean() }).parse(req.body);
+    const trimmedName = name.trim();
+    if (!trimmedName) return res.status(400).json({ message: "Category name cannot be empty" });
+    const updated = await storage.updateProductCategory(Number(req.params.id), trimmedName, isActive);
+    res.json(updated);
+  });
+
+  app.delete("/api/admin/product-categories/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    await storage.deleteProductCategory(Number(req.params.id));
+    res.sendStatus(204);
+  });
+
+  // ========== PRODUCT BRANDS ==========
+  app.get("/api/product-brands", async (_req, res) => {
+    const brands = await storage.getProductBrands();
+    res.json(brands);
+  });
+
+  app.post("/api/admin/product-brands", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const { name } = z.object({ name: z.string().min(1) }).parse(req.body);
+    const trimmedName = name.trim();
+    if (!trimmedName) return res.status(400).json({ message: "Brand name cannot be empty" });
+    const brand = await storage.createProductBrand(trimmedName);
+    res.status(201).json(brand);
+  });
+
+  app.patch("/api/admin/product-brands/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const { name, isActive } = z.object({ name: z.string().min(1), isActive: z.boolean() }).parse(req.body);
+    const trimmedName = name.trim();
+    if (!trimmedName) return res.status(400).json({ message: "Brand name cannot be empty" });
+    const updated = await storage.updateProductBrand(Number(req.params.id), trimmedName, isActive);
+    res.json(updated);
+  });
+
+  app.delete("/api/admin/product-brands/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    await storage.deleteProductBrand(Number(req.params.id));
+    res.sendStatus(204);
+  });
+
   // ========== ADMIN LEADS DETAILED ==========
   app.get("/api/admin/leads/detailed", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);

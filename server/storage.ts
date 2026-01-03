@@ -1,9 +1,11 @@
 import { db } from "./db";
 import {
   users, providers, services, leads, products, orders, orderItems, providerReviews, conversations, messages,
+  productCategories, productBrands,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder,
-  type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage
+  type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
+  type ProductCategory, type ProductBrand
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or } from "drizzle-orm";
@@ -55,6 +57,16 @@ export interface IStorage {
   createMessage(message: InsertMessage): Promise<Message>;
   markMessagesAsRead(conversationId: number, userId: string): Promise<void>;
   getUserConversations(userId: string): Promise<(Conversation & { lastMessage?: string; unreadCount: number; customerName?: string; providerName?: string })[]>;
+
+  // Product Categories & Brands
+  getProductCategories(): Promise<ProductCategory[]>;
+  createProductCategory(name: string): Promise<ProductCategory>;
+  updateProductCategory(id: number, name: string, isActive: boolean): Promise<ProductCategory>;
+  deleteProductCategory(id: number): Promise<void>;
+  getProductBrands(): Promise<ProductBrand[]>;
+  createProductBrand(name: string): Promise<ProductBrand>;
+  updateProductBrand(id: number, name: string, isActive: boolean): Promise<ProductBrand>;
+  deleteProductBrand(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -470,6 +482,42 @@ export class DatabaseStorage implements IStorage {
     );
     
     return result;
+  }
+
+  async getProductCategories(): Promise<ProductCategory[]> {
+    return await db.select().from(productCategories).orderBy(productCategories.name);
+  }
+
+  async createProductCategory(name: string): Promise<ProductCategory> {
+    const [category] = await db.insert(productCategories).values({ name, isActive: true }).returning();
+    return category;
+  }
+
+  async updateProductCategory(id: number, name: string, isActive: boolean): Promise<ProductCategory> {
+    const [updated] = await db.update(productCategories).set({ name, isActive }).where(eq(productCategories.id, id)).returning();
+    return updated;
+  }
+
+  async deleteProductCategory(id: number): Promise<void> {
+    await db.delete(productCategories).where(eq(productCategories.id, id));
+  }
+
+  async getProductBrands(): Promise<ProductBrand[]> {
+    return await db.select().from(productBrands).orderBy(productBrands.name);
+  }
+
+  async createProductBrand(name: string): Promise<ProductBrand> {
+    const [brand] = await db.insert(productBrands).values({ name, isActive: true }).returning();
+    return brand;
+  }
+
+  async updateProductBrand(id: number, name: string, isActive: boolean): Promise<ProductBrand> {
+    const [updated] = await db.update(productBrands).set({ name, isActive }).where(eq(productBrands.id, id)).returning();
+    return updated;
+  }
+
+  async deleteProductBrand(id: number): Promise<void> {
+    await db.delete(productBrands).where(eq(productBrands.id, id));
   }
 }
 

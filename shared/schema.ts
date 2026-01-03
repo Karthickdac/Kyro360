@@ -55,6 +55,18 @@ export const providerReviews = pgTable("provider_reviews", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const productCategories = pgTable("product_categories", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  isActive: boolean("is_active").default(true),
+});
+
+export const productBrands = pgTable("product_brands", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  isActive: boolean("is_active").default(true),
+});
+
 export const products = pgTable("products", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -193,6 +205,8 @@ export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, cre
 export const insertReviewSchema = createInsertSchema(providerReviews).omit({ id: true, createdAt: true });
 export const insertConversationSchema = createInsertSchema(conversations).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true, isRead: true });
+export const insertProductCategorySchema = createInsertSchema(productCategories).omit({ id: true });
+export const insertProductBrandSchema = createInsertSchema(productBrands).omit({ id: true });
 
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -202,6 +216,8 @@ export type Product = typeof products.$inferSelect;
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type ProviderReview = typeof providerReviews.$inferSelect;
+export type ProductCategory = typeof productCategories.$inferSelect;
+export type ProductBrand = typeof productBrands.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertProvider = z.infer<typeof insertProviderSchema>;
 export type InsertService = z.infer<typeof insertServiceSchema>;
@@ -209,6 +225,8 @@ export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type InsertReview = z.infer<typeof insertReviewSchema>;
+export type InsertProductCategory = z.infer<typeof insertProductCategorySchema>;
+export type InsertProductBrand = z.infer<typeof insertProductBrandSchema>;
 export type Conversation = typeof conversations.$inferSelect;
 export type Message = typeof messages.$inferSelect;
 export type InsertConversation = z.infer<typeof insertConversationSchema>;
