@@ -242,7 +242,7 @@ export default function Login() {
                 <Shield className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-semibold mb-1">Verified Providers</h3>
+                <h3 className="font-semibold mb-1 text-[hsl(221,83%,60%)]">Verified Providers</h3>
                 <p className="text-sm text-gray-400">All service providers are background verified and certified</p>
               </div>
             </div>
@@ -251,7 +251,7 @@ export default function Login() {
                 <Eye className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-semibold mb-1">24/7 Monitoring</h3>
+                <h3 className="font-semibold mb-1 text-[hsl(221,83%,60%)]">24/7 Monitoring</h3>
                 <p className="text-sm text-gray-400">Round-the-clock surveillance and support services</p>
               </div>
             </div>
@@ -260,7 +260,7 @@ export default function Login() {
                 <Wrench className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-semibold mb-1">Expert Installation</h3>
+                <h3 className="font-semibold mb-1 text-[hsl(221,83%,60%)]">Expert Installation</h3>
                 <p className="text-sm text-gray-400">Professional installation by certified technicians</p>
               </div>
             </div>
