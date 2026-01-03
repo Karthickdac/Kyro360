@@ -224,7 +224,12 @@ export default function Login() {
       <div className="hidden lg:flex lg:w-1/2 bg-[#0f1c3f] text-white flex-col justify-between p-12">
         <div className="flex items-center justify-center gap-4">
           <img src={kyroLogo} alt="Kyro 360" className="h-20" />
-          <span className="text-4xl font-bold text-white">Kyro 360</span>
+          <div className="flex flex-col">
+            <span className="text-5xl font-extrabold tracking-wide bg-gradient-to-r from-[hsl(221,83%,60%)] to-[hsl(200,90%,70%)] bg-clip-text text-transparent">
+              KYRO 360
+            </span>
+            <span className="text-sm text-gray-400 tracking-widest uppercase">Security Solutions</span>
+          </div>
         </div>
         
         <div className="space-y-8">
