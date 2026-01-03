@@ -42,7 +42,7 @@ export interface IStorage {
   // Products & Orders
   getProducts(): Promise<Product[]>;
   createProduct(product: InsertProduct): Promise<Product>;
-  createOrder(userId: string, items: { productId: number, quantity: number }[]): Promise<Order>;
+  createOrder(userId: string, items: { productId: number, quantity: number }[], isPartner?: boolean): Promise<Order>;
 
   // Conversations & Messages
   getOrCreateConversation(customerId: string, providerId: number): Promise<Conversation>;
@@ -233,13 +233,14 @@ export class DatabaseStorage implements IStorage {
     return newProduct;
   }
 
-  async createOrder(userId: string, items: { productId: number, quantity: number }[]): Promise<Order> {
-    // Calculate total (mock for now, assume 100 per item if not fetching)
-    // Real impl would fetch product prices.
+  async createOrder(userId: string, items: { productId: number, quantity: number }[], isPartner: boolean = true): Promise<Order> {
     let total = 0;
     for (const item of items) {
        const [prod] = await db.select().from(products).where(eq(products.id, item.productId));
-       if (prod) total += Number(prod.price) * item.quantity;
+       if (prod) {
+         const price = isPartner ? Number(prod.partnerPrice) : Number(prod.customerPrice);
+         total += price * item.quantity;
+       }
     }
 
     const [order] = await db.insert(orders).values({

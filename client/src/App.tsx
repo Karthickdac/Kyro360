@@ -16,11 +16,13 @@ import CustomerRequests from "@/pages/customer/CustomerRequests";
 import CustomerProfile from "@/pages/customer/CustomerProfile";
 import ProviderDetail from "@/pages/customer/ProviderDetail";
 import CustomerMessages from "@/pages/customer/CustomerMessages";
+import CustomerProducts from "@/pages/customer/CustomerProducts";
 
 import ProviderDashboard from "@/pages/provider/ProviderDashboard";
 import ProviderLeads from "@/pages/provider/ProviderLeads";
 import ProviderProfile from "@/pages/provider/ProviderProfile";
 import ProviderMessages from "@/pages/provider/ProviderMessages";
+import ProviderProducts from "@/pages/provider/ProviderProducts";
 
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminLeads from "@/pages/admin/AdminLeads";
@@ -75,6 +77,9 @@ function Router() {
       <Route path="/customer/messages">
         <ProtectedRoute component={CustomerMessages} allowedRoles={["customer"]} />
       </Route>
+      <Route path="/customer/products">
+        <ProtectedRoute component={CustomerProducts} allowedRoles={["customer"]} />
+      </Route>
 
       {/* Provider Routes */}
       <Route path="/provider">
@@ -88,6 +93,9 @@ function Router() {
       </Route>
       <Route path="/provider/messages">
         <ProtectedRoute component={ProviderMessages} allowedRoles={["provider"]} />
+      </Route>
+      <Route path="/provider/products">
+        <ProtectedRoute component={ProviderProducts} allowedRoles={["provider"]} />
       </Route>
 
       {/* Admin Routes */}

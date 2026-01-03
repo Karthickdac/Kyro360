@@ -57,8 +57,12 @@ export const products = pgTable("products", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   description: text("description"),
-  price: numeric("price").notNull(),
+  brand: text("brand"),
+  category: text("category"),
+  customerPrice: numeric("customer_price").notNull(),
+  partnerPrice: numeric("partner_price").notNull(),
   imageUrl: text("image_url"),
+  inStock: boolean("in_stock").default(true),
 });
 
 export const orders = pgTable("orders", {

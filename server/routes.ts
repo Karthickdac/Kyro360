@@ -429,6 +429,33 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(lead);
   });
 
+  // ========== PRODUCTS & ORDERS ==========
+  app.get("/api/products", async (req, res) => {
+    const products = await storage.getProducts();
+    res.json(products);
+  });
+
+  app.post("/api/orders", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    const isPartner = user?.role === "provider";
+
+    const schema = z.object({
+      items: z.array(z.object({
+        productId: z.number(),
+        quantity: z.number().min(1),
+      })).min(1),
+    });
+
+    const { items } = schema.parse(req.body);
+    const order = await storage.createOrder(userId, items, isPartner);
+    res.status(201).json(order);
+  });
+
   // ========== CONVERSATIONS & MESSAGES ==========
   app.post("/api/conversations", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
