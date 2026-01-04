@@ -880,14 +880,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const useSandboxBypass = process.env.NODE_ENV === "development" && !process.env.CCAVENUE_MERCHANT_ID;
 
     if (useSandboxBypass) {
-      const baseUrl = process.env.REPL_SLUG 
-        ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
-        : process.env.REPLIT_DEV_DOMAIN
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-        : "http://localhost:5000";
-      
       res.json({
-        gatewayUrl: `${baseUrl}/api/payment/sandbox/${order.id}`,
+        gatewayUrl: `/api/payment/sandbox/${order.id}`,
         accessCode: "SANDBOX",
         encRequest: "sandbox_mode",
         orderId: order.id,
