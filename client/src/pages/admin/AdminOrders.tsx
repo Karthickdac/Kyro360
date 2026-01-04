@@ -14,13 +14,16 @@ import {
   Eye,
   Loader2,
   ChevronDown,
-  RefreshCw
+  RefreshCw,
+  FileText,
+  MapPin
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -42,6 +45,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Invoice } from "@/components/Invoice";
+import { ShippingLabel } from "@/components/ShippingLabel";
 import type { Order, OrderItem, Product } from "@shared/schema";
 
 type OrderWithItems = Order & { items: (OrderItem & { product: Product })[] };
@@ -342,97 +347,124 @@ export default function AdminOrders() {
       </div>
 
       <Dialog open={!!selectedOrder && !showDispatchSlip} onOpenChange={() => setSelectedOrder(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Order Details - #{selectedOrder?.id}</DialogTitle>
+            <DialogTitle>Order #{selectedOrder?.id}</DialogTitle>
           </DialogHeader>
           {selectedOrder && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Order Status</p>
-                  <Badge variant={statusConfig[selectedOrder.status]?.variant || "secondary"}>
-                    {statusConfig[selectedOrder.status]?.label || selectedOrder.status}
-                  </Badge>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Payment Status</p>
-                  <Badge variant={paymentStatusConfig[selectedOrder.paymentStatus || "pending"]?.variant || "outline"}>
-                    {paymentStatusConfig[selectedOrder.paymentStatus || "pending"]?.label || selectedOrder.paymentStatus}
-                  </Badge>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Order ID</p>
-                  <p>{selectedOrder.ccavenueOrderId}</p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Payment Method</p>
-                  <p>{selectedOrder.paymentMethod || "N/A"}</p>
-                </div>
-                {selectedOrder.ccavenueTrackingId && (
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Tracking ID</p>
-                    <p>{selectedOrder.ccavenueTrackingId}</p>
-                  </div>
-                )}
-                {selectedOrder.ccavenueBankRefNo && (
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Bank Ref No</p>
-                    <p>{selectedOrder.ccavenueBankRefNo}</p>
-                  </div>
-                )}
-              </div>
-
-              <Separator />
-
-              <div>
-                <p className="text-sm font-medium text-muted-foreground mb-2">Customer Information</p>
-                <div className="bg-muted/50 rounded-md p-3 space-y-1">
-                  <p><strong>Name:</strong> {selectedOrder.billingName}</p>
-                  <p><strong>Phone:</strong> {selectedOrder.billingPhone}</p>
-                  <p><strong>Email:</strong> {selectedOrder.billingEmail}</p>
-                  <p><strong>Address:</strong> {selectedOrder.billingAddress || "N/A"}</p>
-                  <p><strong>City:</strong> {selectedOrder.billingCity || "N/A"}</p>
-                  <p><strong>State:</strong> {selectedOrder.billingState || "N/A"}</p>
-                  <p><strong>PIN:</strong> {selectedOrder.billingZip || "N/A"}</p>
-                </div>
-              </div>
-
-              <Separator />
-
-              <div>
-                <p className="text-sm font-medium text-muted-foreground mb-2">Order Items</p>
-                <div className="space-y-2">
-                  {selectedOrder.items.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between bg-muted/50 rounded-md p-3">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 bg-background rounded flex items-center justify-center">
-                          {item.product.imageUrl ? (
-                            <img src={item.product.imageUrl} alt={item.product.name} className="h-full w-full object-cover rounded" />
-                          ) : (
-                            <Package className="h-5 w-5 text-muted-foreground" />
-                          )}
-                        </div>
-                        <div>
-                          <p className="font-medium">{item.product.name}</p>
-                          <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
-                        </div>
-                      </div>
-                      <p className="font-medium">
-                        Rs. {formatPrice(Number(selectedOrder.userType === "provider" ? item.product.partnerPrice : item.product.customerPrice) * item.quantity)}
-                      </p>
+            <Tabs defaultValue="details" className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="details" className="gap-2" data-testid="tab-admin-order-details">
+                  <Package className="h-4 w-4" />
+                  Details
+                </TabsTrigger>
+                <TabsTrigger value="invoice" className="gap-2" data-testid="tab-admin-invoice">
+                  <FileText className="h-4 w-4" />
+                  Invoice (GST)
+                </TabsTrigger>
+                <TabsTrigger value="shipping" className="gap-2" data-testid="tab-admin-shipping">
+                  <MapPin className="h-4 w-4" />
+                  Shipping Label
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="details" className="mt-4">
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Order Status</p>
+                      <Badge variant={statusConfig[selectedOrder.status]?.variant || "secondary"}>
+                        {statusConfig[selectedOrder.status]?.label || selectedOrder.status}
+                      </Badge>
                     </div>
-                  ))}
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Payment Status</p>
+                      <Badge variant={paymentStatusConfig[selectedOrder.paymentStatus || "pending"]?.variant || "outline"}>
+                        {paymentStatusConfig[selectedOrder.paymentStatus || "pending"]?.label || selectedOrder.paymentStatus}
+                      </Badge>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Order ID</p>
+                      <p>{selectedOrder.ccavenueOrderId}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Payment Method</p>
+                      <p>{selectedOrder.paymentMethod || "N/A"}</p>
+                    </div>
+                    {selectedOrder.ccavenueTrackingId && (
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground">Tracking ID</p>
+                        <p>{selectedOrder.ccavenueTrackingId}</p>
+                      </div>
+                    )}
+                    {selectedOrder.ccavenueBankRefNo && (
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground">Bank Ref No</p>
+                        <p>{selectedOrder.ccavenueBankRefNo}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <Separator />
+
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground mb-2">Customer Information</p>
+                    <div className="bg-muted/50 rounded-md p-3 space-y-1">
+                      <p><strong>Name:</strong> {selectedOrder.billingName}</p>
+                      <p><strong>Phone:</strong> {selectedOrder.billingPhone}</p>
+                      <p><strong>Email:</strong> {selectedOrder.billingEmail}</p>
+                      <p><strong>Address:</strong> {selectedOrder.billingAddress || "N/A"}</p>
+                      <p><strong>City:</strong> {selectedOrder.billingCity || "N/A"}</p>
+                      <p><strong>State:</strong> {selectedOrder.billingState || "N/A"}</p>
+                      <p><strong>PIN:</strong> {selectedOrder.billingZip || "N/A"}</p>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground mb-2">Order Items</p>
+                    <div className="space-y-2">
+                      {selectedOrder.items.map((item) => (
+                        <div key={item.id} className="flex items-center justify-between bg-muted/50 rounded-md p-3">
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 bg-background rounded flex items-center justify-center">
+                              {item.product.imageUrl ? (
+                                <img src={item.product.imageUrl} alt={item.product.name} className="h-full w-full object-cover rounded" />
+                              ) : (
+                                <Package className="h-5 w-5 text-muted-foreground" />
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-medium">{item.product.name}</p>
+                              <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                            </div>
+                          </div>
+                          <p className="font-medium">
+                            Rs. {formatPrice(Number(selectedOrder.userType === "provider" ? item.product.partnerPrice : item.product.customerPrice) * item.quantity)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div className="flex justify-between items-center">
+                    <p className="text-lg font-bold">Total</p>
+                    <p className="text-xl font-bold">Rs. {formatPrice(Number(selectedOrder.total))}</p>
+                  </div>
                 </div>
-              </div>
-
-              <Separator />
-
-              <div className="flex justify-between items-center">
-                <p className="text-lg font-bold">Total</p>
-                <p className="text-xl font-bold">Rs. {formatPrice(Number(selectedOrder.total))}</p>
-              </div>
-            </div>
+              </TabsContent>
+              
+              <TabsContent value="invoice" className="mt-4">
+                <Invoice order={selectedOrder} isPartnerPricing={selectedOrder.userType === "provider"} />
+              </TabsContent>
+              
+              <TabsContent value="shipping" className="mt-4">
+                <ShippingLabel order={selectedOrder} />
+              </TabsContent>
+            </Tabs>
           )}
         </DialogContent>
       </Dialog>
