@@ -50,9 +50,14 @@ Preferred communication style: Simple, everyday language.
 ```
 
 ### Role-Based Access
-- **Customers**: Find services, create service requests (leads)
-- **Providers**: Manage profile, view assigned leads, purchase equipment
-- **Admins**: Dashboard overview, product catalog management
+- **Customers**: Find services, create service requests (leads), browse products, shop with cart/checkout, view and track orders
+- **Providers**: Manage profile, view assigned leads, purchase equipment at partner prices, track orders
+- **Admins**: Dashboard overview, product catalog management, order management with status updates, payment verification, dispatch slip printing
+
+### Order Management
+- **Order Statuses**: pending, confirmed, processing, shipped, delivered, cancelled
+- **Payment Statuses**: pending, paid, failed
+- **Features**: Customer/Provider order history, Admin order filtering, search by ID/name/phone, dispatch slip printing with signature fields
 
 ### API Contract Pattern
 Routes are defined in `shared/routes.ts` using Zod schemas for both input validation and response types, enabling type-safe API consumption on the frontend.
