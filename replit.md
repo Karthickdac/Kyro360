@@ -51,8 +51,14 @@ Preferred communication style: Simple, everyday language.
 
 ### Role-Based Access
 - **Customers**: Find services, create service requests (leads), browse products, shop with cart/checkout, view and track orders
-- **Providers**: Manage profile, view assigned leads, purchase equipment at partner prices, track orders
-- **Admins**: Dashboard overview, product catalog management, order management with status updates, payment verification, dispatch slip printing, lead reassignment with reason tracking
+- **Providers**: Manage profile, view assigned leads (requires active subscription), purchase equipment at partner prices, track orders, access messages (requires active subscription)
+- **Admins**: Dashboard overview, product catalog management, order management with status updates, payment verification, dispatch slip printing, lead reassignment with reason tracking, subscription plan management
+
+### Subscription Management
+- **Subscription Plans**: Admin-managed plans with name, description, pricing, billing period (monthly/quarterly/yearly), duration in days, optional lead limits, message access flags
+- **Partner Subscriptions**: Track provider subscription status (active/expired/cancelled/pending), start/end dates, payment reference, cancellation reason
+- **Subscription Gating**: Providers without active subscriptions cannot access leads or messages; UI displays subscription required alerts
+- **Admin Controls**: AdminPlans page with tabs for managing subscription plans and viewing/managing partner subscriptions
 
 ### Lead Management
 - **Lead Statuses**: new, assigned, in_progress, completed, cancelled
