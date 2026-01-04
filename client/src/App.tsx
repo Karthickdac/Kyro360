@@ -17,12 +17,14 @@ import CustomerProfile from "@/pages/customer/CustomerProfile";
 import ProviderDetail from "@/pages/customer/ProviderDetail";
 import CustomerMessages from "@/pages/customer/CustomerMessages";
 import CustomerProducts from "@/pages/customer/CustomerProducts";
+import CustomerOrders from "@/pages/customer/CustomerOrders";
 
 import ProviderDashboard from "@/pages/provider/ProviderDashboard";
 import ProviderLeads from "@/pages/provider/ProviderLeads";
 import ProviderProfile from "@/pages/provider/ProviderProfile";
 import ProviderMessages from "@/pages/provider/ProviderMessages";
 import ProviderProducts from "@/pages/provider/ProviderProducts";
+import ProviderOrders from "@/pages/provider/ProviderOrders";
 
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminLeads from "@/pages/admin/AdminLeads";
@@ -30,6 +32,7 @@ import AdminProviders from "@/pages/admin/AdminProviders";
 import AdminProducts from "@/pages/admin/AdminProducts";
 import AdminCustomers from "@/pages/admin/AdminCustomers";
 import AdminPartners from "@/pages/admin/AdminPartners";
+import AdminOrders from "@/pages/admin/AdminOrders";
 
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
@@ -88,6 +91,9 @@ function Router() {
       <Route path="/customer/products">
         <ProtectedRoute component={CustomerProducts} allowedRoles={["customer"]} />
       </Route>
+      <Route path="/customer/orders">
+        <ProtectedRoute component={CustomerOrders} allowedRoles={["customer"]} />
+      </Route>
 
       {/* Provider Routes */}
       <Route path="/provider">
@@ -104,6 +110,9 @@ function Router() {
       </Route>
       <Route path="/provider/products">
         <ProtectedRoute component={ProviderProducts} allowedRoles={["provider"]} />
+      </Route>
+      <Route path="/provider/orders">
+        <ProtectedRoute component={ProviderOrders} allowedRoles={["provider"]} />
       </Route>
 
       {/* Admin Routes */}
@@ -124,6 +133,9 @@ function Router() {
       </Route>
       <Route path="/admin/partners">
         <ProtectedRoute component={AdminPartners} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/orders">
+        <ProtectedRoute component={AdminOrders} allowedRoles={["admin"]} />
       </Route>
 
       {/* Cart & Checkout Routes */}

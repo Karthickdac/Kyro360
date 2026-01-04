@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package } from "lucide-react";
+import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList } from "lucide-react";
 import { useState } from "react";
 import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
 
@@ -15,6 +15,7 @@ interface NavItem {
 const customerNav: NavItem[] = [
   { label: "Home", href: "/customer", icon: <Home className="w-4 h-4" /> },
   { label: "Products", href: "/customer/products", icon: <Package className="w-4 h-4" /> },
+  { label: "My Orders", href: "/customer/orders", icon: <ClipboardList className="w-4 h-4" /> },
   { label: "My Requests", href: "/customer/requests", icon: <ShoppingBag className="w-4 h-4" /> },
   { label: "Messages", href: "/customer/messages", icon: <MessageCircle className="w-4 h-4" /> },
   { label: "Profile", href: "/customer/profile", icon: <User className="w-4 h-4" /> },
@@ -24,6 +25,7 @@ const providerNav: NavItem[] = [
   { label: "Dashboard", href: "/provider", icon: <LayoutDashboard className="w-4 h-4" /> },
   { label: "My Leads", href: "/provider/leads", icon: <ShoppingBag className="w-4 h-4" /> },
   { label: "Products", href: "/provider/products", icon: <Package className="w-4 h-4" /> },
+  { label: "My Orders", href: "/provider/orders", icon: <ClipboardList className="w-4 h-4" /> },
   { label: "Messages", href: "/provider/messages", icon: <MessageCircle className="w-4 h-4" /> },
   { label: "Profile", href: "/provider/profile", icon: <User className="w-4 h-4" /> },
 ];
@@ -33,6 +35,7 @@ const adminNav: NavItem[] = [
   { label: "Customers", href: "/admin/customers", icon: <User className="w-4 h-4" /> },
   { label: "Partners", href: "/admin/partners", icon: <User className="w-4 h-4" /> },
   { label: "Products", href: "/admin/products", icon: <Package className="w-4 h-4" /> },
+  { label: "Orders", href: "/admin/orders", icon: <ClipboardList className="w-4 h-4" /> },
   { label: "Leads", href: "/admin/leads", icon: <ShoppingBag className="w-4 h-4" /> },
 ];
 

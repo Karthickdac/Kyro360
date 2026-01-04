@@ -80,8 +80,11 @@ export interface IStorage {
   getOrderByCcavenueId(ccavenueOrderId: string): Promise<Order | undefined>;
   getOrderWithItems(id: number): Promise<(Order & { items: (OrderItem & { product: Product })[] }) | undefined>;
   getUserOrders(userId: string): Promise<Order[]>;
+  getUserOrdersWithItems(userId: string): Promise<(Order & { items: (OrderItem & { product: Product })[] })[]>;
+  getAllOrders(): Promise<(Order & { items: (OrderItem & { product: Product })[] })[]>;
   createOrderFromCart(userId: string, userType: string, billingInfo: { name: string; email: string; phone: string; address?: string; city?: string; state?: string; zip?: string }): Promise<Order>;
   updateOrderPayment(orderId: number, updates: { status?: string; paymentStatus?: string; paymentMethod?: string; ccavenueOrderId?: string; ccavenueTrackingId?: string; ccavenueBankRefNo?: string }): Promise<Order>;
+  updateOrderStatus(orderId: number, status: string): Promise<Order>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -681,6 +684,57 @@ export class DatabaseStorage implements IStorage {
     if (updates.ccavenueBankRefNo !== undefined) updateData.ccavenueBankRefNo = updates.ccavenueBankRefNo;
 
     const [updated] = await db.update(orders).set(updateData).where(eq(orders.id, orderId)).returning();
+    return updated;
+  }
+
+  async getUserOrdersWithItems(userId: string): Promise<(Order & { items: (OrderItem & { product: Product })[] })[]> {
+    const userOrders = await db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt));
+    
+    const result = await Promise.all(
+      userOrders.map(async (order) => {
+        const items = await db
+          .select({
+            id: orderItems.id,
+            orderId: orderItems.orderId,
+            productId: orderItems.productId,
+            quantity: orderItems.quantity,
+            product: products,
+          })
+          .from(orderItems)
+          .innerJoin(products, eq(orderItems.productId, products.id))
+          .where(eq(orderItems.orderId, order.id));
+        return { ...order, items };
+      })
+    );
+    
+    return result;
+  }
+
+  async getAllOrders(): Promise<(Order & { items: (OrderItem & { product: Product })[] })[]> {
+    const allOrders = await db.select().from(orders).orderBy(desc(orders.createdAt));
+    
+    const result = await Promise.all(
+      allOrders.map(async (order) => {
+        const items = await db
+          .select({
+            id: orderItems.id,
+            orderId: orderItems.orderId,
+            productId: orderItems.productId,
+            quantity: orderItems.quantity,
+            product: products,
+          })
+          .from(orderItems)
+          .innerJoin(products, eq(orderItems.productId, products.id))
+          .where(eq(orderItems.orderId, order.id));
+        return { ...order, items };
+      })
+    );
+    
+    return result;
+  }
+
+  async updateOrderStatus(orderId: number, status: string): Promise<Order> {
+    const [updated] = await db.update(orders).set({ status }).where(eq(orders.id, orderId)).returning();
     return updated;
   }
 }
