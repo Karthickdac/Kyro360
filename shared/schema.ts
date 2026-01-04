@@ -79,11 +79,32 @@ export const products = pgTable("products", {
   inStock: boolean("in_stock").default(true),
 });
 
+export const cartItems = pgTable("cart_items", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  productId: integer("product_id").references(() => products.id).notNull(),
+  quantity: integer("quantity").notNull().default(1),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
-  userId: varchar("user_id").references(() => users.id).notNull(), // Provider buying
-  status: text("status").notNull().default("pending"),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  status: text("status").notNull().default("pending"), // pending, payment_initiated, paid, failed, cancelled
   total: numeric("total").notNull(),
+  userType: text("user_type").notNull().default("customer"), // customer or provider
+  paymentMethod: text("payment_method"),
+  paymentStatus: text("payment_status").default("pending"), // pending, success, failed
+  ccavenueOrderId: text("ccavenue_order_id"),
+  ccavenueTrackingId: text("ccavenue_tracking_id"),
+  ccavenueBankRefNo: text("ccavenue_bank_ref_no"),
+  billingName: text("billing_name"),
+  billingEmail: text("billing_email"),
+  billingPhone: text("billing_phone"),
+  billingAddress: text("billing_address"),
+  billingCity: text("billing_city"),
+  billingState: text("billing_state"),
+  billingZip: text("billing_zip"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -201,6 +222,7 @@ export const insertProviderSchema = createInsertSchema(providers).omit({ id: tru
 export const insertServiceSchema = createInsertSchema(services).omit({ id: true });
 export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true, status: true, providerId: true, source: true, assignedAt: true });
 export const insertProductSchema = createInsertSchema(products).omit({ id: true });
+export const insertCartItemSchema = createInsertSchema(cartItems).omit({ id: true, createdAt: true });
 export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true });
 export const insertReviewSchema = createInsertSchema(providerReviews).omit({ id: true, createdAt: true });
 export const insertConversationSchema = createInsertSchema(conversations).omit({ id: true, createdAt: true, updatedAt: true });
@@ -223,6 +245,8 @@ export type InsertProvider = z.infer<typeof insertProviderSchema>;
 export type InsertService = z.infer<typeof insertServiceSchema>;
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
+export type CartItem = typeof cartItems.$inferSelect;
+export type InsertCartItem = z.infer<typeof insertCartItemSchema>;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type InsertReview = z.infer<typeof insertReviewSchema>;
 export type InsertProductCategory = z.infer<typeof insertProductCategorySchema>;
