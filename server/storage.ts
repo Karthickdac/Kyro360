@@ -1,11 +1,12 @@
 import { db } from "./db";
 import {
   users, providers, services, leads, products, orders, orderItems, providerReviews, conversations, messages,
-  productCategories, productBrands, cartItems,
+  productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
-  type ProductCategory, type ProductBrand, type CartItem
+  type ProductCategory, type ProductBrand, type CartItem,
+  type SubscriptionPlan, type InsertSubscriptionPlan, type PartnerSubscription, type InsertPartnerSubscription
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or } from "drizzle-orm";
@@ -85,6 +86,22 @@ export interface IStorage {
   createOrderFromCart(userId: string, userType: string, billingInfo: { name: string; email: string; phone: string; address?: string; city?: string; state?: string; zip?: string }): Promise<Order>;
   updateOrderPayment(orderId: number, updates: { status?: string; paymentStatus?: string; paymentMethod?: string; ccavenueOrderId?: string; ccavenueTrackingId?: string; ccavenueBankRefNo?: string }): Promise<Order>;
   updateOrderStatus(orderId: number, status: string): Promise<Order>;
+
+  // Subscription Plans
+  getSubscriptionPlans(activeOnly?: boolean): Promise<SubscriptionPlan[]>;
+  getSubscriptionPlan(id: number): Promise<SubscriptionPlan | undefined>;
+  createSubscriptionPlan(plan: InsertSubscriptionPlan): Promise<SubscriptionPlan>;
+  updateSubscriptionPlan(id: number, updates: Partial<InsertSubscriptionPlan>): Promise<SubscriptionPlan>;
+  deleteSubscriptionPlan(id: number): Promise<void>;
+
+  // Partner Subscriptions
+  getPartnerSubscription(id: number): Promise<PartnerSubscription | undefined>;
+  getActiveSubscriptionForProvider(providerId: number): Promise<(PartnerSubscription & { plan: SubscriptionPlan }) | undefined>;
+  getProviderSubscriptions(providerId: number): Promise<(PartnerSubscription & { plan: SubscriptionPlan })[]>;
+  getAllPartnerSubscriptions(): Promise<(PartnerSubscription & { plan: SubscriptionPlan; providerName: string })[]>;
+  createPartnerSubscription(subscription: InsertPartnerSubscription): Promise<PartnerSubscription>;
+  updatePartnerSubscription(id: number, updates: Partial<PartnerSubscription>): Promise<PartnerSubscription>;
+  cancelPartnerSubscription(id: number, reason: string): Promise<PartnerSubscription>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -735,6 +752,151 @@ export class DatabaseStorage implements IStorage {
 
   async updateOrderStatus(orderId: number, status: string): Promise<Order> {
     const [updated] = await db.update(orders).set({ status }).where(eq(orders.id, orderId)).returning();
+    return updated;
+  }
+
+  // Subscription Plans
+  async getSubscriptionPlans(activeOnly: boolean = false): Promise<SubscriptionPlan[]> {
+    if (activeOnly) {
+      return await db.select().from(subscriptionPlans).where(eq(subscriptionPlans.isActive, true)).orderBy(subscriptionPlans.priceInr);
+    }
+    return await db.select().from(subscriptionPlans).orderBy(subscriptionPlans.priceInr);
+  }
+
+  async getSubscriptionPlan(id: number): Promise<SubscriptionPlan | undefined> {
+    const [plan] = await db.select().from(subscriptionPlans).where(eq(subscriptionPlans.id, id));
+    return plan;
+  }
+
+  async createSubscriptionPlan(plan: InsertSubscriptionPlan): Promise<SubscriptionPlan> {
+    const [newPlan] = await db.insert(subscriptionPlans).values(plan).returning();
+    return newPlan;
+  }
+
+  async updateSubscriptionPlan(id: number, updates: Partial<InsertSubscriptionPlan>): Promise<SubscriptionPlan> {
+    const [updated] = await db.update(subscriptionPlans).set(updates).where(eq(subscriptionPlans.id, id)).returning();
+    return updated;
+  }
+
+  async deleteSubscriptionPlan(id: number): Promise<void> {
+    await db.update(subscriptionPlans).set({ isActive: false }).where(eq(subscriptionPlans.id, id));
+  }
+
+  // Partner Subscriptions
+  async getPartnerSubscription(id: number): Promise<PartnerSubscription | undefined> {
+    const [sub] = await db.select().from(partnerSubscriptions).where(eq(partnerSubscriptions.id, id));
+    return sub;
+  }
+
+  async getActiveSubscriptionForProvider(providerId: number): Promise<(PartnerSubscription & { plan: SubscriptionPlan }) | undefined> {
+    const now = new Date();
+    const [sub] = await db
+      .select({
+        id: partnerSubscriptions.id,
+        providerId: partnerSubscriptions.providerId,
+        planId: partnerSubscriptions.planId,
+        startDate: partnerSubscriptions.startDate,
+        endDate: partnerSubscriptions.endDate,
+        status: partnerSubscriptions.status,
+        autoRenew: partnerSubscriptions.autoRenew,
+        paymentReference: partnerSubscriptions.paymentReference,
+        cancelledAt: partnerSubscriptions.cancelledAt,
+        cancellationReason: partnerSubscriptions.cancellationReason,
+        createdAt: partnerSubscriptions.createdAt,
+        plan: subscriptionPlans,
+      })
+      .from(partnerSubscriptions)
+      .innerJoin(subscriptionPlans, eq(partnerSubscriptions.planId, subscriptionPlans.id))
+      .where(
+        and(
+          eq(partnerSubscriptions.providerId, providerId),
+          eq(partnerSubscriptions.status, "active"),
+          sql`${partnerSubscriptions.endDate} > ${now}`
+        )
+      )
+      .orderBy(desc(partnerSubscriptions.endDate))
+      .limit(1);
+    return sub;
+  }
+
+  async getProviderSubscriptions(providerId: number): Promise<(PartnerSubscription & { plan: SubscriptionPlan })[]> {
+    const subs = await db
+      .select({
+        id: partnerSubscriptions.id,
+        providerId: partnerSubscriptions.providerId,
+        planId: partnerSubscriptions.planId,
+        startDate: partnerSubscriptions.startDate,
+        endDate: partnerSubscriptions.endDate,
+        status: partnerSubscriptions.status,
+        autoRenew: partnerSubscriptions.autoRenew,
+        paymentReference: partnerSubscriptions.paymentReference,
+        cancelledAt: partnerSubscriptions.cancelledAt,
+        cancellationReason: partnerSubscriptions.cancellationReason,
+        createdAt: partnerSubscriptions.createdAt,
+        plan: subscriptionPlans,
+      })
+      .from(partnerSubscriptions)
+      .innerJoin(subscriptionPlans, eq(partnerSubscriptions.planId, subscriptionPlans.id))
+      .where(eq(partnerSubscriptions.providerId, providerId))
+      .orderBy(desc(partnerSubscriptions.createdAt));
+    return subs;
+  }
+
+  async getAllPartnerSubscriptions(): Promise<(PartnerSubscription & { plan: SubscriptionPlan; providerName: string })[]> {
+    const subs = await db
+      .select({
+        id: partnerSubscriptions.id,
+        providerId: partnerSubscriptions.providerId,
+        planId: partnerSubscriptions.planId,
+        startDate: partnerSubscriptions.startDate,
+        endDate: partnerSubscriptions.endDate,
+        status: partnerSubscriptions.status,
+        autoRenew: partnerSubscriptions.autoRenew,
+        paymentReference: partnerSubscriptions.paymentReference,
+        cancelledAt: partnerSubscriptions.cancelledAt,
+        cancellationReason: partnerSubscriptions.cancellationReason,
+        createdAt: partnerSubscriptions.createdAt,
+        plan: subscriptionPlans,
+        providerName: providers.shopName,
+      })
+      .from(partnerSubscriptions)
+      .innerJoin(subscriptionPlans, eq(partnerSubscriptions.planId, subscriptionPlans.id))
+      .innerJoin(providers, eq(partnerSubscriptions.providerId, providers.id))
+      .orderBy(desc(partnerSubscriptions.createdAt));
+    return subs.map(s => ({ ...s, providerName: s.providerName || "Unknown" }));
+  }
+
+  async createPartnerSubscription(subscription: InsertPartnerSubscription): Promise<PartnerSubscription> {
+    const [newSub] = await db.insert(partnerSubscriptions).values(subscription).returning();
+    
+    // Update provider's subscriptionActive flag
+    await db.update(providers).set({ subscriptionActive: true }).where(eq(providers.id, subscription.providerId));
+    
+    return newSub;
+  }
+
+  async updatePartnerSubscription(id: number, updates: Partial<PartnerSubscription>): Promise<PartnerSubscription> {
+    const [updated] = await db.update(partnerSubscriptions).set(updates).where(eq(partnerSubscriptions.id, id)).returning();
+    return updated;
+  }
+
+  async cancelPartnerSubscription(id: number, reason: string): Promise<PartnerSubscription> {
+    const [updated] = await db
+      .update(partnerSubscriptions)
+      .set({
+        status: "cancelled",
+        cancelledAt: new Date(),
+        cancellationReason: reason,
+      })
+      .where(eq(partnerSubscriptions.id, id))
+      .returning();
+    
+    // Check if provider has any other active subscriptions
+    const otherActive = await this.getActiveSubscriptionForProvider(updated.providerId);
+    if (!otherActive) {
+      await db.update(providers).set({ subscriptionActive: false }).where(eq(providers.id, updated.providerId));
+    }
+    
     return updated;
   }
 }
