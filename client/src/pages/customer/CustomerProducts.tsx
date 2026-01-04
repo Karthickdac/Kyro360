@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,8 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AppShell } from "@/components/AppShell";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Search, Package, Loader2, Clock, X, ShoppingCart, Star, Zap, TrendingUp, Check } from "lucide-react";
-import type { Product } from "@shared/schema";
+import { Search, Package, Loader2, Clock, X, ShoppingCart, Star, Zap, TrendingUp, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import type { Product, ProductCategory, ProductBrand } from "@shared/schema";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import {
   Dialog,
@@ -20,19 +20,51 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 
+interface PaginatedProducts {
+  products: Product[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 export default function CustomerProducts() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedBrand, setSelectedBrand] = useState<string>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 12;
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
   const { recentlyViewed, addToRecentlyViewed, clearRecentlyViewed } = useRecentlyViewed();
 
-  const { data: products, isLoading } = useQuery<Product[]>({
-    queryKey: ["/api/products"],
+  // Debounce search with proper cleanup
+  useEffect(() => {
+    const timeoutId = setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => clearTimeout(timeoutId);
+  }, [searchTerm]);
+
+  const { data: paginatedData, isLoading } = useQuery<PaginatedProducts>({
+    queryKey: ["/api/products", { page: currentPage, limit: ITEMS_PER_PAGE, search: debouncedSearch, category: selectedCategory !== "all" ? selectedCategory : undefined }],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: currentPage.toString(),
+        limit: ITEMS_PER_PAGE.toString(),
+      });
+      if (debouncedSearch) params.append("search", debouncedSearch);
+      if (selectedCategory !== "all") params.append("category", selectedCategory);
+      const res = await fetch(`/api/products?${params}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch products");
+      return res.json();
+    },
   });
+
+  const products = paginatedData?.products;
+  const totalPages = paginatedData?.totalPages || 1;
+  const totalProducts = paginatedData?.total || 0;
 
   const { data: cartItems = [] } = useQuery<{ id: number; productId: number; quantity: number }[]>({
     queryKey: ["/api/cart"],
@@ -53,16 +85,21 @@ export default function CustomerProducts() {
 
   const cartCount = cartItems.reduce((sum: number, item: any) => sum + (item.quantity || 0), 0);
 
-  const brands = Array.from(new Set(products?.map(p => p.brand).filter(Boolean) || []));
-  const categories = Array.from(new Set(products?.map(p => p.category).filter(Boolean) || []));
-
-  const filteredProducts = products?.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.description?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesBrand = selectedBrand === "all" || product.brand === selectedBrand;
-    const matchesCategory = selectedCategory === "all" || product.category === selectedCategory;
-    return matchesSearch && matchesBrand && matchesCategory;
+  // Fetch brands and categories from dedicated endpoints for complete filter lists
+  const { data: brandsList } = useQuery<ProductBrand[]>({
+    queryKey: ["/api/product-brands"],
   });
+  const { data: categoriesList } = useQuery<ProductCategory[]>({
+    queryKey: ["/api/product-categories"],
+  });
+
+  const brands = brandsList?.map(b => b.name) || [];
+  const categories = categoriesList?.map(c => c.name) || [];
+
+  // Client-side brand filtering since server handles category and search
+  const filteredProducts = selectedBrand !== "all" 
+    ? products?.filter(product => product.brand === selectedBrand)
+    : products;
 
   const recentProducts = recentlyViewed
     .map(id => products?.find(p => p.id === id))
@@ -249,7 +286,7 @@ export default function CustomerProducts() {
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium mb-2 block">Brand</label>
-                  <Select value={selectedBrand} onValueChange={setSelectedBrand}>
+                  <Select value={selectedBrand} onValueChange={(val) => { setSelectedBrand(val); setCurrentPage(1); }}>
                     <SelectTrigger data-testid="select-brand">
                       <SelectValue placeholder="All Brands" />
                     </SelectTrigger>
@@ -263,7 +300,7 @@ export default function CustomerProducts() {
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-2 block">Category</label>
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                  <Select value={selectedCategory} onValueChange={(val) => { setSelectedCategory(val); setCurrentPage(1); }}>
                     <SelectTrigger data-testid="select-category">
                       <SelectValue placeholder="All Categories" />
                     </SelectTrigger>
@@ -299,7 +336,7 @@ export default function CustomerProducts() {
               <Input
                 placeholder="Search for CCTV cameras, DVRs, accessories..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
                 className="pl-12 h-12 text-base"
                 data-testid="input-search-products"
               />
@@ -337,7 +374,8 @@ export default function CustomerProducts() {
 
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <p className="text-sm text-muted-foreground">
-                Showing {filteredProducts?.length || 0} products
+                Showing {filteredProducts?.length || 0} of {totalProducts} products
+                {totalPages > 1 && ` (Page ${currentPage} of ${totalPages})`}
               </p>
             </div>
 
@@ -361,10 +399,63 @@ export default function CustomerProducts() {
                 <p className="text-sm text-muted-foreground mb-4">Try adjusting your search or filters</p>
                 <Button variant="outline" onClick={() => {
                   setSearchTerm("");
+                  setDebouncedSearch("");
                   setSelectedBrand("all");
                   setSelectedCategory("all");
+                  setCurrentPage(1);
                 }}>
                   Clear all filters
+                </Button>
+              </div>
+            )}
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-6" data-testid="pagination-controls">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  disabled={currentPage === 1 || isLoading}
+                  data-testid="button-prev-page"
+                >
+                  <ChevronLeft className="w-4 h-4 mr-1" />
+                  Previous
+                </Button>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    let pageNum: number;
+                    if (totalPages <= 5) {
+                      pageNum = i + 1;
+                    } else if (currentPage <= 3) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i;
+                    } else {
+                      pageNum = currentPage - 2 + i;
+                    }
+                    return (
+                      <Button
+                        key={pageNum}
+                        variant={currentPage === pageNum ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCurrentPage(pageNum)}
+                        disabled={isLoading}
+                        data-testid={`button-page-${pageNum}`}
+                      >
+                        {pageNum}
+                      </Button>
+                    );
+                  })}
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages || isLoading}
+                  data-testid="button-next-page"
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4 ml-1" />
                 </Button>
               </div>
             )}

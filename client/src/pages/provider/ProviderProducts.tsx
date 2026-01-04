@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,9 +8,17 @@ import { AppShell } from "@/components/AppShell";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Package, Loader2, ShoppingCart, Minus, Plus, Star, Percent, TrendingUp, X, Check } from "lucide-react";
-import type { Product } from "@shared/schema";
+import { Search, Package, Loader2, ShoppingCart, Minus, Plus, Star, Percent, TrendingUp, X, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import type { Product, ProductCategory, ProductBrand } from "@shared/schema";
 import { useLocation } from "wouter";
+
+interface PaginatedProducts {
+  products: Product[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
 
 interface CartItem {
   id: number;
@@ -24,27 +32,55 @@ export default function ProviderProducts() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedBrand, setSelectedBrand] = useState<string>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 12;
 
-  const { data: products, isLoading } = useQuery<Product[]>({
-    queryKey: ["/api/products"],
+  // Debounce search with proper cleanup
+  useEffect(() => {
+    const timeoutId = setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => clearTimeout(timeoutId);
+  }, [searchTerm]);
+
+  const { data: paginatedData, isLoading } = useQuery<PaginatedProducts>({
+    queryKey: ["/api/products", { page: currentPage, limit: ITEMS_PER_PAGE, search: debouncedSearch, category: selectedCategory !== "all" ? selectedCategory : undefined }],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: currentPage.toString(),
+        limit: ITEMS_PER_PAGE.toString(),
+      });
+      if (debouncedSearch) params.append("search", debouncedSearch);
+      if (selectedCategory !== "all") params.append("category", selectedCategory);
+      const res = await fetch(`/api/products?${params}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch products");
+      return res.json();
+    },
   });
+
+  const products = paginatedData?.products;
+  const totalPages = paginatedData?.totalPages || 1;
+  const totalProducts = paginatedData?.total || 0;
 
   const { data: cartItems = [] } = useQuery<CartItem[]>({
     queryKey: ["/api/cart"],
   });
 
-  const brands = Array.from(new Set(products?.map(p => p.brand).filter(Boolean) || []));
-  const categories = Array.from(new Set(products?.map(p => p.category).filter(Boolean) || []));
-
-  const filteredProducts = products?.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.description?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesBrand = selectedBrand === "all" || product.brand === selectedBrand;
-    const matchesCategory = selectedCategory === "all" || product.category === selectedCategory;
-    return matchesSearch && matchesBrand && matchesCategory;
+  // Fetch brands and categories from dedicated endpoints for complete filter lists
+  const { data: brandsList } = useQuery<ProductBrand[]>({
+    queryKey: ["/api/product-brands"],
   });
+  const { data: categoriesList } = useQuery<ProductCategory[]>({
+    queryKey: ["/api/product-categories"],
+  });
+
+  const brands = brandsList?.map(b => b.name) || [];
+  const categories = categoriesList?.map(c => c.name) || [];
+
+  const filteredProducts = selectedBrand !== "all" 
+    ? products?.filter(product => product.brand === selectedBrand)
+    : products;
 
   const addToCartMutation = useMutation({
     mutationFn: async (productId: number) => {
@@ -290,6 +326,7 @@ export default function ProviderProducts() {
                     onClick={() => {
                       setSelectedBrand("all");
                       setSelectedCategory("all");
+                      setCurrentPage(1);
                     }}
                   >
                     <X className="w-4 h-4 mr-2" />
@@ -318,7 +355,7 @@ export default function ProviderProducts() {
               <Input
                 placeholder="Search for CCTV cameras, DVRs, accessories..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
                 className="pl-12 h-12 text-base"
                 data-testid="input-search-products"
               />
@@ -326,7 +363,8 @@ export default function ProviderProducts() {
 
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <p className="text-sm text-muted-foreground">
-                Showing {filteredProducts?.length || 0} products
+                Showing {filteredProducts?.length || 0} of {totalProducts} products
+                {totalPages > 1 && ` (Page ${currentPage} of ${totalPages})`}
               </p>
             </div>
 
@@ -350,10 +388,63 @@ export default function ProviderProducts() {
                 <p className="text-sm text-muted-foreground mb-4">Try adjusting your search or filters</p>
                 <Button variant="outline" onClick={() => {
                   setSearchTerm("");
+                  setDebouncedSearch("");
                   setSelectedBrand("all");
                   setSelectedCategory("all");
+                  setCurrentPage(1);
                 }}>
                   Clear all filters
+                </Button>
+              </div>
+            )}
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-6" data-testid="pagination-controls">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  disabled={currentPage === 1 || isLoading}
+                  data-testid="button-prev-page"
+                >
+                  <ChevronLeft className="w-4 h-4 mr-1" />
+                  Previous
+                </Button>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    let pageNum: number;
+                    if (totalPages <= 5) {
+                      pageNum = i + 1;
+                    } else if (currentPage <= 3) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i;
+                    } else {
+                      pageNum = currentPage - 2 + i;
+                    }
+                    return (
+                      <Button
+                        key={pageNum}
+                        variant={currentPage === pageNum ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCurrentPage(pageNum)}
+                        disabled={isLoading}
+                        data-testid={`button-page-${pageNum}`}
+                      >
+                        {pageNum}
+                      </Button>
+                    );
+                  })}
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages || isLoading}
+                  data-testid="button-next-page"
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4 ml-1" />
                 </Button>
               </div>
             )}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,8 +25,16 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Plus, Pencil, Trash2, Package, Loader2, Tag, Building2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Package, Loader2, Tag, Building2, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import type { Product, ProductCategory, ProductBrand } from "@shared/schema";
+
+interface PaginatedProducts {
+  products: Product[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
 
 export default function AdminProducts() {
   const { toast } = useToast();
@@ -47,10 +55,34 @@ export default function AdminProducts() {
   const [editingCategory, setEditingCategory] = useState<ProductCategory | null>(null);
   const [brandName, setBrandName] = useState("");
   const [editingBrand, setEditingBrand] = useState<ProductBrand | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
 
-  const { data: products, isLoading } = useQuery<Product[]>({
-    queryKey: ["/api/products"],
+  // Debounce search with proper cleanup
+  useEffect(() => {
+    const timeoutId = setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => clearTimeout(timeoutId);
+  }, [searchTerm]);
+
+  const { data: paginatedData, isLoading } = useQuery<PaginatedProducts>({
+    queryKey: ["/api/products", { page: currentPage, limit: ITEMS_PER_PAGE, search: debouncedSearch }],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: currentPage.toString(),
+        limit: ITEMS_PER_PAGE.toString(),
+      });
+      if (debouncedSearch) params.append("search", debouncedSearch);
+      const res = await fetch(`/api/products?${params}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch products");
+      return res.json();
+    },
   });
+
+  const products = paginatedData?.products;
+  const totalPages = paginatedData?.totalPages || 1;
+  const totalProducts = paginatedData?.total || 0;
 
   const { data: categories } = useQuery<ProductCategory[]>({
     queryKey: ["/api/product-categories"],
@@ -377,7 +409,17 @@ export default function AdminProducts() {
           </TabsList>
 
           <TabsContent value="products" className="space-y-4">
-            <div className="flex justify-end">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div className="relative flex-1 max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search products..."
+                  value={searchTerm}
+                  onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+                  className="pl-10"
+                  data-testid="input-search-products"
+                />
+              </div>
               <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
                 <DialogTrigger asChild>
                   <Button data-testid="button-add-product" onClick={resetForm}>
@@ -392,6 +434,13 @@ export default function AdminProducts() {
                   <ProductForm />
                 </DialogContent>
               </Dialog>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm text-muted-foreground">
+                Showing {products?.length || 0} of {totalProducts} products
+                {totalPages > 1 && ` (Page ${currentPage} of ${totalPages})`}
+              </p>
             </div>
 
             {isLoading ? (
@@ -481,6 +530,57 @@ export default function AdminProducts() {
                     </CardContent>
                   </Card>
                 ))}
+              </div>
+            )}
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-4" data-testid="pagination-controls">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  disabled={currentPage === 1 || isLoading}
+                  data-testid="button-prev-page"
+                >
+                  <ChevronLeft className="w-4 h-4 mr-1" />
+                  Previous
+                </Button>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    let pageNum: number;
+                    if (totalPages <= 5) {
+                      pageNum = i + 1;
+                    } else if (currentPage <= 3) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i;
+                    } else {
+                      pageNum = currentPage - 2 + i;
+                    }
+                    return (
+                      <Button
+                        key={pageNum}
+                        variant={currentPage === pageNum ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCurrentPage(pageNum)}
+                        disabled={isLoading}
+                        data-testid={`button-page-${pageNum}`}
+                      >
+                        {pageNum}
+                      </Button>
+                    );
+                  })}
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages || isLoading}
+                  data-testid="button-next-page"
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
               </div>
             )}
           </TabsContent>
