@@ -3,11 +3,21 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { AppShell } from "@/components/AppShell";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Clock, UserPlus, Loader2, Phone, MapPin, User, Store, Search, Filter, CheckCircle, XCircle, AlertCircle } from "lucide-react";
+import { Clock, UserPlus, Loader2, Phone, MapPin, User, Store, Search, Filter, CheckCircle, XCircle, AlertCircle, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { format } from "date-fns";
 import type { Lead, Provider, User as UserType } from "@shared/schema";
@@ -25,6 +35,10 @@ export default function AdminLeads() {
   const [selectedProvider, setSelectedProvider] = useState<Record<number, string>>({});
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [reassignDialogOpen, setReassignDialogOpen] = useState(false);
+  const [reassignLead, setReassignLead] = useState<LeadWithDetails | null>(null);
+  const [reassignProviderId, setReassignProviderId] = useState<string>("");
+  const [reassignReason, setReassignReason] = useState("");
 
   const { data: leads, isLoading: leadsLoading } = useQuery<LeadWithDetails[]>({
     queryKey: ["/api/admin/leads/detailed"],
@@ -53,6 +67,42 @@ export default function AdminLeads() {
       toast({ title: "Status updated" });
     },
   });
+
+  const reassignLeadMutation = useMutation({
+    mutationFn: async ({ leadId, providerId, reason }: { leadId: number; providerId: number; reason: string }) => {
+      await apiRequest("PATCH", `/api/admin/leads/${leadId}/reassign`, { providerId, reason });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/leads/detailed"] });
+      toast({ title: "Lead reassigned successfully" });
+      setReassignDialogOpen(false);
+      setReassignLead(null);
+      setReassignProviderId("");
+      setReassignReason("");
+    },
+    onError: () => {
+      toast({ variant: "destructive", title: "Failed to reassign lead" });
+    },
+  });
+
+  const openReassignDialog = (lead: LeadWithDetails) => {
+    setReassignLead(lead);
+    setReassignProviderId("");
+    setReassignReason("");
+    setReassignDialogOpen(true);
+  };
+
+  const handleReassign = () => {
+    if (!reassignLead || !reassignProviderId || !reassignReason.trim()) {
+      toast({ variant: "destructive", description: "Please select a provider and provide a reason" });
+      return;
+    }
+    reassignLeadMutation.mutate({
+      leadId: reassignLead.id,
+      providerId: parseInt(reassignProviderId),
+      reason: reassignReason.trim(),
+    });
+  };
 
   const statusConfig: Record<string, { color: string; icon: typeof CheckCircle; label: string }> = {
     new: { color: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300", icon: AlertCircle, label: "New" },
@@ -256,6 +306,15 @@ export default function AdminLeads() {
                                 <SelectItem value="cancelled">Cancelled</SelectItem>
                               </SelectContent>
                             </Select>
+                            <Button
+                              variant="outline"
+                              className="w-full"
+                              onClick={() => openReassignDialog(lead)}
+                              data-testid={`button-reassign-${lead.id}`}
+                            >
+                              <RefreshCw className="w-4 h-4 mr-2" />
+                              Reassign Lead
+                            </Button>
                           </div>
                         )}
 
@@ -290,6 +349,81 @@ export default function AdminLeads() {
           Showing {filteredLeads?.length || 0} of {leads?.length || 0} leads
         </div>
       </div>
+
+      <Dialog open={reassignDialogOpen} onOpenChange={setReassignDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Reassign Lead</DialogTitle>
+            <DialogDescription>
+              Reassign Lead #{reassignLead?.id} to a different service provider. Please provide a reason for the reassignment.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            {reassignLead?.providerName && (
+              <div className="bg-muted/50 rounded-md p-3">
+                <p className="text-sm text-muted-foreground">Currently assigned to:</p>
+                <p className="font-medium">{reassignLead.providerName}</p>
+              </div>
+            )}
+            
+            <div className="space-y-2">
+              <Label htmlFor="new-provider">New Provider</Label>
+              <Select
+                value={reassignProviderId}
+                onValueChange={setReassignProviderId}
+              >
+                <SelectTrigger id="new-provider" data-testid="select-reassign-provider">
+                  <SelectValue placeholder="Select a new provider" />
+                </SelectTrigger>
+                <SelectContent>
+                  {providers
+                    ?.filter((p) => p.id !== reassignLead?.providerId)
+                    .map((p) => (
+                      <SelectItem key={p.id} value={String(p.id)}>
+                        {p.shopName || `Provider #${p.id}`}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="reason">Reassignment Reason</Label>
+              <Textarea
+                id="reason"
+                placeholder="Enter the reason for reassigning this lead..."
+                value={reassignReason}
+                onChange={(e) => setReassignReason(e.target.value)}
+                rows={3}
+                data-testid="textarea-reassign-reason"
+              />
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setReassignDialogOpen(false)}
+              data-testid="button-cancel-reassign"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleReassign}
+              disabled={!reassignProviderId || !reassignReason.trim() || reassignLeadMutation.isPending}
+              data-testid="button-confirm-reassign"
+            >
+              {reassignLeadMutation.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <RefreshCw className="w-4 h-4 mr-2" />
+              )}
+              Reassign Lead
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }

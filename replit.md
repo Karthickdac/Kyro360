@@ -52,7 +52,15 @@ Preferred communication style: Simple, everyday language.
 ### Role-Based Access
 - **Customers**: Find services, create service requests (leads), browse products, shop with cart/checkout, view and track orders
 - **Providers**: Manage profile, view assigned leads, purchase equipment at partner prices, track orders
-- **Admins**: Dashboard overview, product catalog management, order management with status updates, payment verification, dispatch slip printing
+- **Admins**: Dashboard overview, product catalog management, order management with status updates, payment verification, dispatch slip printing, lead reassignment with reason tracking
+
+### Lead Management
+- **Lead Statuses**: new, assigned, in_progress, completed, cancelled
+- **Lead Assignment**: Admin can assign new leads to providers
+- **Lead Reassignment**: Admin can reassign leads to different providers with a mandatory reason
+  - Tracks previous provider, reassignment date, and reason
+  - Available for leads that are assigned or in_progress (not new, completed, or cancelled)
+- **Schema Fields**: previousProviderId, reassignedAt, reassignmentReason
 
 ### Order Management
 - **Order Statuses**: pending, confirmed, processing, shipped, delivered, cancelled

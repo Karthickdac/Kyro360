@@ -43,6 +43,9 @@ export const leads = pgTable("leads", {
   source: text("source").default("web"), // web, call, manual
   description: text("description").notNull(),
   assignedAt: timestamp("assigned_at"),
+  reassignedAt: timestamp("reassigned_at"),
+  reassignmentReason: text("reassignment_reason"),
+  previousProviderId: integer("previous_provider_id").references(() => providers.id),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

@@ -429,6 +429,33 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(lead);
   });
 
+  app.patch("/api/admin/leads/:id/reassign", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({ 
+      providerId: z.number(),
+      reason: z.string().min(1, "Reassignment reason is required")
+    });
+    const { providerId, reason } = schema.parse(req.body);
+    
+    const leadId = Number(req.params.id);
+    const existingLead = await storage.getLead(leadId);
+    if (!existingLead) return res.status(404).json({ message: "Lead not found" });
+
+    const lead = await storage.updateLead(leadId, { 
+      previousProviderId: existingLead.providerId,
+      providerId, 
+      status: "assigned",
+      reassignmentReason: reason,
+      reassignedAt: new Date()
+    });
+    res.json(lead);
+  });
+
   // ========== PRODUCTS & ORDERS ==========
   app.get("/api/products", async (req, res) => {
     const products = await storage.getProducts();
