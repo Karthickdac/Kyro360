@@ -746,4 +746,206 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     });
     res.status(201).json(message);
   });
+
+  // ========== CART ==========
+  app.get("/api/cart", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const items = await storage.getCartItems(userId);
+    res.json(items);
+  });
+
+  app.post("/api/cart", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const { productId, quantity } = z.object({
+      productId: z.number(),
+      quantity: z.number().min(1).default(1),
+    }).parse(req.body);
+
+    const item = await storage.addToCart(userId, productId, quantity);
+    res.status(201).json(item);
+  });
+
+  app.patch("/api/cart/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const { quantity } = z.object({ quantity: z.number().min(1) }).parse(req.body);
+    const item = await storage.updateCartItemQuantity(Number(req.params.id), quantity);
+    res.json(item);
+  });
+
+  app.delete("/api/cart/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    await storage.removeFromCart(Number(req.params.id));
+    res.sendStatus(204);
+  });
+
+  app.delete("/api/cart", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    await storage.clearCart(userId);
+    res.sendStatus(204);
+  });
+
+  // ========== CHECKOUT & PAYMENT ==========
+  app.get("/api/orders", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const orders = await storage.getUserOrders(userId);
+    res.json(orders);
+  });
+
+  app.get("/api/orders/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const order = await storage.getOrderWithItems(Number(req.params.id));
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    if (order.userId !== userId) return res.status(403).json({ message: "Forbidden" });
+
+    res.json(order);
+  });
+
+  app.post("/api/checkout", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    if (!user) return res.sendStatus(401);
+
+    const schema = z.object({
+      billingName: z.string().min(1),
+      billingEmail: z.string().email(),
+      billingPhone: z.string().min(10),
+      billingAddress: z.string().optional(),
+      billingCity: z.string().optional(),
+      billingState: z.string().optional(),
+      billingZip: z.string().optional(),
+    });
+
+    const data = schema.parse(req.body);
+    const userType = user.role || "customer";
+
+    try {
+      const order = await storage.createOrderFromCart(userId, userType, {
+        name: data.billingName,
+        email: data.billingEmail,
+        phone: data.billingPhone,
+        address: data.billingAddress,
+        city: data.billingCity,
+        state: data.billingState,
+        zip: data.billingZip,
+      });
+
+      res.status(201).json(order);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Checkout failed" });
+    }
+  });
+
+  app.get("/api/payment/initiate/:orderId", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const order = await storage.getOrder(Number(req.params.orderId));
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    if (order.userId !== userId) return res.status(403).json({ message: "Forbidden" });
+
+    const { generateEncryptedRequest, ccavenueConfig, getPaymentGatewayUrl } = await import("./ccavenue");
+
+    const baseUrl = process.env.REPL_SLUG 
+      ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+      : "http://localhost:5000";
+
+    const encRequest = generateEncryptedRequest({
+      orderId: order.ccavenueOrderId || `ORD${order.id}`,
+      amount: order.total,
+      billingName: order.billingName || "Customer",
+      billingEmail: order.billingEmail || "customer@example.com",
+      billingPhone: order.billingPhone || "9999999999",
+      billingAddress: order.billingAddress || undefined,
+      billingCity: order.billingCity || undefined,
+      billingState: order.billingState || undefined,
+      billingZip: order.billingZip || undefined,
+      redirectUrl: `${baseUrl}/api/payment/response`,
+      cancelUrl: `${baseUrl}/api/payment/response`,
+    });
+
+    res.json({
+      gatewayUrl: getPaymentGatewayUrl(),
+      accessCode: ccavenueConfig.accessCode,
+      encRequest,
+      orderId: order.id,
+    });
+  });
+
+  app.post("/api/payment/response", async (req, res) => {
+    const { decrypt, parseDecryptedResponse } = await import("./ccavenue");
+    const { ccavenueConfig } = await import("./ccavenue");
+
+    try {
+      const encResp = req.body.encResp;
+      if (!encResp) {
+        return res.redirect("/payment-failed?error=no_response");
+      }
+
+      const decrypted = decrypt(encResp, ccavenueConfig.workingKey);
+      const response = parseDecryptedResponse(decrypted);
+
+      const ccOrderId = response.order_id;
+      const status = response.order_status;
+
+      const order = await storage.getOrderByCcavenueId(ccOrderId);
+
+      if (!order) {
+        return res.redirect("/payment-failed?error=order_not_found");
+      }
+
+      if (status === "Success") {
+        await storage.updateOrderPayment(order.id, {
+          status: "confirmed",
+          paymentStatus: "paid",
+          paymentMethod: response.payment_mode,
+          ccavenueTrackingId: response.tracking_id,
+          ccavenueBankRefNo: response.bank_ref_no,
+        });
+        res.redirect(`/payment-success?orderId=${order.id}`);
+      } else {
+        await storage.updateOrderPayment(order.id, {
+          status: "cancelled",
+          paymentStatus: "failed",
+        });
+        res.redirect(`/payment-failed?orderId=${order.id}&error=${encodeURIComponent(response.failure_message || status)}`);
+      }
+    } catch (err) {
+      console.error("[Payment Response] Error:", err);
+      res.redirect("/payment-failed?error=processing_error");
+    }
+  });
 }

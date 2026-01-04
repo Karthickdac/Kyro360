@@ -77,6 +77,7 @@ export interface IStorage {
 
   // Orders with payment
   getOrder(id: number): Promise<Order | undefined>;
+  getOrderByCcavenueId(ccavenueOrderId: string): Promise<Order | undefined>;
   getOrderWithItems(id: number): Promise<(Order & { items: (OrderItem & { product: Product })[] }) | undefined>;
   getUserOrders(userId: string): Promise<Order[]>;
   createOrderFromCart(userId: string, userType: string, billingInfo: { name: string; email: string; phone: string; address?: string; city?: string; state?: string; zip?: string }): Promise<Order>;
@@ -585,6 +586,11 @@ export class DatabaseStorage implements IStorage {
 
   async getOrder(id: number): Promise<Order | undefined> {
     const [order] = await db.select().from(orders).where(eq(orders.id, id));
+    return order;
+  }
+
+  async getOrderByCcavenueId(ccavenueOrderId: string): Promise<Order | undefined> {
+    const [order] = await db.select().from(orders).where(eq(orders.ccavenueOrderId, ccavenueOrderId));
     return order;
   }
 
