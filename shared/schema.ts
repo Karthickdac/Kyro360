@@ -135,6 +135,33 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const subscriptionPlans = pgTable("subscription_plans", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  priceInr: numeric("price_inr").notNull(),
+  billingPeriod: text("billing_period").notNull().default("monthly"), // monthly, quarterly, yearly
+  durationDays: integer("duration_days").notNull().default(30),
+  leadLimit: integer("lead_limit"), // null = unlimited
+  messageAccess: boolean("message_access").default(true),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const partnerSubscriptions = pgTable("partner_subscriptions", {
+  id: serial("id").primaryKey(),
+  providerId: integer("provider_id").references(() => providers.id).notNull(),
+  planId: integer("plan_id").references(() => subscriptionPlans.id).notNull(),
+  startDate: timestamp("start_date").defaultNow(),
+  endDate: timestamp("end_date").notNull(),
+  status: text("status").notNull().default("active"), // active, expired, cancelled, pending
+  autoRenew: boolean("auto_renew").default(false),
+  paymentReference: text("payment_reference"),
+  cancelledAt: timestamp("cancelled_at"),
+  cancellationReason: text("cancellation_reason"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   providerProfile: one(providers, {
@@ -220,6 +247,21 @@ export const messagesRelations = relations(messages, ({ one }) => ({
 }));
 
 
+export const subscriptionPlansRelations = relations(subscriptionPlans, ({ many }) => ({
+  subscriptions: many(partnerSubscriptions),
+}));
+
+export const partnerSubscriptionsRelations = relations(partnerSubscriptions, ({ one }) => ({
+  provider: one(providers, {
+    fields: [partnerSubscriptions.providerId],
+    references: [providers.id],
+  }),
+  plan: one(subscriptionPlans, {
+    fields: [partnerSubscriptions.planId],
+    references: [subscriptionPlans.id],
+  }),
+}));
+
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProviderSchema = createInsertSchema(providers).omit({ id: true });
 export const insertServiceSchema = createInsertSchema(services).omit({ id: true });
@@ -232,6 +274,8 @@ export const insertConversationSchema = createInsertSchema(conversations).omit({
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true, isRead: true });
 export const insertProductCategorySchema = createInsertSchema(productCategories).omit({ id: true });
 export const insertProductBrandSchema = createInsertSchema(productBrands).omit({ id: true });
+export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans).omit({ id: true, createdAt: true });
+export const insertPartnerSubscriptionSchema = createInsertSchema(partnerSubscriptions).omit({ id: true, createdAt: true });
 
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -258,3 +302,7 @@ export type Conversation = typeof conversations.$inferSelect;
 export type Message = typeof messages.$inferSelect;
 export type InsertConversation = z.infer<typeof insertConversationSchema>;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
+export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
+export type PartnerSubscription = typeof partnerSubscriptions.$inferSelect;
+export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
+export type InsertPartnerSubscription = z.infer<typeof insertPartnerSubscriptionSchema>;
