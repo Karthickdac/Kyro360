@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { format } from "date-fns";
@@ -10,12 +11,21 @@ import {
   CreditCard,
   ChevronRight,
   ShoppingBag,
-  Loader2 
+  Loader2,
+  MapPin,
+  Phone,
+  Mail
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { Order, OrderItem, Product } from "@shared/schema";
 
 type OrderWithItems = Order & { items: (OrderItem & { product: Product })[] };
@@ -37,6 +47,7 @@ const paymentStatusConfig: Record<string, { label: string; variant: "default" | 
 
 export default function CustomerOrders() {
   const [, setLocation] = useLocation();
+  const [selectedOrder, setSelectedOrder] = useState<OrderWithItems | null>(null);
 
   const { data: orders = [], isLoading } = useQuery<OrderWithItems[]>({
     queryKey: ["/api/orders"],
@@ -150,7 +161,7 @@ export default function CustomerOrders() {
                   <Button 
                     variant="outline" 
                     size="sm"
-                    onClick={() => setLocation(`/orders/${order.id}`)}
+                    onClick={() => setSelectedOrder(order)}
                     data-testid={`button-view-order-${order.id}`}
                   >
                     View Details
@@ -162,6 +173,103 @@ export default function CustomerOrders() {
           );
         })}
       </div>
+
+      <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Package className="h-5 w-5" />
+              Order #{selectedOrder?.id}
+            </DialogTitle>
+          </DialogHeader>
+          {selectedOrder && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-2">
+                <Badge variant={statusConfig[selectedOrder.status]?.variant || "secondary"} className="gap-1">
+                  {statusConfig[selectedOrder.status]?.label || selectedOrder.status}
+                </Badge>
+                <Badge variant={paymentStatusConfig[selectedOrder.paymentStatus || "pending"]?.variant || "outline"} className="gap-1">
+                  <CreditCard className="h-3 w-3" />
+                  {paymentStatusConfig[selectedOrder.paymentStatus || "pending"]?.label}
+                </Badge>
+              </div>
+
+              <div className="text-sm text-muted-foreground">
+                Placed on {selectedOrder.createdAt ? format(new Date(selectedOrder.createdAt), "PPP 'at' p") : "N/A"}
+              </div>
+
+              <Separator />
+
+              <div>
+                <h3 className="font-semibold mb-2 flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  Shipping Address
+                </h3>
+                <div className="bg-muted/50 rounded-md p-3 space-y-1 text-sm">
+                  <p className="font-medium">{selectedOrder.billingName}</p>
+                  <p>{selectedOrder.billingAddress}</p>
+                  <p>{selectedOrder.billingCity}, {selectedOrder.billingState} - {selectedOrder.billingZip}</p>
+                  <div className="flex items-center gap-4 pt-2">
+                    <span className="flex items-center gap-1">
+                      <Phone className="h-3 w-3" />
+                      {selectedOrder.billingPhone}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Mail className="h-3 w-3" />
+                      {selectedOrder.billingEmail}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              <div>
+                <h3 className="font-semibold mb-3">Order Items</h3>
+                <div className="space-y-3">
+                  {selectedOrder.items.map((item) => (
+                    <div key={item.id} className="flex items-center gap-3 bg-muted/30 rounded-md p-3">
+                      <div className="h-14 w-14 bg-background rounded-md flex items-center justify-center flex-shrink-0">
+                        {item.product.imageUrl ? (
+                          <img 
+                            src={item.product.imageUrl} 
+                            alt={item.product.name}
+                            className="h-full w-full object-cover rounded-md"
+                          />
+                        ) : (
+                          <Package className="h-7 w-7 text-muted-foreground" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium">{item.product.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                          Rs. {formatPrice(Number(item.product.customerPrice))} x {item.quantity}
+                        </p>
+                      </div>
+                      <p className="font-semibold">
+                        Rs. {formatPrice(Number(item.product.customerPrice) * item.quantity)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="flex justify-between items-center">
+                <p className="text-lg font-semibold">Total</p>
+                <p className="text-xl font-bold">Rs. {formatPrice(Number(selectedOrder.total))}</p>
+              </div>
+
+              {selectedOrder.ccavenueOrderId && (
+                <div className="text-xs text-muted-foreground">
+                  Order Reference: {selectedOrder.ccavenueOrderId}
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
