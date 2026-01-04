@@ -10,16 +10,29 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Search, Package, Loader2, ShoppingCart, Minus, Plus } from "lucide-react";
 import type { Product } from "@shared/schema";
+import { useLocation } from "wouter";
+
+interface CartItem {
+  id: number;
+  userId: string;
+  productId: number;
+  quantity: number;
+  product: Product;
+}
 
 export default function ProviderProducts() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBrand, setSelectedBrand] = useState<string>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [cart, setCart] = useState<Record<number, number>>({});
 
   const { data: products, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+  });
+
+  const { data: cartItems = [] } = useQuery<CartItem[]>({
+    queryKey: ["/api/cart"],
   });
 
   const brands = Array.from(new Set(products?.map(p => p.brand).filter(Boolean) || []));
@@ -33,50 +46,39 @@ export default function ProviderProducts() {
     return matchesSearch && matchesBrand && matchesCategory;
   });
 
-  const orderMutation = useMutation({
-    mutationFn: async (items: { productId: number; quantity: number }[]) => {
-      const res = await apiRequest("POST", "/api/orders", { items });
-      return res.json();
+  const addToCartMutation = useMutation({
+    mutationFn: async (productId: number) => {
+      await apiRequest("POST", "/api/cart", { productId, quantity: 1 });
     },
     onSuccess: () => {
-      toast({ title: "Order placed successfully!" });
-      setCart({});
-      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({ description: "Added to cart" });
     },
     onError: () => {
-      toast({ title: "Failed to place order", variant: "destructive" });
+      toast({ variant: "destructive", description: "Failed to add to cart" });
     },
   });
 
-  const updateCart = (productId: number, delta: number) => {
-    setCart(prev => {
-      const current = prev[productId] || 0;
-      const newQty = Math.max(0, current + delta);
-      if (newQty === 0) {
-        const { [productId]: _, ...rest } = prev;
-        return rest;
+  const updateQuantityMutation = useMutation({
+    mutationFn: async ({ id, quantity }: { id: number; quantity: number }) => {
+      if (quantity < 1) {
+        await apiRequest("DELETE", `/api/cart/${id}`);
+      } else {
+        await apiRequest("PATCH", `/api/cart/${id}`, { quantity });
       }
-      return { ...prev, [productId]: newQty };
-    });
-  };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+    },
+  });
 
-  const cartItems = Object.entries(cart).map(([id, qty]) => ({
-    productId: Number(id),
-    quantity: qty,
-  }));
+  const getCartItem = (productId: number) => cartItems.find(item => item.productId === productId);
 
   const cartTotal = cartItems.reduce((sum, item) => {
-    const product = products?.find(p => p.id === item.productId);
-    return sum + (product ? Number(product.partnerPrice) * item.quantity : 0);
+    return sum + Number(item.product.partnerPrice) * item.quantity;
   }, 0);
 
-  const handleCheckout = () => {
-    if (cartItems.length === 0) {
-      toast({ title: "Cart is empty", variant: "destructive" });
-      return;
-    }
-    orderMutation.mutate(cartItems);
-  };
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <AppShell>
@@ -86,29 +88,14 @@ export default function ProviderProducts() {
             <h1 className="text-2xl font-bold">CCTV Products</h1>
             <p className="text-muted-foreground">Buy products at partner prices</p>
           </div>
-          {cartItems.length > 0 && (
-            <Card className="p-4">
-              <div className="flex items-center gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Cart Total</p>
-                  <p className="text-xl font-bold">₹{cartTotal.toLocaleString()}</p>
-                  <p className="text-xs text-muted-foreground">{cartItems.length} item(s)</p>
-                </div>
-                <Button 
-                  onClick={handleCheckout} 
-                  disabled={orderMutation.isPending}
-                  data-testid="button-checkout"
-                >
-                  {orderMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                  ) : (
-                    <ShoppingCart className="w-4 h-4 mr-2" />
-                  )}
-                  Checkout
-                </Button>
-              </div>
-            </Card>
-          )}
+          <Button
+            variant={cartCount > 0 ? "default" : "outline"}
+            onClick={() => setLocation("/cart")}
+            data-testid="button-go-to-cart"
+          >
+            <ShoppingCart className="w-4 h-4 mr-2" />
+            Cart {cartCount > 0 && `(${cartCount}) - Rs. ${cartTotal.toLocaleString()}`}
+          </Button>
         </div>
 
         <div className="flex flex-col md:flex-row gap-4">
@@ -153,7 +140,8 @@ export default function ProviderProducts() {
         ) : filteredProducts && filteredProducts.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredProducts.map(product => {
-              const inCart = cart[product.id] || 0;
+              const cartItem = getCartItem(product.id);
+              const inCart = cartItem?.quantity || 0;
               return (
                 <Card key={product.id} data-testid={`product-card-${product.id}`}>
                   <CardHeader className="pb-2">
@@ -188,27 +176,28 @@ export default function ProviderProducts() {
                   <CardFooter className="flex flex-col gap-2">
                     <div className="flex items-center justify-between w-full gap-2">
                       <div>
-                        <span className="text-lg font-bold text-green-600" data-testid={`partner-price-${product.id}`}>
-                          ₹{Number(product.partnerPrice).toLocaleString()}
+                        <span className="text-lg font-bold text-green-600 dark:text-green-400" data-testid={`partner-price-${product.id}`}>
+                          Rs. {Number(product.partnerPrice).toLocaleString()}
                         </span>
                         <span className="text-sm text-muted-foreground line-through ml-2">
-                          ₹{Number(product.customerPrice).toLocaleString()}
+                          Rs. {Number(product.customerPrice).toLocaleString()}
                         </span>
                       </div>
                       {product.inStock ? (
-                        <Badge variant="default" className="bg-green-600">In Stock</Badge>
+                        <Badge variant="default" className="bg-green-600 dark:bg-green-700">In Stock</Badge>
                       ) : (
                         <Badge variant="destructive">Out of Stock</Badge>
                       )}
                     </div>
                     {product.inStock && (
                       <div className="flex items-center justify-between w-full gap-2">
-                        {inCart > 0 ? (
+                        {inCart > 0 && cartItem ? (
                           <div className="flex items-center gap-2">
                             <Button 
                               size="icon" 
                               variant="outline"
-                              onClick={() => updateCart(product.id, -1)}
+                              onClick={() => updateQuantityMutation.mutate({ id: cartItem.id, quantity: inCart - 1 })}
+                              disabled={updateQuantityMutation.isPending}
                               data-testid={`button-decrease-${product.id}`}
                             >
                               <Minus className="w-4 h-4" />
@@ -217,7 +206,8 @@ export default function ProviderProducts() {
                             <Button 
                               size="icon" 
                               variant="outline"
-                              onClick={() => updateCart(product.id, 1)}
+                              onClick={() => updateQuantityMutation.mutate({ id: cartItem.id, quantity: inCart + 1 })}
+                              disabled={updateQuantityMutation.isPending}
                               data-testid={`button-increase-${product.id}`}
                             >
                               <Plus className="w-4 h-4" />
@@ -226,7 +216,8 @@ export default function ProviderProducts() {
                         ) : (
                           <Button 
                             className="w-full"
-                            onClick={() => updateCart(product.id, 1)}
+                            onClick={() => addToCartMutation.mutate(product.id)}
+                            disabled={addToCartMutation.isPending}
                             data-testid={`button-add-${product.id}`}
                           >
                             <ShoppingCart className="w-4 h-4 mr-2" />

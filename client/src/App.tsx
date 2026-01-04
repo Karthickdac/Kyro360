@@ -31,6 +31,11 @@ import AdminProducts from "@/pages/admin/AdminProducts";
 import AdminCustomers from "@/pages/admin/AdminCustomers";
 import AdminPartners from "@/pages/admin/AdminPartners";
 
+import Cart from "@/pages/Cart";
+import Checkout from "@/pages/Checkout";
+import PaymentSuccess from "@/pages/PaymentSuccess";
+import PaymentFailed from "@/pages/PaymentFailed";
+
 function ProtectedRoute({ component: Component, allowedRoles }: { component: React.ComponentType; allowedRoles?: string[] }) {
   const { user, isLoading } = useAuth();
   const [, setLocation] = useLocation();
@@ -119,6 +124,20 @@ function Router() {
       </Route>
       <Route path="/admin/partners">
         <ProtectedRoute component={AdminPartners} allowedRoles={["admin"]} />
+      </Route>
+
+      {/* Cart & Checkout Routes */}
+      <Route path="/cart">
+        <ProtectedRoute component={Cart} allowedRoles={["customer", "provider"]} />
+      </Route>
+      <Route path="/checkout">
+        <ProtectedRoute component={Checkout} allowedRoles={["customer", "provider"]} />
+      </Route>
+      <Route path="/payment-success">
+        <ProtectedRoute component={PaymentSuccess} allowedRoles={["customer", "provider"]} />
+      </Route>
+      <Route path="/payment-failed">
+        <ProtectedRoute component={PaymentFailed} allowedRoles={["customer", "provider"]} />
       </Route>
 
       <Route component={NotFound} />

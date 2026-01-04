@@ -5,8 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AppShell } from "@/components/AppShell";
-import { useQuery } from "@tanstack/react-query";
-import { Search, Package, Loader2, Clock, X } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Search, Package, Loader2, Clock, X, ShoppingCart } from "lucide-react";
 import type { Product } from "@shared/schema";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import {
@@ -16,18 +17,41 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 
 export default function CustomerProducts() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBrand, setSelectedBrand] = useState<string>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const { recentlyViewed, addToRecentlyViewed, clearRecentlyViewed } = useRecentlyViewed();
 
   const { data: products, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
+
+  const { data: cartItems = [] } = useQuery<{ id: number; productId: number }[]>({
+    queryKey: ["/api/cart"],
+  });
+
+  const addToCartMutation = useMutation({
+    mutationFn: async (productId: number) => {
+      await apiRequest("POST", "/api/cart", { productId, quantity: 1 });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({ description: "Added to cart" });
+    },
+    onError: () => {
+      toast({ variant: "destructive", description: "Failed to add to cart" });
+    },
+  });
+
+  const cartCount = cartItems.reduce((sum: number, item: any) => sum + (item.quantity || 0), 0);
 
   const brands = Array.from(new Set(products?.map(p => p.brand).filter(Boolean) || []));
   const categories = Array.from(new Set(products?.map(p => p.category).filter(Boolean) || []));
@@ -102,9 +126,19 @@ export default function CustomerProducts() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">CCTV Products</h1>
-          <p className="text-muted-foreground">Explore products from various brands</p>
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="text-2xl font-bold">CCTV Products</h1>
+            <p className="text-muted-foreground">Explore products from various brands</p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setLocation("/cart")}
+            data-testid="button-go-to-cart"
+          >
+            <ShoppingCart className="w-4 h-4 mr-2" />
+            Cart {cartCount > 0 && `(${cartCount})`}
+          </Button>
         </div>
 
         {recentProducts.length > 0 && (
@@ -225,8 +259,22 @@ export default function CustomerProducts() {
               <p className="text-muted-foreground">
                 {selectedProduct.description || "No description available"}
               </p>
-              <div className="text-2xl font-bold" data-testid="dialog-product-price">
-                Rs. {Number(selectedProduct.customerPrice).toLocaleString()}
+              <div className="flex items-center justify-between gap-4">
+                <div className="text-2xl font-bold" data-testid="dialog-product-price">
+                  Rs. {Number(selectedProduct.customerPrice).toLocaleString()}
+                </div>
+                <Button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    addToCartMutation.mutate(selectedProduct.id);
+                    setSelectedProduct(null);
+                  }}
+                  disabled={!selectedProduct.inStock || addToCartMutation.isPending}
+                  data-testid="button-add-to-cart"
+                >
+                  <ShoppingCart className="w-4 h-4 mr-2" />
+                  {addToCartMutation.isPending ? "Adding..." : "Add to Cart"}
+                </Button>
               </div>
             </div>
           )}
