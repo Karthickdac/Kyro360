@@ -15,18 +15,21 @@ import {
   BadgePercent,
   MapPin,
   Phone,
-  Mail
+  Mail,
+  FileText
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Invoice } from "@/components/Invoice";
 import type { Order, OrderItem, Product } from "@shared/schema";
 
 type OrderWithItems = Order & { items: (OrderItem & { product: Product })[] };
@@ -189,7 +192,7 @@ export default function ProviderOrders() {
       </div>
 
       <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Package className="h-5 w-5" />
@@ -197,99 +200,118 @@ export default function ProviderOrders() {
             </DialogTitle>
           </DialogHeader>
           {selectedOrder && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                <Badge variant={statusConfig[selectedOrder.status]?.variant || "secondary"} className="gap-1">
-                  {statusConfig[selectedOrder.status]?.label || selectedOrder.status}
-                </Badge>
-                <Badge variant={paymentStatusConfig[selectedOrder.paymentStatus || "pending"]?.variant || "outline"} className="gap-1">
-                  <CreditCard className="h-3 w-3" />
-                  {paymentStatusConfig[selectedOrder.paymentStatus || "pending"]?.label}
-                </Badge>
-                <Badge variant="secondary" className="gap-1">
-                  <BadgePercent className="h-3 w-3" />
-                  Partner Price
-                </Badge>
-              </div>
-
-              <div className="text-sm text-muted-foreground">
-                Placed on {selectedOrder.createdAt ? format(new Date(selectedOrder.createdAt), "PPP 'at' p") : "N/A"}
-              </div>
-
-              <Separator />
-
-              <div>
-                <h3 className="font-semibold mb-2 flex items-center gap-2">
-                  <MapPin className="h-4 w-4" />
-                  Shipping Address
-                </h3>
-                <div className="bg-muted/50 rounded-md p-3 space-y-1 text-sm">
-                  <p className="font-medium">{selectedOrder.billingName}</p>
-                  <p>{selectedOrder.billingAddress}</p>
-                  <p>{selectedOrder.billingCity}, {selectedOrder.billingState} - {selectedOrder.billingZip}</p>
-                  <div className="flex items-center gap-4 pt-2">
-                    <span className="flex items-center gap-1">
-                      <Phone className="h-3 w-3" />
-                      {selectedOrder.billingPhone}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Mail className="h-3 w-3" />
-                      {selectedOrder.billingEmail}
-                    </span>
+            <Tabs defaultValue="details" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="details" className="gap-2" data-testid="tab-order-details">
+                  <Package className="h-4 w-4" />
+                  Order Details
+                </TabsTrigger>
+                <TabsTrigger value="invoice" className="gap-2" data-testid="tab-invoice">
+                  <FileText className="h-4 w-4" />
+                  Invoice (GST)
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="details" className="mt-4">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    <Badge variant={statusConfig[selectedOrder.status]?.variant || "secondary"} className="gap-1">
+                      {statusConfig[selectedOrder.status]?.label || selectedOrder.status}
+                    </Badge>
+                    <Badge variant={paymentStatusConfig[selectedOrder.paymentStatus || "pending"]?.variant || "outline"} className="gap-1">
+                      <CreditCard className="h-3 w-3" />
+                      {paymentStatusConfig[selectedOrder.paymentStatus || "pending"]?.label}
+                    </Badge>
+                    <Badge variant="secondary" className="gap-1">
+                      <BadgePercent className="h-3 w-3" />
+                      Partner Price
+                    </Badge>
                   </div>
-                </div>
-              </div>
 
-              <Separator />
+                  <div className="text-sm text-muted-foreground">
+                    Placed on {selectedOrder.createdAt ? format(new Date(selectedOrder.createdAt), "PPP 'at' p") : "N/A"}
+                  </div>
 
-              <div>
-                <h3 className="font-semibold mb-3">Order Items (Partner Pricing)</h3>
-                <div className="space-y-3">
-                  {selectedOrder.items.map((item) => (
-                    <div key={item.id} className="flex items-center gap-3 bg-muted/30 rounded-md p-3">
-                      <div className="h-14 w-14 bg-background rounded-md flex items-center justify-center flex-shrink-0">
-                        {item.product.imageUrl ? (
-                          <img 
-                            src={item.product.imageUrl} 
-                            alt={item.product.name}
-                            className="h-full w-full object-cover rounded-md"
-                          />
-                        ) : (
-                          <Package className="h-7 w-7 text-muted-foreground" />
-                        )}
+                  <Separator />
+
+                  <div>
+                    <h3 className="font-semibold mb-2 flex items-center gap-2">
+                      <MapPin className="h-4 w-4" />
+                      Shipping Address
+                    </h3>
+                    <div className="bg-muted/50 rounded-md p-3 space-y-1 text-sm">
+                      <p className="font-medium">{selectedOrder.billingName}</p>
+                      <p>{selectedOrder.billingAddress}</p>
+                      <p>{selectedOrder.billingCity}, {selectedOrder.billingState} - {selectedOrder.billingZip}</p>
+                      <div className="flex items-center gap-4 pt-2">
+                        <span className="flex items-center gap-1">
+                          <Phone className="h-3 w-3" />
+                          {selectedOrder.billingPhone}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Mail className="h-3 w-3" />
+                          {selectedOrder.billingEmail}
+                        </span>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium">{item.product.name}</p>
-                        <p className="text-sm text-muted-foreground">
-                          Rs. {formatPrice(Number(item.product.partnerPrice))} x {item.quantity}
-                        </p>
-                        {Number(item.product.customerPrice) > Number(item.product.partnerPrice) && (
-                          <p className="text-xs text-muted-foreground line-through">
-                            Regular: Rs. {formatPrice(Number(item.product.customerPrice))}
-                          </p>
-                        )}
-                      </div>
-                      <p className="font-semibold text-green-600 dark:text-green-400">
-                        Rs. {formatPrice(Number(item.product.partnerPrice) * item.quantity)}
-                      </p>
                     </div>
-                  ))}
+                  </div>
+
+                  <Separator />
+
+                  <div>
+                    <h3 className="font-semibold mb-3">Order Items (Partner Pricing)</h3>
+                    <div className="space-y-3">
+                      {selectedOrder.items.map((item) => (
+                        <div key={item.id} className="flex items-center gap-3 bg-muted/30 rounded-md p-3">
+                          <div className="h-14 w-14 bg-background rounded-md flex items-center justify-center flex-shrink-0">
+                            {item.product.imageUrl ? (
+                              <img 
+                                src={item.product.imageUrl} 
+                                alt={item.product.name}
+                                className="h-full w-full object-cover rounded-md"
+                              />
+                            ) : (
+                              <Package className="h-7 w-7 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium">{item.product.name}</p>
+                            <p className="text-sm text-muted-foreground">
+                              Rs. {formatPrice(Number(item.product.partnerPrice))} x {item.quantity}
+                            </p>
+                            {Number(item.product.customerPrice) > Number(item.product.partnerPrice) && (
+                              <p className="text-xs text-muted-foreground line-through">
+                                Regular: Rs. {formatPrice(Number(item.product.customerPrice))}
+                              </p>
+                            )}
+                          </div>
+                          <p className="font-semibold text-green-600 dark:text-green-400">
+                            Rs. {formatPrice(Number(item.product.partnerPrice) * item.quantity)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div className="flex justify-between items-center">
+                    <p className="text-lg font-semibold">Total (Partner Price)</p>
+                    <p className="text-xl font-bold text-green-600 dark:text-green-400">Rs. {formatPrice(Number(selectedOrder.total))}</p>
+                  </div>
+
+                  {selectedOrder.ccavenueOrderId && (
+                    <div className="text-xs text-muted-foreground">
+                      Order Reference: {selectedOrder.ccavenueOrderId}
+                    </div>
+                  )}
                 </div>
-              </div>
-
-              <Separator />
-
-              <div className="flex justify-between items-center">
-                <p className="text-lg font-semibold">Total (Partner Price)</p>
-                <p className="text-xl font-bold text-green-600 dark:text-green-400">Rs. {formatPrice(Number(selectedOrder.total))}</p>
-              </div>
-
-              {selectedOrder.ccavenueOrderId && (
-                <div className="text-xs text-muted-foreground">
-                  Order Reference: {selectedOrder.ccavenueOrderId}
-                </div>
-              )}
-            </div>
+              </TabsContent>
+              
+              <TabsContent value="invoice" className="mt-4">
+                <Invoice order={selectedOrder} isPartnerPricing={true} />
+              </TabsContent>
+            </Tabs>
           )}
         </DialogContent>
       </Dialog>
