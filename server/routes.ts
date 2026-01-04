@@ -734,6 +734,179 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(order);
   });
 
+  // ========== ADMIN SUBSCRIPTION PLAN MANAGEMENT ==========
+  app.get("/api/admin/subscription-plans", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const plans = await storage.getSubscriptionPlans();
+    res.json(plans);
+  });
+
+  app.post("/api/admin/subscription-plans", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({
+      name: z.string().min(1),
+      description: z.string().optional(),
+      priceInr: z.string(),
+      billingPeriod: z.enum(["monthly", "quarterly", "yearly"]),
+      durationDays: z.number().min(1),
+      leadLimit: z.number().optional().nullable(),
+      messageAccess: z.boolean().optional(),
+      isActive: z.boolean().optional(),
+    });
+
+    const data = schema.parse(req.body);
+    const plan = await storage.createSubscriptionPlan(data);
+    res.json(plan);
+  });
+
+  app.patch("/api/admin/subscription-plans/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({
+      name: z.string().min(1).optional(),
+      description: z.string().optional(),
+      priceInr: z.string().optional(),
+      billingPeriod: z.enum(["monthly", "quarterly", "yearly"]).optional(),
+      durationDays: z.number().min(1).optional(),
+      leadLimit: z.number().optional().nullable(),
+      messageAccess: z.boolean().optional(),
+      isActive: z.boolean().optional(),
+    });
+
+    const data = schema.parse(req.body);
+    const plan = await storage.updateSubscriptionPlan(Number(req.params.id), data);
+    res.json(plan);
+  });
+
+  app.delete("/api/admin/subscription-plans/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    await storage.deleteSubscriptionPlan(Number(req.params.id));
+    res.json({ success: true });
+  });
+
+  app.get("/api/admin/partner-subscriptions", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const subscriptions = await storage.getAllPartnerSubscriptions();
+    res.json(subscriptions);
+  });
+
+  app.post("/api/admin/partner-subscriptions", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({
+      providerId: z.number(),
+      planId: z.number(),
+      durationDays: z.number().optional(),
+      paymentReference: z.string().optional(),
+    });
+
+    const data = schema.parse(req.body);
+    const plan = await storage.getSubscriptionPlan(data.planId);
+    if (!plan) return res.status(404).json({ message: "Plan not found" });
+
+    const endDate = new Date();
+    endDate.setDate(endDate.getDate() + (data.durationDays || plan.durationDays));
+
+    const subscription = await storage.createPartnerSubscription({
+      providerId: data.providerId,
+      planId: data.planId,
+      endDate,
+      status: "active",
+      paymentReference: data.paymentReference || null,
+    });
+    res.json(subscription);
+  });
+
+  app.patch("/api/admin/partner-subscriptions/:id/cancel", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const { reason } = z.object({ reason: z.string().min(1) }).parse(req.body);
+    const subscription = await storage.cancelPartnerSubscription(Number(req.params.id), reason);
+    res.json(subscription);
+  });
+
+  // ========== PROVIDER SUBSCRIPTION ==========
+  app.get("/api/subscription-plans", async (req, res) => {
+    const plans = await storage.getSubscriptionPlans(true);
+    res.json(plans);
+  });
+
+  app.get("/api/provider/subscription", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "provider") return res.status(403).json({ message: "Provider access required" });
+
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider) return res.status(404).json({ message: "Provider profile not found" });
+
+    const activeSubscription = await storage.getActiveSubscriptionForProvider(provider.id);
+    const allSubscriptions = await storage.getProviderSubscriptions(provider.id);
+    
+    res.json({
+      active: activeSubscription || null,
+      history: allSubscriptions,
+    });
+  });
+
+  app.get("/api/provider/subscription/status", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "provider") return res.status(403).json({ message: "Provider access required" });
+
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider) return res.status(404).json({ message: "Provider profile not found" });
+
+    const activeSubscription = await storage.getActiveSubscriptionForProvider(provider.id);
+    
+    res.json({
+      hasActiveSubscription: !!activeSubscription,
+      subscription: activeSubscription || null,
+      canAccessLeads: !!activeSubscription,
+      canAccessMessages: activeSubscription ? activeSubscription.plan.messageAccess : false,
+      leadLimit: activeSubscription?.plan.leadLimit || null,
+    });
+  });
+
   // ========== CONVERSATIONS & MESSAGES ==========
   app.post("/api/conversations", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
