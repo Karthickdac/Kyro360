@@ -6,13 +6,24 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AppShell } from "@/components/AppShell";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Package, Loader2 } from "lucide-react";
+import { Search, Package, Loader2, Clock, X } from "lucide-react";
 import type { Product } from "@shared/schema";
+import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 export default function CustomerProducts() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBrand, setSelectedBrand] = useState<string>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  const { recentlyViewed, addToRecentlyViewed, clearRecentlyViewed } = useRecentlyViewed();
 
   const { data: products, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -29,6 +40,65 @@ export default function CustomerProducts() {
     return matchesSearch && matchesBrand && matchesCategory;
   });
 
+  const recentProducts = recentlyViewed
+    .map(id => products?.find(p => p.id === id))
+    .filter(Boolean) as Product[];
+
+  const handleProductClick = (product: Product) => {
+    addToRecentlyViewed(product.id);
+    setSelectedProduct(product);
+  };
+
+  const ProductCard = ({ product, compact = false }: { product: Product; compact?: boolean }) => (
+    <Card 
+      className="cursor-pointer hover-elevate active-elevate-2 overflow-visible" 
+      data-testid={`product-card-${product.id}`}
+      onClick={() => handleProductClick(product)}
+    >
+      <CardHeader className="pb-2">
+        {product.imageUrl ? (
+          <img 
+            src={product.imageUrl} 
+            alt={product.name}
+            className={`w-full ${compact ? "h-28" : "h-40"} object-cover rounded-md mb-2`}
+          />
+        ) : (
+          <div className={`w-full ${compact ? "h-28" : "h-40"} bg-muted rounded-md flex items-center justify-center mb-2`}>
+            <Package className="w-12 h-12 text-muted-foreground" />
+          </div>
+        )}
+        <div className="flex items-start justify-between gap-2">
+          <CardTitle className={`${compact ? "text-sm" : "text-base"} line-clamp-2`}>{product.name}</CardTitle>
+        </div>
+        <div className="flex gap-1 flex-wrap">
+          {product.brand && (
+            <Badge variant="secondary" className="text-xs">{product.brand}</Badge>
+          )}
+          {product.category && (
+            <Badge variant="outline" className="text-xs">{product.category}</Badge>
+          )}
+        </div>
+      </CardHeader>
+      {!compact && (
+        <CardContent className="pb-2">
+          <p className="text-sm text-muted-foreground line-clamp-2">
+            {product.description || "No description available"}
+          </p>
+        </CardContent>
+      )}
+      <CardFooter className="flex items-center justify-between gap-2">
+        <span className={`${compact ? "text-base" : "text-lg"} font-bold`} data-testid={`price-${product.id}`}>
+          Rs. {Number(product.customerPrice).toLocaleString()}
+        </span>
+        {product.inStock ? (
+          <Badge variant="default" className="bg-green-600 dark:bg-green-700">In Stock</Badge>
+        ) : (
+          <Badge variant="destructive">Out of Stock</Badge>
+        )}
+      </CardFooter>
+    </Card>
+  );
+
   return (
     <AppShell>
       <div className="space-y-6">
@@ -36,6 +106,36 @@ export default function CustomerProducts() {
           <h1 className="text-2xl font-bold">CCTV Products</h1>
           <p className="text-muted-foreground">Explore products from various brands</p>
         </div>
+
+        {recentProducts.length > 0 && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-muted-foreground" />
+                <h2 className="text-lg font-semibold">Recently Viewed</h2>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={clearRecentlyViewed}
+                data-testid="button-clear-recent"
+              >
+                <X className="w-4 h-4 mr-1" />
+                Clear
+              </Button>
+            </div>
+            <ScrollArea className="w-full whitespace-nowrap">
+              <div className="flex gap-4 pb-4">
+                {recentProducts.map(product => (
+                  <div key={product.id} className="w-[200px] flex-shrink-0">
+                    <ProductCard product={product} compact />
+                  </div>
+                ))}
+              </div>
+              <ScrollBar orientation="horizontal" />
+            </ScrollArea>
+          </div>
+        )}
 
         <div className="flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
@@ -79,47 +179,7 @@ export default function CustomerProducts() {
         ) : filteredProducts && filteredProducts.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredProducts.map(product => (
-              <Card key={product.id} data-testid={`product-card-${product.id}`}>
-                <CardHeader className="pb-2">
-                  {product.imageUrl ? (
-                    <img 
-                      src={product.imageUrl} 
-                      alt={product.name}
-                      className="w-full h-40 object-cover rounded-md mb-2"
-                    />
-                  ) : (
-                    <div className="w-full h-40 bg-muted rounded-md flex items-center justify-center mb-2">
-                      <Package className="w-12 h-12 text-muted-foreground" />
-                    </div>
-                  )}
-                  <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="text-base line-clamp-2">{product.name}</CardTitle>
-                  </div>
-                  <div className="flex gap-1 flex-wrap">
-                    {product.brand && (
-                      <Badge variant="secondary" className="text-xs">{product.brand}</Badge>
-                    )}
-                    {product.category && (
-                      <Badge variant="outline" className="text-xs">{product.category}</Badge>
-                    )}
-                  </div>
-                </CardHeader>
-                <CardContent className="pb-2">
-                  <p className="text-sm text-muted-foreground line-clamp-2">
-                    {product.description || "No description available"}
-                  </p>
-                </CardContent>
-                <CardFooter className="flex items-center justify-between gap-2">
-                  <span className="text-lg font-bold" data-testid={`price-${product.id}`}>
-                    ₹{Number(product.customerPrice).toLocaleString()}
-                  </span>
-                  {product.inStock ? (
-                    <Badge variant="default" className="bg-green-600">In Stock</Badge>
-                  ) : (
-                    <Badge variant="destructive">Out of Stock</Badge>
-                  )}
-                </CardFooter>
-              </Card>
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         ) : (
@@ -130,6 +190,48 @@ export default function CustomerProducts() {
           </div>
         )}
       </div>
+
+      <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{selectedProduct?.name}</DialogTitle>
+          </DialogHeader>
+          {selectedProduct && (
+            <div className="space-y-4">
+              {selectedProduct.imageUrl ? (
+                <img 
+                  src={selectedProduct.imageUrl} 
+                  alt={selectedProduct.name}
+                  className="w-full h-64 object-cover rounded-md"
+                />
+              ) : (
+                <div className="w-full h-64 bg-muted rounded-md flex items-center justify-center">
+                  <Package className="w-16 h-16 text-muted-foreground" />
+                </div>
+              )}
+              <div className="flex gap-2 flex-wrap">
+                {selectedProduct.brand && (
+                  <Badge variant="secondary">{selectedProduct.brand}</Badge>
+                )}
+                {selectedProduct.category && (
+                  <Badge variant="outline">{selectedProduct.category}</Badge>
+                )}
+                {selectedProduct.inStock ? (
+                  <Badge variant="default" className="bg-green-600 dark:bg-green-700">In Stock</Badge>
+                ) : (
+                  <Badge variant="destructive">Out of Stock</Badge>
+                )}
+              </div>
+              <p className="text-muted-foreground">
+                {selectedProduct.description || "No description available"}
+              </p>
+              <div className="text-2xl font-bold" data-testid="dialog-product-price">
+                Rs. {Number(selectedProduct.customerPrice).toLocaleString()}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }
