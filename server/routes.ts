@@ -877,6 +877,25 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!order) return res.status(404).json({ message: "Order not found" });
     if (order.userId !== userId) return res.status(403).json({ message: "Forbidden" });
 
+    const useSandboxBypass = process.env.NODE_ENV === "development" && !process.env.CCAVENUE_MERCHANT_ID;
+
+    if (useSandboxBypass) {
+      const baseUrl = process.env.REPL_SLUG 
+        ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+        : process.env.REPLIT_DEV_DOMAIN
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+        : "http://localhost:5000";
+      
+      res.json({
+        gatewayUrl: `${baseUrl}/api/payment/sandbox/${order.id}`,
+        accessCode: "SANDBOX",
+        encRequest: "sandbox_mode",
+        orderId: order.id,
+        sandbox: true,
+      });
+      return;
+    }
+
     const { generateEncryptedRequest, ccavenueConfig, getPaymentGatewayUrl } = await import("./ccavenue");
 
     const baseUrl = process.env.REPL_SLUG 
@@ -903,6 +922,100 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       encRequest,
       orderId: order.id,
     });
+  });
+
+  app.get("/api/payment/sandbox/:orderId", async (req, res) => {
+    if (process.env.NODE_ENV !== "development") {
+      return res.status(403).send("Sandbox only available in development mode");
+    }
+
+    const orderId = Number(req.params.orderId);
+    const order = await storage.getOrder(orderId);
+    
+    if (!order) {
+      return res.status(404).send("Order not found");
+    }
+
+    res.send(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Payment Sandbox - Kyro 360</title>
+        <style>
+          body { font-family: system-ui, sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; }
+          .card { background: #f9f9f9; border-radius: 12px; padding: 24px; border: 1px solid #ddd; }
+          h2 { color: #333; margin-bottom: 8px; }
+          .amount { font-size: 32px; font-weight: bold; color: #22c55e; margin: 16px 0; }
+          .info { color: #666; margin: 8px 0; font-size: 14px; }
+          .buttons { display: flex; gap: 12px; margin-top: 24px; }
+          button { flex: 1; padding: 14px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: 600; }
+          .success { background: #22c55e; color: white; }
+          .fail { background: #ef4444; color: white; }
+          .badge { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 20px; font-size: 12px; margin-bottom: 16px; }
+        </style>
+      </head>
+      <body>
+        <div class="card">
+          <span class="badge">Sandbox Mode</span>
+          <h2>Payment Gateway Simulation</h2>
+          <p class="info">Order #${order.id}</p>
+          <div class="amount">Rs. ${Number(order.total).toLocaleString('en-IN')}</div>
+          <p class="info">Billing: ${order.billingName}</p>
+          <p class="info">Email: ${order.billingEmail}</p>
+          <p class="info">This is a test payment simulation. Choose an outcome:</p>
+          <div class="buttons">
+            <button class="success" onclick="window.location='/api/payment/sandbox/${orderId}/success'">Simulate Success</button>
+            <button class="fail" onclick="window.location='/api/payment/sandbox/${orderId}/fail'">Simulate Failure</button>
+          </div>
+        </div>
+      </body>
+      </html>
+    `);
+  });
+
+  app.get("/api/payment/sandbox/:orderId/success", async (req, res) => {
+    if (process.env.NODE_ENV !== "development") {
+      return res.status(403).send("Sandbox only available in development mode");
+    }
+
+    const orderId = Number(req.params.orderId);
+    const order = await storage.getOrder(orderId);
+    
+    if (!order) {
+      return res.redirect("/payment-failed?error=order_not_found");
+    }
+
+    await storage.updateOrderPayment(order.id, {
+      status: "confirmed",
+      paymentStatus: "paid",
+      paymentMethod: "sandbox_test",
+      ccavenueTrackingId: `SANDBOX_${Date.now()}`,
+      ccavenueBankRefNo: `TEST_${Date.now()}`,
+    });
+
+    await storage.clearCart(order.userId);
+
+    res.redirect(`/payment-success?orderId=${order.id}`);
+  });
+
+  app.get("/api/payment/sandbox/:orderId/fail", async (req, res) => {
+    if (process.env.NODE_ENV !== "development") {
+      return res.status(403).send("Sandbox only available in development mode");
+    }
+
+    const orderId = Number(req.params.orderId);
+    const order = await storage.getOrder(orderId);
+    
+    if (!order) {
+      return res.redirect("/payment-failed?error=order_not_found");
+    }
+
+    await storage.updateOrderPayment(order.id, {
+      status: "cancelled",
+      paymentStatus: "failed",
+    });
+
+    res.redirect(`/payment-failed?orderId=${order.id}&error=Payment%20declined%20(sandbox)`);
   });
 
   app.post("/api/payment/response", async (req, res) => {

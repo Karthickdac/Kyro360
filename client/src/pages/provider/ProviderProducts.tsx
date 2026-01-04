@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Package, Loader2, ShoppingCart, Minus, Plus } from "lucide-react";
+import { Search, Package, Loader2, ShoppingCart, Minus, Plus, Star, Percent, TrendingUp, X, Check } from "lucide-react";
 import type { Product } from "@shared/schema";
 import { useLocation } from "wouter";
 
@@ -80,164 +80,285 @@ export default function ProviderProducts() {
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-IN').format(price);
+  };
+
+  const getDiscount = (product: Product) => {
+    const customerPrice = Number(product.customerPrice);
+    const partnerPrice = Number(product.partnerPrice);
+    return Math.round(((customerPrice - partnerPrice) / customerPrice) * 100);
+  };
+
+  const ProductCard = ({ product }: { product: Product }) => {
+    const cartItem = getCartItem(product.id);
+    const inCart = cartItem?.quantity || 0;
+    const discount = getDiscount(product);
+
+    return (
+      <Card className="group overflow-visible border bg-card hover:shadow-lg transition-shadow duration-200" data-testid={`product-card-${product.id}`}>
+        <div className="relative">
+          {product.imageUrl ? (
+            <div className="relative overflow-hidden">
+              <img 
+                src={product.imageUrl} 
+                alt={product.name}
+                className="w-full h-48 object-contain p-4 bg-white dark:bg-gray-100 transition-transform duration-200 group-hover:scale-105"
+              />
+            </div>
+          ) : (
+            <div className="w-full h-48 bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center">
+              <Package className="w-16 h-16 text-muted-foreground/50" />
+            </div>
+          )}
+          
+          {discount > 0 && (
+            <Badge className="absolute top-2 left-2 bg-orange-500 text-white">
+              <Percent className="w-3 h-3 mr-1" />
+              {discount}% Partner Discount
+            </Badge>
+          )}
+        </div>
+
+        <CardContent className="p-4 space-y-3">
+          <div className="flex items-center gap-2 mb-1">
+            {product.brand && (
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                {product.brand}
+              </span>
+            )}
+          </div>
+          
+          <h3 className="font-medium line-clamp-2 group-hover:text-primary transition-colors">
+            {product.name}
+          </h3>
+
+          <div className="flex items-center gap-2">
+            <div className="flex items-center bg-green-600 dark:bg-green-700 text-white px-1.5 py-0.5 rounded text-xs font-medium">
+              <span>4.2</span>
+              <Star className="w-3 h-3 ml-0.5 fill-current" />
+            </div>
+            <span className="text-xs text-muted-foreground">(128)</span>
+            {product.category && (
+              <Badge variant="outline" className="text-xs">
+                {product.category}
+              </Badge>
+            )}
+          </div>
+
+          <div className="space-y-1 pt-2 border-t">
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-xl font-bold text-green-600 dark:text-green-400" data-testid={`partner-price-${product.id}`}>
+                Rs.{formatPrice(Number(product.partnerPrice))}
+              </span>
+              <span className="text-sm text-muted-foreground line-through">
+                Rs.{formatPrice(Number(product.customerPrice))}
+              </span>
+            </div>
+            <p className="text-xs text-green-600 dark:text-green-400 font-medium">
+              You save Rs.{formatPrice(Number(product.customerPrice) - Number(product.partnerPrice))}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            {product.inStock ? (
+              <span className="text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
+                <Check className="w-3 h-3" />
+                In Stock
+              </span>
+            ) : (
+              <span className="text-xs text-destructive">Out of Stock</span>
+            )}
+          </div>
+
+          {product.inStock && (
+            <div className="pt-2">
+              {inCart > 0 && cartItem ? (
+                <div className="flex items-center justify-between gap-2 bg-muted/50 rounded-md p-2">
+                  <Button 
+                    size="icon" 
+                    variant="outline"
+                    onClick={() => updateQuantityMutation.mutate({ id: cartItem.id, quantity: inCart - 1 })}
+                    disabled={updateQuantityMutation.isPending}
+                    data-testid={`button-decrease-${product.id}`}
+                  >
+                    <Minus className="w-4 h-4" />
+                  </Button>
+                  <span className="font-semibold text-lg">{inCart}</span>
+                  <Button 
+                    size="icon" 
+                    variant="outline"
+                    onClick={() => updateQuantityMutation.mutate({ id: cartItem.id, quantity: inCart + 1 })}
+                    disabled={updateQuantityMutation.isPending}
+                    data-testid={`button-increase-${product.id}`}
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+              ) : (
+                <Button 
+                  className="w-full"
+                  onClick={() => addToCartMutation.mutate(product.id)}
+                  disabled={addToCartMutation.isPending}
+                  data-testid={`button-add-${product.id}`}
+                >
+                  <ShoppingCart className="w-4 h-4 mr-2" />
+                  Add to Cart
+                </Button>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  };
+
   return (
     <AppShell>
       <div className="space-y-6">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-2xl font-bold">CCTV Products</h1>
-            <p className="text-muted-foreground">Buy products at partner prices</p>
+        <div className="bg-gradient-to-r from-orange-500/10 via-orange-500/5 to-transparent rounded-lg p-6">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Badge className="bg-orange-500 text-white">Partner Store</Badge>
+              </div>
+              <h1 className="text-3xl font-bold">CCTV Products</h1>
+              <p className="text-muted-foreground mt-1">Exclusive partner pricing on all products</p>
+            </div>
+            <Button
+              onClick={() => setLocation("/cart")}
+              size="lg"
+              className="relative"
+              data-testid="button-go-to-cart"
+            >
+              <ShoppingCart className="w-5 h-5 mr-2" />
+              Cart
+              {cartCount > 0 && (
+                <>
+                  <span className="mx-2">|</span>
+                  <span>Rs.{formatPrice(cartTotal)}</span>
+                  <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs bg-destructive">
+                    {cartCount}
+                  </Badge>
+                </>
+              )}
+            </Button>
           </div>
-          <Button
-            variant={cartCount > 0 ? "default" : "outline"}
-            onClick={() => setLocation("/cart")}
-            data-testid="button-go-to-cart"
-          >
-            <ShoppingCart className="w-4 h-4 mr-2" />
-            Cart {cartCount > 0 && `(${cartCount}) - Rs. ${cartTotal.toLocaleString()}`}
-          </Button>
         </div>
 
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search products..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-              data-testid="input-search-products"
-            />
-          </div>
-          <Select value={selectedBrand} onValueChange={setSelectedBrand}>
-            <SelectTrigger className="w-full md:w-48" data-testid="select-brand">
-              <SelectValue placeholder="All Brands" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Brands</SelectItem>
-              {brands.map(brand => (
-                <SelectItem key={brand} value={brand!}>{brand}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-full md:w-48" data-testid="select-category">
-              <SelectValue placeholder="All Categories" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              {categories.map(cat => (
-                <SelectItem key={cat} value={cat!}>{cat}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <div className="flex flex-col lg:flex-row gap-6">
+          <aside className="lg:w-64 space-y-4">
+            <Card className="p-4">
+              <h3 className="font-semibold mb-3 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4" />
+                Filters
+              </h3>
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Brand</label>
+                  <Select value={selectedBrand} onValueChange={setSelectedBrand}>
+                    <SelectTrigger data-testid="select-brand">
+                      <SelectValue placeholder="All Brands" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Brands</SelectItem>
+                      {brands.map(brand => (
+                        <SelectItem key={brand} value={brand!}>{brand}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Category</label>
+                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                    <SelectTrigger data-testid="select-category">
+                      <SelectValue placeholder="All Categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Categories</SelectItem>
+                      {categories.map(cat => (
+                        <SelectItem key={cat} value={cat!}>{cat}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {(selectedBrand !== "all" || selectedCategory !== "all") && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => {
+                      setSelectedBrand("all");
+                      setSelectedCategory("all");
+                    }}
+                  >
+                    <X className="w-4 h-4 mr-2" />
+                    Clear Filters
+                  </Button>
+                )}
+              </div>
+            </Card>
 
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+            <Card className="p-4 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 border-orange-200 dark:border-orange-800">
+              <div className="flex items-center gap-2 mb-2">
+                <Percent className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                <span className="font-semibold text-orange-900 dark:text-orange-100">Partner Benefits</span>
+              </div>
+              <ul className="text-sm text-orange-800 dark:text-orange-200 space-y-1">
+                <li>Up to 25% off on all products</li>
+                <li>Priority delivery</li>
+                <li>Bulk order discounts</li>
+              </ul>
+            </Card>
+          </aside>
+
+          <div className="flex-1 space-y-6">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <Input
+                placeholder="Search for CCTV cameras, DVRs, accessories..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-12 h-12 text-base"
+                data-testid="input-search-products"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <p className="text-sm text-muted-foreground">
+                Showing {filteredProducts?.length || 0} products
+              </p>
+            </div>
+
+            {isLoading ? (
+              <div className="flex items-center justify-center py-16">
+                <div className="text-center space-y-4">
+                  <Loader2 className="w-10 h-10 animate-spin text-primary mx-auto" />
+                  <p className="text-muted-foreground">Loading products...</p>
+                </div>
+              </div>
+            ) : filteredProducts && filteredProducts.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {filteredProducts.map(product => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-16 bg-muted/30 rounded-lg">
+                <Package className="w-16 h-16 mx-auto mb-4 text-muted-foreground/50" />
+                <h3 className="text-lg font-medium mb-2">No products found</h3>
+                <p className="text-sm text-muted-foreground mb-4">Try adjusting your search or filters</p>
+                <Button variant="outline" onClick={() => {
+                  setSearchTerm("");
+                  setSelectedBrand("all");
+                  setSelectedCategory("all");
+                }}>
+                  Clear all filters
+                </Button>
+              </div>
+            )}
           </div>
-        ) : filteredProducts && filteredProducts.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredProducts.map(product => {
-              const cartItem = getCartItem(product.id);
-              const inCart = cartItem?.quantity || 0;
-              return (
-                <Card key={product.id} data-testid={`product-card-${product.id}`}>
-                  <CardHeader className="pb-2">
-                    {product.imageUrl ? (
-                      <img 
-                        src={product.imageUrl} 
-                        alt={product.name}
-                        className="w-full h-40 object-cover rounded-md mb-2"
-                      />
-                    ) : (
-                      <div className="w-full h-40 bg-muted rounded-md flex items-center justify-center mb-2">
-                        <Package className="w-12 h-12 text-muted-foreground" />
-                      </div>
-                    )}
-                    <div className="flex items-start justify-between gap-2">
-                      <CardTitle className="text-base line-clamp-2">{product.name}</CardTitle>
-                    </div>
-                    <div className="flex gap-1 flex-wrap">
-                      {product.brand && (
-                        <Badge variant="secondary" className="text-xs">{product.brand}</Badge>
-                      )}
-                      {product.category && (
-                        <Badge variant="outline" className="text-xs">{product.category}</Badge>
-                      )}
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pb-2">
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {product.description || "No description available"}
-                    </p>
-                  </CardContent>
-                  <CardFooter className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between w-full gap-2">
-                      <div>
-                        <span className="text-lg font-bold text-green-600 dark:text-green-400" data-testid={`partner-price-${product.id}`}>
-                          Rs. {Number(product.partnerPrice).toLocaleString()}
-                        </span>
-                        <span className="text-sm text-muted-foreground line-through ml-2">
-                          Rs. {Number(product.customerPrice).toLocaleString()}
-                        </span>
-                      </div>
-                      {product.inStock ? (
-                        <Badge variant="default" className="bg-green-600 dark:bg-green-700">In Stock</Badge>
-                      ) : (
-                        <Badge variant="destructive">Out of Stock</Badge>
-                      )}
-                    </div>
-                    {product.inStock && (
-                      <div className="flex items-center justify-between w-full gap-2">
-                        {inCart > 0 && cartItem ? (
-                          <div className="flex items-center gap-2">
-                            <Button 
-                              size="icon" 
-                              variant="outline"
-                              onClick={() => updateQuantityMutation.mutate({ id: cartItem.id, quantity: inCart - 1 })}
-                              disabled={updateQuantityMutation.isPending}
-                              data-testid={`button-decrease-${product.id}`}
-                            >
-                              <Minus className="w-4 h-4" />
-                            </Button>
-                            <span className="font-medium w-8 text-center">{inCart}</span>
-                            <Button 
-                              size="icon" 
-                              variant="outline"
-                              onClick={() => updateQuantityMutation.mutate({ id: cartItem.id, quantity: inCart + 1 })}
-                              disabled={updateQuantityMutation.isPending}
-                              data-testid={`button-increase-${product.id}`}
-                            >
-                              <Plus className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        ) : (
-                          <Button 
-                            className="w-full"
-                            onClick={() => addToCartMutation.mutate(product.id)}
-                            disabled={addToCartMutation.isPending}
-                            data-testid={`button-add-${product.id}`}
-                          >
-                            <ShoppingCart className="w-4 h-4 mr-2" />
-                            Add to Cart
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </CardFooter>
-                </Card>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="text-center py-12 text-muted-foreground">
-            <Package className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p className="text-lg">No products found</p>
-            <p className="text-sm">Try adjusting your search or filters</p>
-          </div>
-        )}
+        </div>
       </div>
     </AppShell>
   );
