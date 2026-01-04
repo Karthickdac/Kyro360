@@ -5,15 +5,22 @@ import { Badge } from "@/components/ui/badge";
 import { AppShell } from "@/components/AppShell";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Clock, CheckCircle, Play, Loader2 } from "lucide-react";
+import { Clock, CheckCircle, Play, Loader2, AlertCircle } from "lucide-react";
 import { format } from "date-fns";
 import type { Lead } from "@shared/schema";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function ProviderLeads() {
   const { toast } = useToast();
-  const { data: leads, isLoading } = useQuery<Lead[]>({
+  const { data: leads, isLoading, error } = useQuery<Lead[]>({
     queryKey: ["/api/leads/provider"],
+    retry: (failureCount, error: any) => {
+      if (error?.subscriptionRequired) return false;
+      return failureCount < 3;
+    },
   });
+
+  const subscriptionRequired = (error as any)?.data?.subscriptionRequired || (error as any)?.subscriptionRequired;
 
   const updateStatus = useMutation({
     mutationFn: async ({ id, status }: { id: number; status: string }) => {
@@ -36,6 +43,26 @@ export default function ProviderLeads() {
       <AppShell>
         <div className="flex justify-center py-12">
           <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (subscriptionRequired) {
+    return (
+      <AppShell>
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold">My Leads</h1>
+            <p className="text-muted-foreground">Manage assigned service requests</p>
+          </div>
+          <Alert variant="destructive" data-testid="alert-subscription-required">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Subscription Required</AlertTitle>
+            <AlertDescription>
+              You need an active subscription to view and manage leads. Please contact admin to activate your subscription.
+            </AlertDescription>
+          </Alert>
         </div>
       </AppShell>
     );

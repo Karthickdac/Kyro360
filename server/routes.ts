@@ -398,6 +398,17 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
+    
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider) return res.status(404).json({ message: "Provider not found" });
+    
+    if (!provider.subscriptionActive) {
+      return res.status(403).json({ 
+        message: "Active subscription required to view leads",
+        subscriptionRequired: true 
+      });
+    }
+    
     const leads = await storage.getLeads("provider", userId);
     res.json(leads);
   });
@@ -755,7 +766,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
     const schema = z.object({
       name: z.string().min(1),
-      description: z.string().optional(),
+      description: z.string().optional().nullable(),
       priceInr: z.string(),
       billingPeriod: z.enum(["monthly", "quarterly", "yearly"]),
       durationDays: z.number().min(1),
@@ -778,7 +789,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
     const schema = z.object({
       name: z.string().min(1).optional(),
-      description: z.string().optional(),
+      description: z.string().optional().nullable(),
       priceInr: z.string().optional(),
       billingPeriod: z.enum(["monthly", "quarterly", "yearly"]).optional(),
       durationDays: z.number().min(1).optional(),
@@ -932,6 +943,17 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
     if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider") {
+      const provider = await storage.getProviderByUserId(userId);
+      if (provider && !provider.subscriptionActive) {
+        return res.status(403).json({ 
+          message: "Active subscription required to access messages",
+          subscriptionRequired: true 
+        });
+      }
+    }
 
     const conversations = await storage.getUserConversations(userId);
     res.json(conversations);

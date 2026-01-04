@@ -13,9 +13,11 @@ import {
   Send, 
   Loader2,
   User,
-  ChevronLeft
+  ChevronLeft,
+  AlertCircle
 } from "lucide-react";
 import type { Conversation, Message, User as UserType } from "@shared/schema";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface ConversationWithDetails extends Conversation {
   lastMessage?: string;
@@ -35,10 +37,16 @@ export default function ProviderMessages() {
   const [chatMessage, setChatMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const { data: conversations, isLoading: conversationsLoading } = useQuery<ConversationWithDetails[]>({
+  const { data: conversations, isLoading: conversationsLoading, error: conversationsError } = useQuery<ConversationWithDetails[]>({
     queryKey: ["/api/conversations"],
     refetchInterval: 10000,
+    retry: (failureCount, error: any) => {
+      if (error?.subscriptionRequired) return false;
+      return failureCount < 3;
+    },
   });
+
+  const subscriptionRequired = (conversationsError as any)?.data?.subscriptionRequired || (conversationsError as any)?.subscriptionRequired;
 
   const { data: chatMessages, isLoading: messagesLoading, refetch: refetchMessages } = useQuery<MessageWithSender[]>({
     queryKey: [`/api/conversations/${selectedConversation}/messages`],
@@ -81,6 +89,26 @@ export default function ProviderMessages() {
   };
 
   const selectedConv = conversations?.find(c => c.id === selectedConversation);
+
+  if (subscriptionRequired) {
+    return (
+      <AppShell>
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold">Messages</h1>
+            <p className="text-muted-foreground">Communicate with your customers</p>
+          </div>
+          <Alert variant="destructive" data-testid="alert-subscription-required-messages">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Subscription Required</AlertTitle>
+            <AlertDescription>
+              You need an active subscription to access messages. Please contact admin to activate your subscription.
+            </AlertDescription>
+          </Alert>
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell>
