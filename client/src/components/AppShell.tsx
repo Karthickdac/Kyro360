@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList } from "lucide-react";
+import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList, CreditCard } from "lucide-react";
 import { useState } from "react";
 import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
 
@@ -37,6 +37,7 @@ const adminNav: NavItem[] = [
   { label: "Products", href: "/admin/products", icon: <Package className="w-4 h-4" /> },
   { label: "Orders", href: "/admin/orders", icon: <ClipboardList className="w-4 h-4" /> },
   { label: "Leads", href: "/admin/leads", icon: <ShoppingBag className="w-4 h-4" /> },
+  { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" /> },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

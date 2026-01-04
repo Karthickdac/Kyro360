@@ -33,6 +33,7 @@ import AdminProducts from "@/pages/admin/AdminProducts";
 import AdminCustomers from "@/pages/admin/AdminCustomers";
 import AdminPartners from "@/pages/admin/AdminPartners";
 import AdminOrders from "@/pages/admin/AdminOrders";
+import AdminPlans from "@/pages/admin/AdminPlans";
 
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
@@ -136,6 +137,9 @@ function Router() {
       </Route>
       <Route path="/admin/orders">
         <ProtectedRoute component={AdminOrders} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/plans">
+        <ProtectedRoute component={AdminPlans} allowedRoles={["admin"]} />
       </Route>
 
       {/* Cart & Checkout Routes */}
