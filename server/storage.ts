@@ -1,11 +1,11 @@
 import { db } from "./db";
 import {
   users, providers, services, leads, products, orders, orderItems, providerReviews, conversations, messages,
-  productCategories, productBrands,
+  productCategories, productBrands, cartItems,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
-  type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder,
+  type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
-  type ProductCategory, type ProductBrand
+  type ProductCategory, type ProductBrand, type CartItem
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or } from "drizzle-orm";
@@ -67,6 +67,20 @@ export interface IStorage {
   createProductBrand(name: string): Promise<ProductBrand>;
   updateProductBrand(id: number, name: string, isActive: boolean): Promise<ProductBrand>;
   deleteProductBrand(id: number): Promise<void>;
+
+  // Cart
+  getCartItems(userId: string): Promise<(CartItem & { product: Product })[]>;
+  addToCart(userId: string, productId: number, quantity: number): Promise<CartItem>;
+  updateCartItemQuantity(id: number, quantity: number): Promise<CartItem>;
+  removeFromCart(id: number): Promise<void>;
+  clearCart(userId: string): Promise<void>;
+
+  // Orders with payment
+  getOrder(id: number): Promise<Order | undefined>;
+  getOrderWithItems(id: number): Promise<(Order & { items: (OrderItem & { product: Product })[] }) | undefined>;
+  getUserOrders(userId: string): Promise<Order[]>;
+  createOrderFromCart(userId: string, userType: string, billingInfo: { name: string; email: string; phone: string; address?: string; city?: string; state?: string; zip?: string }): Promise<Order>;
+  updateOrderPayment(orderId: number, updates: { status?: string; paymentStatus?: string; paymentMethod?: string; ccavenueOrderId?: string; ccavenueTrackingId?: string; ccavenueBankRefNo?: string }): Promise<Order>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -518,6 +532,150 @@ export class DatabaseStorage implements IStorage {
 
   async deleteProductBrand(id: number): Promise<void> {
     await db.delete(productBrands).where(eq(productBrands.id, id));
+  }
+
+  async getCartItems(userId: string): Promise<(CartItem & { product: Product })[]> {
+    const items = await db
+      .select({
+        id: cartItems.id,
+        userId: cartItems.userId,
+        productId: cartItems.productId,
+        quantity: cartItems.quantity,
+        createdAt: cartItems.createdAt,
+        product: products,
+      })
+      .from(cartItems)
+      .innerJoin(products, eq(cartItems.productId, products.id))
+      .where(eq(cartItems.userId, userId))
+      .orderBy(desc(cartItems.createdAt));
+    return items;
+  }
+
+  async addToCart(userId: string, productId: number, quantity: number): Promise<CartItem> {
+    const [existing] = await db
+      .select()
+      .from(cartItems)
+      .where(and(eq(cartItems.userId, userId), eq(cartItems.productId, productId)));
+
+    if (existing) {
+      const [updated] = await db
+        .update(cartItems)
+        .set({ quantity: existing.quantity + quantity })
+        .where(eq(cartItems.id, existing.id))
+        .returning();
+      return updated;
+    }
+
+    const [item] = await db.insert(cartItems).values({ userId, productId, quantity }).returning();
+    return item;
+  }
+
+  async updateCartItemQuantity(id: number, quantity: number): Promise<CartItem> {
+    const [updated] = await db.update(cartItems).set({ quantity }).where(eq(cartItems.id, id)).returning();
+    return updated;
+  }
+
+  async removeFromCart(id: number): Promise<void> {
+    await db.delete(cartItems).where(eq(cartItems.id, id));
+  }
+
+  async clearCart(userId: string): Promise<void> {
+    await db.delete(cartItems).where(eq(cartItems.userId, userId));
+  }
+
+  async getOrder(id: number): Promise<Order | undefined> {
+    const [order] = await db.select().from(orders).where(eq(orders.id, id));
+    return order;
+  }
+
+  async getOrderWithItems(id: number): Promise<(Order & { items: (OrderItem & { product: Product })[] }) | undefined> {
+    const [order] = await db.select().from(orders).where(eq(orders.id, id));
+    if (!order) return undefined;
+
+    const items = await db
+      .select({
+        id: orderItems.id,
+        orderId: orderItems.orderId,
+        productId: orderItems.productId,
+        quantity: orderItems.quantity,
+        product: products,
+      })
+      .from(orderItems)
+      .innerJoin(products, eq(orderItems.productId, products.id))
+      .where(eq(orderItems.orderId, id));
+
+    return { ...order, items };
+  }
+
+  async getUserOrders(userId: string): Promise<Order[]> {
+    return await db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt));
+  }
+
+  async createOrderFromCart(
+    userId: string,
+    userType: string,
+    billingInfo: { name: string; email: string; phone: string; address?: string; city?: string; state?: string; zip?: string }
+  ): Promise<Order> {
+    const cartData = await this.getCartItems(userId);
+    if (cartData.length === 0) {
+      throw new Error("Cart is empty");
+    }
+
+    const isPartner = userType === "provider";
+    let total = 0;
+    for (const item of cartData) {
+      const price = isPartner ? Number(item.product.partnerPrice) : Number(item.product.customerPrice);
+      total += price * item.quantity;
+    }
+
+    const ccavenueOrderId = `ORD${Date.now()}${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+
+    const [order] = await db
+      .insert(orders)
+      .values({
+        userId,
+        status: "pending",
+        total: String(total),
+        userType,
+        paymentStatus: "pending",
+        ccavenueOrderId,
+        billingName: billingInfo.name,
+        billingEmail: billingInfo.email,
+        billingPhone: billingInfo.phone,
+        billingAddress: billingInfo.address || null,
+        billingCity: billingInfo.city || null,
+        billingState: billingInfo.state || null,
+        billingZip: billingInfo.zip || null,
+      })
+      .returning();
+
+    for (const item of cartData) {
+      await db.insert(orderItems).values({
+        orderId: order.id,
+        productId: item.productId,
+        quantity: item.quantity,
+      });
+    }
+
+    await this.clearCart(userId);
+
+    return order;
+  }
+
+  async updateOrderPayment(
+    orderId: number,
+    updates: { status?: string; paymentStatus?: string; paymentMethod?: string; ccavenueOrderId?: string; ccavenueTrackingId?: string; ccavenueBankRefNo?: string }
+  ): Promise<Order> {
+    const updateData: Record<string, unknown> = {};
+    if (updates.status !== undefined) updateData.status = updates.status;
+    if (updates.paymentStatus !== undefined) updateData.paymentStatus = updates.paymentStatus;
+    if (updates.paymentMethod !== undefined) updateData.paymentMethod = updates.paymentMethod;
+    if (updates.ccavenueOrderId !== undefined) updateData.ccavenueOrderId = updates.ccavenueOrderId;
+    if (updates.ccavenueTrackingId !== undefined) updateData.ccavenueTrackingId = updates.ccavenueTrackingId;
+    if (updates.ccavenueBankRefNo !== undefined) updateData.ccavenueBankRefNo = updates.ccavenueBankRefNo;
+
+    const [updated] = await db.update(orders).set(updateData).where(eq(orders.id, orderId)).returning();
+    return updated;
   }
 }
 
