@@ -9,7 +9,7 @@ import {
   type SubscriptionPlan, type InsertSubscriptionPlan, type PartnerSubscription, type InsertPartnerSubscription
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
-import { eq, ilike, and, desc, avg, sql, or } from "drizzle-orm";
+import { eq, ilike, and, desc, avg, sql, or, count } from "drizzle-orm";
 
 export interface IStorage {
   // User & Auth
@@ -46,6 +46,7 @@ export interface IStorage {
 
   // Products & Orders
   getProducts(): Promise<Product[]>;
+  getProductsPaginated(page?: number, limit?: number, search?: string, category?: string): Promise<{ products: Product[]; total: number; page: number; limit: number; totalPages: number }>;
   createProduct(product: { name: string; customerPrice: number; partnerPrice: number; description?: string | null; brand?: string | null; category?: string | null; imageUrl?: string | null; inStock?: boolean }): Promise<Product>;
   updateProduct(id: number, updates: { name?: string; customerPrice?: number; partnerPrice?: number; description?: string | null; brand?: string | null; category?: string | null; imageUrl?: string | null; inStock?: boolean }): Promise<Product>;
   deleteProduct(id: number): Promise<void>;
@@ -323,6 +324,39 @@ export class DatabaseStorage implements IStorage {
 
   async getProducts(): Promise<Product[]> {
     return await db.select().from(products);
+  }
+
+  async getProductsPaginated(page: number = 1, limit: number = 12, search?: string, category?: string): Promise<{ products: Product[]; total: number; page: number; limit: number; totalPages: number }> {
+    const offset = (page - 1) * limit;
+    
+    let query = db.select().from(products);
+    let countQuery = db.select({ count: count() }).from(products);
+    
+    const conditions = [];
+    if (search) {
+      conditions.push(or(
+        ilike(products.name, `%${search}%`),
+        ilike(products.brand, `%${search}%`),
+        ilike(products.description, `%${search}%`)
+      ));
+    }
+    if (category) {
+      conditions.push(eq(products.category, category));
+    }
+    
+    if (conditions.length > 0) {
+      const whereCondition = conditions.length === 1 ? conditions[0] : and(...conditions);
+      query = query.where(whereCondition!) as typeof query;
+      countQuery = countQuery.where(whereCondition!) as typeof countQuery;
+    }
+    
+    const [{ count: totalCount }] = await countQuery;
+    const productsList = await query.limit(limit).offset(offset);
+    
+    const total = Number(totalCount);
+    const totalPages = Math.ceil(total / limit);
+    
+    return { products: productsList, total, page, limit, totalPages };
   }
 
   async createProduct(product: { name: string; customerPrice: number; partnerPrice: number; description?: string | null; brand?: string | null; category?: string | null; imageUrl?: string | null; inStock?: boolean }): Promise<Product> {

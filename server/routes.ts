@@ -469,8 +469,19 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   // ========== PRODUCTS & ORDERS ==========
   app.get("/api/products", async (req, res) => {
-    const products = await storage.getProducts();
-    res.json(products);
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 12;
+    const search = req.query.search as string | undefined;
+    const category = req.query.category as string | undefined;
+    
+    // If no pagination params provided, return all products for backwards compatibility
+    if (!req.query.page && !req.query.limit) {
+      const products = await storage.getProducts();
+      return res.json(products);
+    }
+    
+    const result = await storage.getProductsPaginated(page, limit, search, category);
+    res.json(result);
   });
 
   app.post("/api/orders", async (req, res) => {
