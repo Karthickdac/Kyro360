@@ -1347,7 +1347,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.get("/api/admin/nvrs", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
-    if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
     
     try {
       const nvrs = await storage.getNvrs();
@@ -1362,7 +1364,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.post("/api/admin/nvrs", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
-    if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
 
     try {
       const nvrData = z.object({
@@ -1390,7 +1394,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.patch("/api/admin/nvrs/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
-    if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
 
     try {
       const id = Number(req.params.id);
@@ -1419,7 +1425,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.delete("/api/admin/nvrs/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
-    if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
 
     try {
       const id = Number(req.params.id);
