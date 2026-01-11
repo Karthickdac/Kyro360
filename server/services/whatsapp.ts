@@ -42,8 +42,13 @@ export async function sendWhatsAppMessage(
       timeout: 10000,
     });
 
-    console.log(`[WhatsApp] Message sent to ${formattedNumber}:`, response.data);
-    return response.data?.status === "success" || response.status === 200;
+    const isSuccess = response.data?.status === "success";
+    if (isSuccess) {
+      console.log(`[WhatsApp] Message sent successfully to ${formattedNumber}`);
+    } else {
+      console.error(`[WhatsApp] API returned non-success status for ${formattedNumber}:`, response.data);
+    }
+    return isSuccess;
   } catch (error) {
     console.error("[WhatsApp] Failed to send message:", error);
     return false;

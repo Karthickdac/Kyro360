@@ -259,6 +259,7 @@ async function processEmail(mail: ParsedMail): Promise<void> {
       nvrId,
       providerId,
       customerId,
+      nvrName: parsed.nvrName || nvr?.model || "Unknown NVR",
     });
   }
 }
