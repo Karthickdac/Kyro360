@@ -1,12 +1,13 @@
 import { db } from "./db";
 import {
   users, providers, services, leads, products, orders, orderItems, providerReviews, conversations, messages,
-  productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions,
+  productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, dvrs,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
   type ProductCategory, type ProductBrand, type CartItem,
-  type SubscriptionPlan, type InsertSubscriptionPlan, type PartnerSubscription, type InsertPartnerSubscription
+  type SubscriptionPlan, type InsertSubscriptionPlan, type PartnerSubscription, type InsertPartnerSubscription,
+  type Dvr, type InsertDvr
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count } from "drizzle-orm";
@@ -103,6 +104,15 @@ export interface IStorage {
   createPartnerSubscription(subscription: InsertPartnerSubscription): Promise<PartnerSubscription>;
   updatePartnerSubscription(id: number, updates: Partial<PartnerSubscription>): Promise<PartnerSubscription>;
   cancelPartnerSubscription(id: number, reason: string): Promise<PartnerSubscription>;
+
+  // DVR Management
+  getDvrs(): Promise<(Dvr & { customerName: string; customerPhone: string; providerName: string })[]>;
+  getDvrsByProvider(providerId: number): Promise<(Dvr & { customerName: string; customerPhone: string })[]>;
+  getDvrsByCustomer(customerId: string): Promise<(Dvr & { providerName: string; providerPhone: string })[]>;
+  getDvr(id: number): Promise<Dvr | undefined>;
+  createDvr(dvr: InsertDvr): Promise<Dvr>;
+  updateDvr(id: number, updates: Partial<Dvr>): Promise<Dvr>;
+  deleteDvr(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -932,6 +942,116 @@ export class DatabaseStorage implements IStorage {
     }
     
     return updated;
+  }
+
+  // DVR Management
+  async getDvrs(): Promise<(Dvr & { customerName: string; customerPhone: string; providerName: string })[]> {
+    const results = await db
+      .select({
+        id: dvrs.id,
+        serialNumber: dvrs.serialNumber,
+        brand: dvrs.brand,
+        model: dvrs.model,
+        customerId: dvrs.customerId,
+        providerId: dvrs.providerId,
+        installedAt: dvrs.installedAt,
+        notes: dvrs.notes,
+        createdAt: dvrs.createdAt,
+        updatedAt: dvrs.updatedAt,
+        customerName: users.firstName,
+        customerPhone: users.phoneNumber,
+        providerName: providers.shopName,
+      })
+      .from(dvrs)
+      .innerJoin(users, eq(dvrs.customerId, users.id))
+      .innerJoin(providers, eq(dvrs.providerId, providers.id))
+      .orderBy(desc(dvrs.createdAt));
+    
+    return results.map(r => ({
+      ...r,
+      customerName: r.customerName || "Unknown",
+      customerPhone: r.customerPhone || "",
+      providerName: r.providerName || "Unknown",
+    }));
+  }
+
+  async getDvrsByProvider(providerId: number): Promise<(Dvr & { customerName: string; customerPhone: string })[]> {
+    const results = await db
+      .select({
+        id: dvrs.id,
+        serialNumber: dvrs.serialNumber,
+        brand: dvrs.brand,
+        model: dvrs.model,
+        customerId: dvrs.customerId,
+        providerId: dvrs.providerId,
+        installedAt: dvrs.installedAt,
+        notes: dvrs.notes,
+        createdAt: dvrs.createdAt,
+        updatedAt: dvrs.updatedAt,
+        customerName: users.firstName,
+        customerPhone: users.phoneNumber,
+      })
+      .from(dvrs)
+      .innerJoin(users, eq(dvrs.customerId, users.id))
+      .where(eq(dvrs.providerId, providerId))
+      .orderBy(desc(dvrs.createdAt));
+    
+    return results.map(r => ({
+      ...r,
+      customerName: r.customerName || "Unknown",
+      customerPhone: r.customerPhone || "",
+    }));
+  }
+
+  async getDvrsByCustomer(customerId: string): Promise<(Dvr & { providerName: string; providerPhone: string })[]> {
+    const results = await db
+      .select({
+        id: dvrs.id,
+        serialNumber: dvrs.serialNumber,
+        brand: dvrs.brand,
+        model: dvrs.model,
+        customerId: dvrs.customerId,
+        providerId: dvrs.providerId,
+        installedAt: dvrs.installedAt,
+        notes: dvrs.notes,
+        createdAt: dvrs.createdAt,
+        updatedAt: dvrs.updatedAt,
+        providerName: providers.shopName,
+        providerPhone: providers.shopContact,
+      })
+      .from(dvrs)
+      .innerJoin(providers, eq(dvrs.providerId, providers.id))
+      .where(eq(dvrs.customerId, customerId))
+      .orderBy(desc(dvrs.createdAt));
+    
+    return results.map(r => ({
+      ...r,
+      providerName: r.providerName || "Unknown",
+      providerPhone: r.providerPhone || "",
+    }));
+  }
+
+  async getDvr(id: number): Promise<Dvr | undefined> {
+    const [dvr] = await db.select().from(dvrs).where(eq(dvrs.id, id));
+    return dvr;
+  }
+
+  async createDvr(dvr: InsertDvr): Promise<Dvr> {
+    const [newDvr] = await db.insert(dvrs).values(dvr).returning();
+    return newDvr;
+  }
+
+  async updateDvr(id: number, updates: Partial<Dvr>): Promise<Dvr> {
+    const [updated] = await db
+      .update(dvrs)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(dvrs.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteDvr(id: number): Promise<void> {
+    await db.delete(dvrs).where(eq(dvrs.id, id));
   }
 }
 
