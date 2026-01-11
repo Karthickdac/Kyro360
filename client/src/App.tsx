@@ -52,9 +52,9 @@ function ProtectedRoute({ component: Component, allowedRoles }: { component: Rea
 
   useEffect(() => {
     if (!isLoading && !user) {
-      setLocation("/login");
+      setLocation("/");
     } else if (!isLoading && user && allowedRoles && !allowedRoles.includes(user.role)) {
-      setLocation("/login");
+      setLocation("/");
     }
   }, [isLoading, user, allowedRoles, setLocation]);
 
