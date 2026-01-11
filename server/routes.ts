@@ -1340,4 +1340,223 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.redirect("/payment-failed?error=processing_error");
     }
   });
+
+  // ========== DVR MANAGEMENT ==========
+  
+  // Admin: Get all DVRs
+  app.get("/api/admin/dvrs", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
+    
+    try {
+      const dvrs = await storage.getDvrs();
+      res.json(dvrs);
+    } catch (err) {
+      console.error("[DVR] Error fetching DVRs:", err);
+      res.status(500).json({ message: "Failed to fetch DVRs" });
+    }
+  });
+
+  // Admin: Create DVR
+  app.post("/api/admin/dvrs", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
+
+    try {
+      const dvrData = z.object({
+        serialNumber: z.string().min(1),
+        brand: z.string().min(1),
+        model: z.string().optional().nullable(),
+        customerId: z.string().min(1),
+        providerId: z.number(),
+        installedAt: z.string().optional().nullable(),
+        notes: z.string().optional().nullable(),
+      }).parse(req.body);
+
+      const dvr = await storage.createDvr({
+        ...dvrData,
+        installedAt: dvrData.installedAt ? new Date(dvrData.installedAt) : null,
+      });
+      res.json(dvr);
+    } catch (err) {
+      console.error("[DVR] Error creating DVR:", err);
+      res.status(400).json({ message: "Failed to create DVR" });
+    }
+  });
+
+  // Admin: Update DVR
+  app.patch("/api/admin/dvrs/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
+
+    try {
+      const id = Number(req.params.id);
+      const updates = z.object({
+        serialNumber: z.string().min(1).optional(),
+        brand: z.string().min(1).optional(),
+        model: z.string().optional().nullable(),
+        customerId: z.string().min(1).optional(),
+        providerId: z.number().optional(),
+        installedAt: z.string().optional().nullable(),
+        notes: z.string().optional().nullable(),
+      }).parse(req.body);
+
+      const dvr = await storage.updateDvr(id, {
+        ...updates,
+        installedAt: updates.installedAt ? new Date(updates.installedAt) : undefined,
+      });
+      res.json(dvr);
+    } catch (err) {
+      console.error("[DVR] Error updating DVR:", err);
+      res.status(400).json({ message: "Failed to update DVR" });
+    }
+  });
+
+  // Admin: Delete DVR
+  app.delete("/api/admin/dvrs/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
+
+    try {
+      const id = Number(req.params.id);
+      await storage.deleteDvr(id);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[DVR] Error deleting DVR:", err);
+      res.status(400).json({ message: "Failed to delete DVR" });
+    }
+  });
+
+  // Provider: Get their DVRs
+  app.get("/api/provider/dvrs", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const provider = await storage.getProviderByUserId(userId);
+      if (!provider) return res.status(404).json({ message: "Provider not found" });
+      
+      const dvrs = await storage.getDvrsByProvider(provider.id);
+      res.json(dvrs);
+    } catch (err) {
+      console.error("[DVR] Error fetching provider DVRs:", err);
+      res.status(500).json({ message: "Failed to fetch DVRs" });
+    }
+  });
+
+  // Provider: Create DVR for their customers
+  app.post("/api/provider/dvrs", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const provider = await storage.getProviderByUserId(userId);
+      if (!provider) return res.status(404).json({ message: "Provider not found" });
+
+      const dvrData = z.object({
+        serialNumber: z.string().min(1),
+        brand: z.string().min(1),
+        model: z.string().optional().nullable(),
+        customerId: z.string().min(1),
+        installedAt: z.string().optional().nullable(),
+        notes: z.string().optional().nullable(),
+      }).parse(req.body);
+
+      const dvr = await storage.createDvr({
+        ...dvrData,
+        providerId: provider.id,
+        installedAt: dvrData.installedAt ? new Date(dvrData.installedAt) : null,
+      });
+      res.json(dvr);
+    } catch (err) {
+      console.error("[DVR] Error creating DVR:", err);
+      res.status(400).json({ message: "Failed to create DVR" });
+    }
+  });
+
+  // Provider: Update their DVR
+  app.patch("/api/provider/dvrs/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const provider = await storage.getProviderByUserId(userId);
+      if (!provider) return res.status(404).json({ message: "Provider not found" });
+
+      const id = Number(req.params.id);
+      const existingDvr = await storage.getDvr(id);
+      if (!existingDvr || existingDvr.providerId !== provider.id) {
+        return res.status(403).json({ message: "Not authorized to update this DVR" });
+      }
+
+      const updates = z.object({
+        serialNumber: z.string().min(1).optional(),
+        brand: z.string().min(1).optional(),
+        model: z.string().optional().nullable(),
+        customerId: z.string().min(1).optional(),
+        installedAt: z.string().optional().nullable(),
+        notes: z.string().optional().nullable(),
+      }).parse(req.body);
+
+      const dvr = await storage.updateDvr(id, {
+        ...updates,
+        installedAt: updates.installedAt ? new Date(updates.installedAt) : undefined,
+      });
+      res.json(dvr);
+    } catch (err) {
+      console.error("[DVR] Error updating DVR:", err);
+      res.status(400).json({ message: "Failed to update DVR" });
+    }
+  });
+
+  // Provider: Delete their DVR
+  app.delete("/api/provider/dvrs/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const provider = await storage.getProviderByUserId(userId);
+      if (!provider) return res.status(404).json({ message: "Provider not found" });
+
+      const id = Number(req.params.id);
+      const existingDvr = await storage.getDvr(id);
+      if (!existingDvr || existingDvr.providerId !== provider.id) {
+        return res.status(403).json({ message: "Not authorized to delete this DVR" });
+      }
+
+      await storage.deleteDvr(id);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[DVR] Error deleting DVR:", err);
+      res.status(400).json({ message: "Failed to delete DVR" });
+    }
+  });
+
+  // Customer: Get their DVRs (read-only)
+  app.get("/api/customer/dvrs", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const dvrs = await storage.getDvrsByCustomer(userId);
+      res.json(dvrs);
+    } catch (err) {
+      console.error("[DVR] Error fetching customer DVRs:", err);
+      res.status(500).json({ message: "Failed to fetch DVRs" });
+    }
+  });
 }
