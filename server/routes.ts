@@ -1559,4 +1559,234 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.status(500).json({ message: "Failed to fetch NVRs" });
     }
   });
+
+  // ==================== NVR Issues ====================
+
+  // Admin: Get all issues with optional filters
+  app.get("/api/admin/nvr-issues", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.sendStatus(403);
+
+    try {
+      const { status, severity, providerId, customerId } = req.query;
+      const filters: { status?: string; severity?: string; providerId?: number; customerId?: string } = {};
+      if (status && typeof status === "string") filters.status = status;
+      if (severity && typeof severity === "string") filters.severity = severity;
+      if (providerId) filters.providerId = Number(providerId);
+      if (customerId && typeof customerId === "string") filters.customerId = customerId;
+
+      const issues = await storage.getNvrIssues(filters);
+      res.json(issues);
+    } catch (err) {
+      console.error("[NVR Issues] Error fetching issues:", err);
+      res.status(500).json({ message: "Failed to fetch issues" });
+    }
+  });
+
+  // Admin: Get single issue
+  app.get("/api/admin/nvr-issues/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.sendStatus(403);
+
+    try {
+      const id = Number(req.params.id);
+      const issue = await storage.getNvrIssue(id);
+      if (!issue) return res.status(404).json({ message: "Issue not found" });
+      res.json(issue);
+    } catch (err) {
+      console.error("[NVR Issues] Error fetching issue:", err);
+      res.status(500).json({ message: "Failed to fetch issue" });
+    }
+  });
+
+  // Admin: Update issue (resolve, link to NVR, etc.)
+  app.patch("/api/admin/nvr-issues/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.sendStatus(403);
+
+    try {
+      const id = Number(req.params.id);
+      const { status, nvrId, resolutionNotes, severity } = req.body;
+      
+      const updates: Record<string, unknown> = {};
+      if (status) {
+        updates.status = status;
+        if (status === "resolved") {
+          updates.resolvedAt = new Date();
+        }
+      }
+      if (nvrId !== undefined) {
+        updates.nvrId = nvrId;
+        if (nvrId) {
+          const nvr = await storage.getNvr(nvrId);
+          if (nvr) {
+            updates.providerId = nvr.providerId;
+            updates.customerId = nvr.customerId;
+            updates.status = "open";
+          }
+        }
+      }
+      if (resolutionNotes) updates.resolutionNotes = resolutionNotes;
+      if (severity) updates.severity = severity;
+
+      const updated = await storage.updateNvrIssue(id, updates);
+      res.json(updated);
+    } catch (err) {
+      console.error("[NVR Issues] Error updating issue:", err);
+      res.status(400).json({ message: "Failed to update issue" });
+    }
+  });
+
+  // Provider: Get their issues
+  app.get("/api/provider/nvr-issues", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const provider = await storage.getProviderByUserId(userId);
+      if (!provider) return res.status(404).json({ message: "Provider not found" });
+
+      const issues = await storage.getNvrIssuesByProvider(provider.id);
+      res.json(issues);
+    } catch (err) {
+      console.error("[NVR Issues] Error fetching provider issues:", err);
+      res.status(500).json({ message: "Failed to fetch issues" });
+    }
+  });
+
+  // Provider: Update issue status
+  app.patch("/api/provider/nvr-issues/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const provider = await storage.getProviderByUserId(userId);
+      if (!provider) return res.status(404).json({ message: "Provider not found" });
+
+      const id = Number(req.params.id);
+      const issue = await storage.getNvrIssue(id);
+      if (!issue || issue.providerId !== provider.id) {
+        return res.status(403).json({ message: "Not authorized to update this issue" });
+      }
+
+      const { status, resolutionNotes } = req.body;
+      const updates: Record<string, unknown> = {};
+      if (status) {
+        updates.status = status;
+        if (status === "resolved") {
+          updates.resolvedAt = new Date();
+        }
+      }
+      if (resolutionNotes) updates.resolutionNotes = resolutionNotes;
+
+      const updated = await storage.updateNvrIssue(id, updates);
+      res.json(updated);
+    } catch (err) {
+      console.error("[NVR Issues] Error updating issue:", err);
+      res.status(400).json({ message: "Failed to update issue" });
+    }
+  });
+
+  // Customer: Get their issues
+  app.get("/api/customer/nvr-issues", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const issues = await storage.getNvrIssuesByCustomer(userId);
+      res.json(issues);
+    } catch (err) {
+      console.error("[NVR Issues] Error fetching customer issues:", err);
+      res.status(500).json({ message: "Failed to fetch issues" });
+    }
+  });
+
+  // ==================== Notifications ====================
+
+  // Get user notifications
+  app.get("/api/notifications", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const unreadOnly = req.query.unreadOnly === "true";
+      const notifications = await storage.getNotifications(userId, unreadOnly);
+      res.json(notifications);
+    } catch (err) {
+      console.error("[Notifications] Error fetching notifications:", err);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  // Get unread notification count
+  app.get("/api/notifications/count", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const count = await storage.getUnreadNotificationCount(userId);
+      res.json({ count });
+    } catch (err) {
+      console.error("[Notifications] Error fetching count:", err);
+      res.status(500).json({ message: "Failed to fetch notification count" });
+    }
+  });
+
+  // Mark single notification as read
+  app.patch("/api/notifications/:id/read", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const id = Number(req.params.id);
+      const updated = await storage.markNotificationAsRead(id);
+      res.json(updated);
+    } catch (err) {
+      console.error("[Notifications] Error marking as read:", err);
+      res.status(400).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  // Mark all notifications as read
+  app.post("/api/notifications/mark-all-read", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      await storage.markAllNotificationsAsRead(userId);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[Notifications] Error marking all as read:", err);
+      res.status(400).json({ message: "Failed to mark notifications as read" });
+    }
+  });
 }

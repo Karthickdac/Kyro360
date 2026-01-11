@@ -1,0 +1,320 @@
+import Imap from "imap";
+import { simpleParser, ParsedMail } from "mailparser";
+import { storage } from "../storage";
+import type { InsertNvrIssue, InsertNotification } from "@shared/schema";
+
+interface EmailConfig {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  tls: boolean;
+}
+
+interface ParsedIssue {
+  serialNumber: string | null;
+  incidentType: string;
+  severity: "low" | "medium" | "high";
+  occurredAt: Date | null;
+  summary: string;
+  description: string;
+}
+
+const SEVERITY_KEYWORDS = {
+  high: ["critical", "failure", "offline", "disconnected", "error", "alert", "emergency", "down"],
+  medium: ["warning", "issue", "problem", "timeout", "slow", "delayed"],
+  low: ["info", "notice", "reminder", "update", "maintenance"],
+};
+
+const INCIDENT_TYPES: Record<string, string[]> = {
+  "offline": ["offline", "disconnected", "unreachable", "no response", "connection lost"],
+  "recording_failure": ["recording failed", "storage full", "disk error", "write error", "recording stopped"],
+  "video_loss": ["video loss", "camera down", "no video", "signal lost", "black screen"],
+  "motion_alert": ["motion detected", "motion alert", "intrusion", "movement"],
+  "hardware_error": ["hardware", "hdd failure", "fan error", "overheating", "power issue"],
+  "network_issue": ["network", "bandwidth", "latency", "packet loss", "connectivity"],
+  "general": [],
+};
+
+function extractSerialNumber(text: string): string | null {
+  const patterns = [
+    /serial[:\s#-]+([A-Z0-9]{8,20})/i,
+    /device[:\s#-]+([A-Z0-9]{8,20})/i,
+    /nvr[:\s#-]+([A-Z0-9]{8,20})/i,
+    /dvr[:\s#-]+([A-Z0-9]{8,20})/i,
+    /id[:\s#-]+([A-Z0-9]{8,20})/i,
+    /\b([A-Z]{2,4}[0-9]{6,16})\b/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match && match[1]) {
+      return match[1].toUpperCase();
+    }
+  }
+  return null;
+}
+
+function determineSeverity(text: string): "low" | "medium" | "high" {
+  const lowerText = text.toLowerCase();
+  
+  for (const keyword of SEVERITY_KEYWORDS.high) {
+    if (lowerText.includes(keyword)) return "high";
+  }
+  for (const keyword of SEVERITY_KEYWORDS.medium) {
+    if (lowerText.includes(keyword)) return "medium";
+  }
+  return "low";
+}
+
+function determineIncidentType(text: string): string {
+  const lowerText = text.toLowerCase();
+  
+  for (const [type, keywords] of Object.entries(INCIDENT_TYPES)) {
+    if (type === "general") continue;
+    for (const keyword of keywords) {
+      if (lowerText.includes(keyword)) return type;
+    }
+  }
+  return "general";
+}
+
+function extractTimestamp(text: string): Date | null {
+  const patterns = [
+    /(\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2})/,
+    /(\d{2}\/\d{2}\/\d{4}\s\d{2}:\d{2}:\d{2})/,
+    /(\d{1,2}\s\w+\s\d{4}\s\d{2}:\d{2})/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match && match[1]) {
+      const date = new Date(match[1]);
+      if (!isNaN(date.getTime())) return date;
+    }
+  }
+  return null;
+}
+
+function parseEmailContent(subject: string, body: string): ParsedIssue {
+  const fullText = `${subject} ${body}`;
+  
+  return {
+    serialNumber: extractSerialNumber(fullText),
+    incidentType: determineIncidentType(fullText),
+    severity: determineSeverity(fullText),
+    occurredAt: extractTimestamp(body) || extractTimestamp(subject),
+    summary: subject.slice(0, 200),
+    description: body.slice(0, 2000),
+  };
+}
+
+async function createNotificationsForIssue(issue: { nvrId: number | null; providerId: number | null; customerId: string | null; id: number; summary: string; severity: string }) {
+  const notificationPromises: Promise<unknown>[] = [];
+  const severityLabel = issue.severity === "high" ? "Critical" : issue.severity === "medium" ? "Warning" : "Info";
+
+  if (issue.customerId) {
+    const notification: InsertNotification = {
+      userId: issue.customerId,
+      type: "nvr_issue",
+      entityType: "nvr_issue",
+      entityId: issue.id,
+      title: `${severityLabel}: NVR Issue Detected`,
+      message: issue.summary,
+    };
+    notificationPromises.push(storage.createNotification(notification));
+  }
+
+  if (issue.providerId) {
+    const provider = await storage.getProvider(issue.providerId);
+    if (provider?.userId) {
+      const notification: InsertNotification = {
+        userId: provider.userId,
+        type: "nvr_issue",
+        entityType: "nvr_issue",
+        entityId: issue.id,
+        title: `${severityLabel}: Customer NVR Issue`,
+        message: issue.summary,
+      };
+      notificationPromises.push(storage.createNotification(notification));
+    }
+  }
+
+  await Promise.all(notificationPromises);
+}
+
+async function processEmail(mail: ParsedMail): Promise<void> {
+  const messageId = mail.messageId || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  
+  const existing = await storage.getNvrIssueByExternalId(messageId);
+  if (existing) {
+    console.log(`[Email Ingestion] Skipping duplicate email: ${messageId}`);
+    return;
+  }
+
+  const subject = mail.subject || "No Subject";
+  const htmlContent = typeof mail.html === "string" ? mail.html.replace(/<[^>]*>/g, " ") : "";
+  const body = mail.text || htmlContent;
+  const senderEmail = mail.from?.value?.[0]?.address || null;
+
+  const parsed = parseEmailContent(subject, body);
+  
+  let nvrId: number | null = null;
+  let providerId: number | null = null;
+  let customerId: string | null = null;
+
+  if (parsed.serialNumber) {
+    const nvr = await storage.getNvrBySerialNumber(parsed.serialNumber);
+    if (nvr) {
+      nvrId = nvr.id;
+      providerId = nvr.providerId;
+      customerId = nvr.customerId;
+    }
+  }
+
+  const issueData: InsertNvrIssue = {
+    nvrId,
+    providerId,
+    customerId,
+    externalMessageId: messageId,
+    serialNumber: parsed.serialNumber,
+    incidentType: parsed.incidentType,
+    severity: parsed.severity,
+    occurredAt: parsed.occurredAt,
+    reportedAt: mail.date || new Date(),
+    summary: parsed.summary,
+    description: parsed.description,
+    rawEmailSubject: subject,
+    rawEmailBody: body.slice(0, 5000),
+    senderEmail,
+    status: nvrId ? "open" : "unmatched",
+  };
+
+  const newIssue = await storage.createNvrIssue(issueData);
+  console.log(`[Email Ingestion] Created issue #${newIssue.id} for serial: ${parsed.serialNumber || "unknown"}`);
+
+  if (nvrId) {
+    await createNotificationsForIssue({
+      ...newIssue,
+      nvrId,
+      providerId,
+      customerId,
+    });
+  }
+}
+
+export async function fetchAndProcessEmails(config: EmailConfig): Promise<{ processed: number; errors: number }> {
+  return new Promise((resolve, reject) => {
+    const imap = new Imap({
+      user: config.user,
+      password: config.password,
+      host: config.host,
+      port: config.port,
+      tls: config.tls,
+      tlsOptions: { rejectUnauthorized: false },
+    });
+
+    let processed = 0;
+    let errors = 0;
+
+    imap.once("ready", () => {
+      imap.openBox("INBOX", false, (err, box) => {
+        if (err) {
+          console.error("[Email Ingestion] Failed to open inbox:", err);
+          imap.end();
+          return reject(err);
+        }
+
+        imap.search(["UNSEEN"], (searchErr, uids) => {
+          if (searchErr) {
+            console.error("[Email Ingestion] Search failed:", searchErr);
+            imap.end();
+            return reject(searchErr);
+          }
+
+          if (!uids || uids.length === 0) {
+            console.log("[Email Ingestion] No new emails found");
+            imap.end();
+            return resolve({ processed: 0, errors: 0 });
+          }
+
+          console.log(`[Email Ingestion] Found ${uids.length} new emails`);
+
+          const fetch = imap.fetch(uids, { bodies: "", markSeen: true });
+
+          fetch.on("message", (msg) => {
+            msg.on("body", (stream) => {
+              let buffer = "";
+              stream.on("data", (chunk) => {
+                buffer += chunk.toString("utf8");
+              });
+              stream.on("end", async () => {
+                try {
+                  const parsed = await simpleParser(buffer);
+                  await processEmail(parsed);
+                  processed++;
+                } catch (e) {
+                  console.error("[Email Ingestion] Failed to process email:", e);
+                  errors++;
+                }
+              });
+            });
+          });
+
+          fetch.once("error", (fetchErr) => {
+            console.error("[Email Ingestion] Fetch error:", fetchErr);
+            errors++;
+          });
+
+          fetch.once("end", () => {
+            console.log(`[Email Ingestion] Completed: ${processed} processed, ${errors} errors`);
+            imap.end();
+          });
+        });
+      });
+    });
+
+    imap.once("error", (err: Error) => {
+      console.error("[Email Ingestion] IMAP error:", err);
+      reject(err);
+    });
+
+    imap.once("end", () => {
+      resolve({ processed, errors });
+    });
+
+    imap.connect();
+  });
+}
+
+export function getEmailConfig(): EmailConfig | null {
+  const host = process.env.IMAP_HOST;
+  const user = process.env.IMAP_USER;
+  const password = process.env.IMAP_PASSWORD;
+
+  if (!host || !user || !password) {
+    return null;
+  }
+
+  return {
+    host,
+    port: parseInt(process.env.IMAP_PORT || "993", 10),
+    user,
+    password,
+    tls: process.env.IMAP_TLS !== "false",
+  };
+}
+
+export async function runEmailIngestion(): Promise<void> {
+  const config = getEmailConfig();
+  if (!config) {
+    console.log("[Email Ingestion] IMAP not configured, skipping...");
+    return;
+  }
+
+  try {
+    await fetchAndProcessEmails(config);
+  } catch (error) {
+    console.error("[Email Ingestion] Failed:", error);
+  }
+}
