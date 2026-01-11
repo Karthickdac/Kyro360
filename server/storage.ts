@@ -1076,8 +1076,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getNvrBySerialNumber(serialNumber: string): Promise<Nvr | undefined> {
-    const [nvr] = await db.select().from(nvrs).where(eq(nvrs.serialNumber, serialNumber));
-    return nvr;
+    const normalized = serialNumber.trim().toUpperCase();
+    const allNvrs = await db.select().from(nvrs);
+    return allNvrs.find(n => n.serialNumber.trim().toUpperCase() === normalized);
+  }
+
+  async getNvrByName(name: string): Promise<Nvr | undefined> {
+    const normalized = name.trim().toLowerCase();
+    const allNvrs = await db.select().from(nvrs);
+    return allNvrs.find(n => n.model?.trim().toLowerCase() === normalized);
+  }
+
+  async findNvrBySerialOrName(serial: string | null, name: string | null): Promise<Nvr | undefined> {
+    if (serial) {
+      const nvr = await this.getNvrBySerialNumber(serial);
+      if (nvr) return nvr;
+    }
+    if (name) {
+      const nvr = await this.getNvrByName(name);
+      if (nvr) return nvr;
+    }
+    return undefined;
   }
 
   // NVR Issues

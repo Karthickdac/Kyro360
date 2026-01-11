@@ -13,6 +13,7 @@ interface EmailConfig {
 
 interface ParsedIssue {
   serialNumber: string | null;
+  nvrName: string | null;
   incidentType: string;
   severity: "low" | "medium" | "high";
   occurredAt: Date | null;
@@ -50,6 +51,27 @@ function extractSerialNumber(text: string): string | null {
     const match = text.match(pattern);
     if (match && match[1]) {
       return match[1].toUpperCase();
+    }
+  }
+  return null;
+}
+
+function extractNvrName(text: string): string | null {
+  const patterns = [
+    /nvr\s*name[:\s-]+([^\n,;]+)/i,
+    /device\s*name[:\s-]+([^\n,;]+)/i,
+    /recorder\s*name[:\s-]+([^\n,;]+)/i,
+    /unit\s*name[:\s-]+([^\n,;]+)/i,
+    /name[:\s-]+([^\n,;]{3,50})/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match && match[1]) {
+      const name = match[1].trim();
+      if (name.length >= 3 && name.length <= 100) {
+        return name;
+      }
     }
   }
   return null;
@@ -101,6 +123,7 @@ function parseEmailContent(subject: string, body: string): ParsedIssue {
   
   return {
     serialNumber: extractSerialNumber(fullText),
+    nvrName: extractNvrName(fullText),
     incidentType: determineIncidentType(fullText),
     severity: determineSeverity(fullText),
     occurredAt: extractTimestamp(body) || extractTimestamp(subject),
@@ -163,13 +186,12 @@ async function processEmail(mail: ParsedMail): Promise<void> {
   let providerId: number | null = null;
   let customerId: string | null = null;
 
-  if (parsed.serialNumber) {
-    const nvr = await storage.getNvrBySerialNumber(parsed.serialNumber);
-    if (nvr) {
-      nvrId = nvr.id;
-      providerId = nvr.providerId;
-      customerId = nvr.customerId;
-    }
+  const nvr = await storage.findNvrBySerialOrName(parsed.serialNumber, parsed.nvrName);
+  if (nvr) {
+    nvrId = nvr.id;
+    providerId = nvr.providerId;
+    customerId = nvr.customerId;
+    console.log(`[Email Ingestion] Matched NVR #${nvr.id} (${nvr.serialNumber}) for customer ${customerId}, provider ${providerId}`);
   }
 
   const issueData: InsertNvrIssue = {
