@@ -175,6 +175,42 @@ export const nvrs = pgTable("nvrs", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const nvrIssues = pgTable("nvr_issues", {
+  id: serial("id").primaryKey(),
+  nvrId: integer("nvr_id").references(() => nvrs.id),
+  providerId: integer("provider_id").references(() => providers.id),
+  customerId: varchar("customer_id").references(() => users.id),
+  externalMessageId: varchar("external_message_id").unique(),
+  serialNumber: varchar("serial_number"),
+  incidentType: varchar("incident_type").notNull(),
+  severity: varchar("severity").notNull().default("medium"),
+  occurredAt: timestamp("occurred_at"),
+  reportedAt: timestamp("reported_at").defaultNow(),
+  summary: text("summary").notNull(),
+  description: text("description"),
+  rawEmailSubject: text("raw_email_subject"),
+  rawEmailBody: text("raw_email_body"),
+  senderEmail: varchar("sender_email"),
+  status: varchar("status").notNull().default("open"),
+  resolvedAt: timestamp("resolved_at"),
+  resolutionNotes: text("resolution_notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  type: varchar("type").notNull(),
+  entityType: varchar("entity_type"),
+  entityId: integer("entity_id"),
+  title: varchar("title").notNull(),
+  message: text("message"),
+  isRead: boolean("is_read").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  readAt: timestamp("read_at"),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   providerProfile: one(providers, {
@@ -197,7 +233,7 @@ export const providersRelations = relations(providers, ({ one, many }) => ({
   nvrs: many(nvrs),
 }));
 
-export const nvrsRelations = relations(nvrs, ({ one }) => ({
+export const nvrsRelations = relations(nvrs, ({ one, many }) => ({
   customer: one(users, {
     fields: [nvrs.customerId],
     references: [users.id],
@@ -205,6 +241,29 @@ export const nvrsRelations = relations(nvrs, ({ one }) => ({
   provider: one(providers, {
     fields: [nvrs.providerId],
     references: [providers.id],
+  }),
+  issues: many(nvrIssues),
+}));
+
+export const nvrIssuesRelations = relations(nvrIssues, ({ one }) => ({
+  nvr: one(nvrs, {
+    fields: [nvrIssues.nvrId],
+    references: [nvrs.id],
+  }),
+  provider: one(providers, {
+    fields: [nvrIssues.providerId],
+    references: [providers.id],
+  }),
+  customer: one(users, {
+    fields: [nvrIssues.customerId],
+    references: [users.id],
+  }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
   }),
 }));
 
@@ -303,6 +362,8 @@ export const insertProductBrandSchema = createInsertSchema(productBrands).omit({
 export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans).omit({ id: true, createdAt: true });
 export const insertPartnerSubscriptionSchema = createInsertSchema(partnerSubscriptions).omit({ id: true, createdAt: true });
 export const insertNvrSchema = createInsertSchema(nvrs).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertNvrIssueSchema = createInsertSchema(nvrIssues).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true, createdAt: true });
 
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -335,3 +396,7 @@ export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema
 export type InsertPartnerSubscription = z.infer<typeof insertPartnerSubscriptionSchema>;
 export type Nvr = typeof nvrs.$inferSelect;
 export type InsertNvr = z.infer<typeof insertNvrSchema>;
+export type NvrIssue = typeof nvrIssues.$inferSelect;
+export type InsertNvrIssue = z.infer<typeof insertNvrIssueSchema>;
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
