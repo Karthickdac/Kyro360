@@ -62,7 +62,7 @@ function extractNvrName(text: string): string | null {
     /device\s*name[:\s-]+([^\n,;]+)/i,
     /recorder\s*name[:\s-]+([^\n,;]+)/i,
     /unit\s*name[:\s-]+([^\n,;]+)/i,
-    /name[:\s-]+([^\n,;]{3,50})/i,
+    /dvr\s*name[:\s-]+([^\n,;]+)/i,
   ];
 
   for (const pattern of patterns) {

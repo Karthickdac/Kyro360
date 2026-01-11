@@ -1088,15 +1088,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async findNvrBySerialOrName(serial: string | null, name: string | null): Promise<Nvr | undefined> {
-    if (serial) {
-      const nvr = await this.getNvrBySerialNumber(serial);
-      if (nvr) return nvr;
+    const nvrBySerial = serial ? await this.getNvrBySerialNumber(serial) : undefined;
+    const nvrByName = name ? await this.getNvrByName(name) : undefined;
+
+    if (nvrBySerial && nvrByName) {
+      if (nvrBySerial.id === nvrByName.id) {
+        return nvrBySerial;
+      }
+      return undefined;
     }
-    if (name) {
-      const nvr = await this.getNvrByName(name);
-      if (nvr) return nvr;
-    }
-    return undefined;
+
+    return nvrBySerial || nvrByName;
   }
 
   // NVR Issues
