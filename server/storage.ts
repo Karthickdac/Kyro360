@@ -975,7 +975,9 @@ export class DatabaseStorage implements IStorage {
         notes: nvrs.notes,
         createdAt: nvrs.createdAt,
         updatedAt: nvrs.updatedAt,
-        customerName: users.firstName,
+        customerFullName: users.fullName,
+        customerFirstName: users.firstName,
+        customerUsername: users.username,
         customerPhone: users.phoneNumber,
         providerName: providers.shopName,
       })
@@ -986,7 +988,7 @@ export class DatabaseStorage implements IStorage {
     
     return results.map(r => ({
       ...r,
-      customerName: r.customerName || "Unknown",
+      customerName: r.customerFullName || r.customerFirstName || r.customerUsername || "Unknown",
       customerPhone: r.customerPhone || "",
       providerName: r.providerName || "Unknown",
     }));
@@ -1005,7 +1007,9 @@ export class DatabaseStorage implements IStorage {
         notes: nvrs.notes,
         createdAt: nvrs.createdAt,
         updatedAt: nvrs.updatedAt,
-        customerName: users.firstName,
+        customerFullName: users.fullName,
+        customerFirstName: users.firstName,
+        customerUsername: users.username,
         customerPhone: users.phoneNumber,
       })
       .from(nvrs)
@@ -1015,7 +1019,7 @@ export class DatabaseStorage implements IStorage {
     
     return results.map(r => ({
       ...r,
-      customerName: r.customerName || "Unknown",
+      customerName: r.customerFullName || r.customerFirstName || r.customerUsername || "Unknown",
       customerPhone: r.customerPhone || "",
     }));
   }
