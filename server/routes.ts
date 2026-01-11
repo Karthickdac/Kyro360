@@ -124,9 +124,25 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         shopContact: z.string().optional(),
         shopPhoto: z.string().optional(),
         serviceTypes: z.array(z.string()).optional(),
+        partnerId: z.string().optional(),
       });
 
       const data = schema.parse(req.body);
+      
+      let referredByProviderId: string | null = null;
+      if (data.userType === "customer" && data.partnerId) {
+        const partnerId = parseInt(data.partnerId, 10);
+        if (!isNaN(partnerId)) {
+          const provider = await storage.getProvider(partnerId);
+          if (provider) {
+            referredByProviderId = data.partnerId;
+          } else {
+            return res.status(400).json({ message: "Invalid Partner ID. Partner not found." });
+          }
+        } else {
+          return res.status(400).json({ message: "Invalid Partner ID format." });
+        }
+      }
       
       let user = await storage.getUserByPhone(data.phoneNumber);
       
@@ -143,6 +159,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           city: data.city,
           pinCode: data.pinCode,
           isRegistered: "true",
+          referredByProviderId,
         });
       } else {
         await storage.updateUser(user.id, {
@@ -155,6 +172,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           city: data.city,
           pinCode: data.pinCode,
           isRegistered: "true",
+          referredByProviderId,
         });
         user = await storage.getUser(user.id);
       }

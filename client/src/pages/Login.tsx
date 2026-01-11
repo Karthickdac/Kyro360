@@ -36,6 +36,7 @@ interface FormData {
   shopContact: string;
   shopPhoto: string;
   serviceTypes: string[];
+  partnerId: string;
 }
 
 export default function Login() {
@@ -60,7 +61,8 @@ export default function Login() {
     shopAddress: "",
     shopContact: "",
     shopPhoto: "",
-    serviceTypes: []
+    serviceTypes: [],
+    partnerId: ""
   });
 
   const [cities, setCities] = useState<string[]>([]);
@@ -516,15 +518,30 @@ export default function Login() {
 
                     {/* Customer Address */}
                     {formData.userType === "customer" && (
-                      <div className="space-y-2">
-                        <Label>Address</Label>
-                        <Textarea
-                          placeholder="Enter your address"
-                          value={formData.address}
-                          onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
-                          data-testid="input-address"
-                        />
-                      </div>
+                      <>
+                        <div className="space-y-2">
+                          <Label>Address</Label>
+                          <Textarea
+                            placeholder="Enter your address"
+                            value={formData.address}
+                            onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
+                            data-testid="input-address"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Partner ID (Optional)</Label>
+                          <Input
+                            type="text"
+                            placeholder="Enter partner ID if referred"
+                            value={formData.partnerId}
+                            onChange={(e) => setFormData(prev => ({ ...prev, partnerId: e.target.value.replace(/\D/g, "") }))}
+                            data-testid="input-partner-id"
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            If you were referred by a partner, enter their ID to get connected
+                          </p>
+                        </div>
+                      </>
                     )}
 
                     {/* Location Fields */}
