@@ -187,6 +187,7 @@ async function processEmail(mail: ParsedMail): Promise<void> {
   let providerId: number | null = null;
   let customerId: string | null = null;
 
+  console.log(`[Email Ingestion] Attempting to match NVR with serial="${parsed.serialNumber}", name="${parsed.nvrName}"`);
   const nvr = await storage.findNvrBySerialOrName(parsed.serialNumber, parsed.nvrName);
   if (nvr) {
     nvrId = nvr.id;

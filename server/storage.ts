@@ -1083,19 +1083,41 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getNvrByName(name: string): Promise<Nvr | undefined> {
-    const normalized = name.trim().toLowerCase();
+    const normalized = name.trim().toLowerCase().replace(/[.,;:]+$/, '');
     const allNvrs = await db.select().from(nvrs);
-    return allNvrs.find(n => n.model?.trim().toLowerCase() === normalized);
+    // Try exact match first
+    let match = allNvrs.find(n => n.model?.trim().toLowerCase() === normalized);
+    if (match) return match;
+    // Try partial match - name contains model or model contains name
+    match = allNvrs.find(n => {
+      const model = n.model?.trim().toLowerCase();
+      if (!model) return false;
+      return normalized.includes(model) || model.includes(normalized);
+    });
+    return match;
   }
 
   async findNvrBySerialOrName(serial: string | null, name: string | null): Promise<Nvr | undefined> {
-    const nvrBySerial = serial ? await this.getNvrBySerialNumber(serial) : undefined;
-    const nvrByName = name ? await this.getNvrByName(name) : undefined;
+    // Normalize inputs - treat empty/whitespace-only as null
+    const normalizedSerial = serial?.trim().replace(/[.,;:]+$/, '').trim() || null;
+    const normalizedName = name?.trim().replace(/[.,;:]+$/, '').trim() || null;
+    
+    console.log(`[NVR Match] Looking for serial="${normalizedSerial}", name="${normalizedName}"`);
+    
+    const nvrBySerial = normalizedSerial && normalizedSerial.length >= 3 
+      ? await this.getNvrBySerialNumber(normalizedSerial) 
+      : undefined;
+    const nvrByName = normalizedName && normalizedName.length >= 3 
+      ? await this.getNvrByName(normalizedName) 
+      : undefined;
+
+    console.log(`[NVR Match] Found by serial: ${nvrBySerial?.id || 'none'}, by name: ${nvrByName?.id || 'none'}`);
 
     if (nvrBySerial && nvrByName) {
       if (nvrBySerial.id === nvrByName.id) {
         return nvrBySerial;
       }
+      console.log(`[NVR Match] Serial and name point to different NVRs - returning undefined (unmatched)`);
       return undefined;
     }
 
