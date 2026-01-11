@@ -400,7 +400,7 @@ export default function AdminNvrs() {
                   ) : (
                     filteredCustomers.map((customer) => (
                       <SelectItem key={customer.id} value={customer.id}>
-                        {customer.firstName || "Customer"} - {customer.phoneNumber}
+                        {customer.fullName || customer.firstName || customer.username || "Unknown"} - {customer.phoneNumber}
                       </SelectItem>
                     ))
                   )}
@@ -513,7 +513,7 @@ export default function AdminNvrs() {
                   ) : (
                     filteredCustomers.map((customer) => (
                       <SelectItem key={customer.id} value={customer.id}>
-                        {customer.firstName || "Customer"} - {customer.phoneNumber}
+                        {customer.fullName || customer.firstName || customer.username || "Unknown"} - {customer.phoneNumber}
                       </SelectItem>
                     ))
                   )}
