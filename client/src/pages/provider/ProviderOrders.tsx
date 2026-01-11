@@ -30,6 +30,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Invoice } from "@/components/Invoice";
+import { AppShell } from "@/components/AppShell";
 import type { Order, OrderItem, Product } from "@shared/schema";
 
 type OrderWithItems = Order & { items: (OrderItem & { product: Product })[] };
@@ -63,26 +64,31 @@ export default function ProviderOrders() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-      </div>
+      <AppShell>
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        </div>
+      </AppShell>
     );
   }
 
   if (orders.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 gap-4">
-        <ShoppingBag className="h-16 w-16 text-muted-foreground" />
-        <h2 className="text-xl font-semibold">No orders yet</h2>
-        <p className="text-muted-foreground">Start shopping at partner prices to see your orders here</p>
-        <Button onClick={() => setLocation("/provider/products")} data-testid="button-start-shopping">
-          Browse Products
-        </Button>
-      </div>
+      <AppShell>
+        <div className="flex flex-col items-center justify-center h-64 gap-4">
+          <ShoppingBag className="h-16 w-16 text-muted-foreground" />
+          <h2 className="text-xl font-semibold">No orders yet</h2>
+          <p className="text-muted-foreground">Start shopping at partner prices to see your orders here</p>
+          <Button onClick={() => setLocation("/provider/products")} data-testid="button-start-shopping">
+            Browse Products
+          </Button>
+        </div>
+      </AppShell>
     );
   }
 
   return (
+    <AppShell>
     <div className="container mx-auto py-6 px-4 max-w-4xl">
       <div className="mb-6">
         <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -316,5 +322,6 @@ export default function ProviderOrders() {
         </DialogContent>
       </Dialog>
     </div>
+    </AppShell>
   );
 }

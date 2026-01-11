@@ -77,15 +77,17 @@ export default function CustomerOrders() {
         <div className="flex flex-col items-center justify-center h-64 gap-4">
           <ShoppingBag className="h-16 w-16 text-muted-foreground" />
           <h2 className="text-xl font-semibold">No orders yet</h2>
-        <p className="text-muted-foreground">Start shopping to see your orders here</p>
-        <Button onClick={() => setLocation("/customer/products")} data-testid="button-start-shopping">
-          Browse Products
-        </Button>
-      </div>
+          <p className="text-muted-foreground">Start shopping to see your orders here</p>
+          <Button onClick={() => setLocation("/customer/products")} data-testid="button-start-shopping">
+            Browse Products
+          </Button>
+        </div>
+      </AppShell>
     );
   }
 
   return (
+    <AppShell>
     <div className="container mx-auto py-6 px-4 max-w-4xl">
       <div className="mb-6">
         <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -297,5 +299,6 @@ export default function CustomerOrders() {
         </DialogContent>
       </Dialog>
     </div>
+    </AppShell>
   );
 }
