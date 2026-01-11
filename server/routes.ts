@@ -131,18 +131,17 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       
       let referredByProviderId: string | null = null;
       if (data.userType === "customer" && data.partnerId) {
-        const partnerId = parseInt(data.partnerId, 10);
-        // Partner ID must be a valid positive integer within PostgreSQL integer range
-        const MAX_INT = 2147483647;
-        if (isNaN(partnerId) || partnerId <= 0 || partnerId > MAX_INT) {
-          return res.status(400).json({ message: "Invalid Partner ID. Please enter a valid partner number." });
-        }
         try {
-          const provider = await storage.getProvider(partnerId);
+          // Partner ID is the partner's mobile number - look up provider by phone
+          const partnerUser = await storage.getUserByPhone(data.partnerId);
+          if (!partnerUser || partnerUser.role !== "provider") {
+            return res.status(400).json({ message: "Invalid Partner ID. No partner found with this mobile number." });
+          }
+          const provider = await storage.getProviderByUserId(partnerUser.id);
           if (provider) {
-            referredByProviderId = data.partnerId;
+            referredByProviderId = String(provider.id);
           } else {
-            return res.status(400).json({ message: "Invalid Partner ID. Partner not found." });
+            return res.status(400).json({ message: "Invalid Partner ID. Partner profile not found." });
           }
         } catch (err) {
           console.error("[Register] Partner lookup error:", err);
