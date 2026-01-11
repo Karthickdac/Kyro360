@@ -80,18 +80,14 @@ export default function ProviderNvrs() {
     queryKey: ["/api/provider/nvrs"],
   });
 
-  const { data: leads = [] } = useQuery<any[]>({
-    queryKey: ["/api/leads"],
+  const { data: customers = [], error: customersError } = useQuery<{ id: string; name: string; phone: string }[]>({
+    queryKey: ["/api/provider/customers"],
+    retry: false,
   });
 
-  const customers = leads
-    .filter(lead => lead.customerId)
-    .map(lead => ({
-      id: lead.customerId,
-      name: lead.customerName || lead.customerPhone,
-      phone: lead.customerPhone,
-    }))
-    .filter((v, i, a) => a.findIndex(t => t.id === v.id) === i);
+  const subscriptionRequired = customersError && 
+    (customersError.message?.includes("subscription") || 
+     (customersError as any)?.status === 403);
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
@@ -245,7 +241,7 @@ export default function ProviderNvrs() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Serial Number</TableHead>
-                      <TableHead>Brand / Model</TableHead>
+                      <TableHead>Brand / NVR Name</TableHead>
                       <TableHead>Customer</TableHead>
                       <TableHead>Installed</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
@@ -338,32 +334,38 @@ export default function ProviderNvrs() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="model">Model</Label>
+                  <Label htmlFor="model">NVR Name</Label>
                   <Input
                     id="model"
                     value={formData.model}
                     onChange={(e) => setFormData({ ...formData, model: e.target.value })}
-                    placeholder="e.g., DS-7208HGHI"
+                    placeholder="e.g., Shop Camera"
                     data-testid="input-nvr-model"
                   />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="customerId">Customer *</Label>
-                <Select value={formData.customerId} onValueChange={(val) => setFormData({ ...formData, customerId: val })}>
-                  <SelectTrigger data-testid="select-nvr-customer">
-                    <SelectValue placeholder="Select customer from your leads" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {customers.map((customer) => (
-                      <SelectItem key={customer.id} value={customer.id}>
-                        {customer.name} ({customer.phone})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {customers.length === 0 && (
-                  <p className="text-xs text-muted-foreground">No customers found from your leads</p>
+                {subscriptionRequired ? (
+                  <p className="text-sm text-destructive">Active subscription required to access customer data</p>
+                ) : (
+                  <>
+                    <Select value={formData.customerId} onValueChange={(val) => setFormData({ ...formData, customerId: val })}>
+                      <SelectTrigger data-testid="select-nvr-customer">
+                        <SelectValue placeholder="Select customer from your leads or referrals" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {customers.map((customer) => (
+                          <SelectItem key={customer.id} value={customer.id}>
+                            {customer.name} ({customer.phone})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {customers.length === 0 && (
+                      <p className="text-xs text-muted-foreground">No customers found from your leads or referrals</p>
+                    )}
+                  </>
                 )}
               </div>
               <div className="space-y-2">
@@ -429,7 +431,7 @@ export default function ProviderNvrs() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit-model">Model</Label>
+                  <Label htmlFor="edit-model">NVR Name</Label>
                   <Input
                     id="edit-model"
                     value={formData.model}
@@ -440,18 +442,22 @@ export default function ProviderNvrs() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-customerId">Customer *</Label>
-                <Select value={formData.customerId} onValueChange={(val) => setFormData({ ...formData, customerId: val })}>
-                  <SelectTrigger data-testid="select-edit-nvr-customer">
-                    <SelectValue placeholder="Select customer" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {customers.map((customer) => (
-                      <SelectItem key={customer.id} value={customer.id}>
-                        {customer.name} ({customer.phone})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {subscriptionRequired ? (
+                  <p className="text-sm text-destructive">Active subscription required to access customer data</p>
+                ) : (
+                  <Select value={formData.customerId} onValueChange={(val) => setFormData({ ...formData, customerId: val })}>
+                    <SelectTrigger data-testid="select-edit-nvr-customer">
+                      <SelectValue placeholder="Select customer" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {customers.map((customer) => (
+                        <SelectItem key={customer.id} value={customer.id}>
+                          {customer.name} ({customer.phone})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-installedAt">Installation Date</Label>

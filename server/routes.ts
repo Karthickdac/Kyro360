@@ -1458,6 +1458,53 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  // Provider: Get their customers (referred + from leads)
+  app.get("/api/provider/customers", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const provider = await storage.getProviderByUserId(userId);
+      if (!provider) return res.status(404).json({ message: "Provider not found" });
+      
+      // Require active subscription to access customer data
+      if (!provider.subscriptionActive) {
+        return res.status(403).json({ 
+          message: "Active subscription required to access customer data",
+          subscriptionRequired: true 
+        });
+      }
+      
+      // Get customers referred by this provider
+      const referredCustomers = await storage.getCustomersByReferredProvider(provider.id);
+      
+      // Get customers from leads assigned to this provider (uses same subscription-gated logic)
+      const leads = await storage.getLeads("provider", userId);
+      const leadCustomerIds = [...new Set(
+        leads.filter(lead => lead.customerId).map(lead => lead.customerId)
+      )];
+      
+      // Batch fetch lead customers
+      const leadCustomers = await storage.getUsersByIds(leadCustomerIds);
+      
+      // Combine and deduplicate
+      const referredIds = new Set(referredCustomers.map(rc => rc.id));
+      const uniqueLeadCustomers = leadCustomers.filter(c => !referredIds.has(c.id));
+      const allCustomers = [...referredCustomers, ...uniqueLeadCustomers];
+      
+      res.json(allCustomers.map(c => ({
+        id: c.id,
+        name: c.fullName || c.username || c.phoneNumber,
+        phone: c.phoneNumber,
+      })));
+    } catch (err) {
+      console.error("[Provider] Error fetching customers:", err);
+      res.status(500).json({ message: "Failed to fetch customers" });
+    }
+  });
+
   // Provider: Get their NVRs
   app.get("/api/provider/nvrs", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);

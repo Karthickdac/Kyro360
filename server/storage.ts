@@ -10,7 +10,7 @@ import {
   type Nvr, type InsertNvr, type NvrIssue, type InsertNvrIssue, type Notification, type InsertNotification
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
-import { eq, ilike, and, desc, avg, sql, or, count } from "drizzle-orm";
+import { eq, ilike, and, desc, avg, sql, or, count, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // User & Auth
@@ -18,6 +18,8 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByPhone(phoneNumber: string): Promise<User | undefined>;
   getUsersByRole(role: string): Promise<User[]>;
+  getCustomersByReferredProvider(providerId: number): Promise<User[]>;
+  getUsersByIds(ids: string[]): Promise<User[]>;
   createUser(user: UpsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User>;
 
@@ -161,6 +163,15 @@ export class DatabaseStorage implements IStorage {
 
   async getUsersByRole(role: string): Promise<User[]> {
     return await db.select().from(users).where(eq(users.role, role));
+  }
+
+  async getCustomersByReferredProvider(providerId: number): Promise<User[]> {
+    return await db.select().from(users).where(eq(users.referredByProviderId, String(providerId)));
+  }
+
+  async getUsersByIds(ids: string[]): Promise<User[]> {
+    if (ids.length === 0) return [];
+    return await db.select().from(users).where(inArray(users.id, ids));
   }
 
   async getProvider(id: number): Promise<Provider | undefined> {
