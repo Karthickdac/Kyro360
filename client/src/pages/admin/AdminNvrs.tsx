@@ -69,10 +69,11 @@ export default function AdminNvrs() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [selectedNvr, setSelectedNvr] = useState<NvrWithDetails | null>(null);
+  const [customerSearch, setCustomerSearch] = useState("");
   const [formData, setFormData] = useState({
     serialNumber: "",
     brand: "",
-    model: "",
+    nvrName: "",
     customerId: "",
     providerId: "",
     installedAt: "",
@@ -94,8 +95,13 @@ export default function AdminNvrs() {
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
       const res = await apiRequest("POST", "/api/admin/nvrs", {
-        ...data,
+        serialNumber: data.serialNumber,
+        brand: data.brand,
+        model: data.nvrName,
+        customerId: data.customerId,
         providerId: Number(data.providerId),
+        installedAt: data.installedAt,
+        notes: data.notes,
       });
       return res.json();
     },
@@ -113,8 +119,13 @@ export default function AdminNvrs() {
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: typeof formData }) => {
       const res = await apiRequest("PATCH", `/api/admin/nvrs/${id}`, {
-        ...data,
+        serialNumber: data.serialNumber,
+        brand: data.brand,
+        model: data.nvrName,
+        customerId: data.customerId,
         providerId: Number(data.providerId),
+        installedAt: data.installedAt,
+        notes: data.notes,
       });
       return res.json();
     },
@@ -147,26 +158,38 @@ export default function AdminNvrs() {
     setFormData({
       serialNumber: "",
       brand: "",
-      model: "",
+      nvrName: "",
       customerId: "",
       providerId: "",
       installedAt: "",
       notes: "",
     });
+    setCustomerSearch("");
     setSelectedNvr(null);
   };
+
+  const filteredCustomers = customers.filter((customer) => {
+    if (!customerSearch) return true;
+    const search = customerSearch.toLowerCase();
+    return (
+      customer.phoneNumber?.includes(customerSearch) ||
+      customer.firstName?.toLowerCase().includes(search) ||
+      customer.lastName?.toLowerCase().includes(search)
+    );
+  });
 
   const handleEdit = (nvr: NvrWithDetails) => {
     setSelectedNvr(nvr);
     setFormData({
       serialNumber: nvr.serialNumber,
       brand: nvr.brand,
-      model: nvr.model || "",
+      nvrName: nvr.model || "",
       customerId: nvr.customerId,
       providerId: String(nvr.providerId),
       installedAt: nvr.installedAt ? format(new Date(nvr.installedAt), "yyyy-MM-dd") : "",
       notes: nvr.notes || "",
     });
+    setCustomerSearch(nvr.customerPhone || "");
     setShowEditDialog(true);
   };
 
@@ -348,28 +371,39 @@ export default function AdminNvrs() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="model">Model</Label>
+                <Label htmlFor="nvrName">NVR Name</Label>
                 <Input
-                  id="model"
-                  value={formData.model}
-                  onChange={(e) => setFormData({ ...formData, model: e.target.value })}
-                  placeholder="e.g., DS-7208HGHI"
-                  data-testid="input-nvr-model"
+                  id="nvrName"
+                  value={formData.nvrName}
+                  onChange={(e) => setFormData({ ...formData, nvrName: e.target.value })}
+                  placeholder="e.g., Office Main NVR"
+                  data-testid="input-nvr-name"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="customerId">Customer *</Label>
+              <Label htmlFor="customerId">Customer * (search by mobile)</Label>
+              <Input
+                placeholder="Type mobile number to search..."
+                value={customerSearch}
+                onChange={(e) => setCustomerSearch(e.target.value)}
+                className="mb-2"
+                data-testid="input-customer-search"
+              />
               <Select value={formData.customerId} onValueChange={(val) => setFormData({ ...formData, customerId: val })}>
                 <SelectTrigger data-testid="select-nvr-customer">
                   <SelectValue placeholder="Select customer" />
                 </SelectTrigger>
                 <SelectContent>
-                  {customers.map((customer) => (
-                    <SelectItem key={customer.id} value={customer.id}>
-                      {customer.firstName || customer.phoneNumber} ({customer.phoneNumber})
-                    </SelectItem>
-                  ))}
+                  {filteredCustomers.length === 0 ? (
+                    <div className="p-2 text-sm text-muted-foreground text-center">No customers found</div>
+                  ) : (
+                    filteredCustomers.map((customer) => (
+                      <SelectItem key={customer.id} value={customer.id}>
+                        {customer.firstName || "Customer"} - {customer.phoneNumber}
+                      </SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -451,27 +485,38 @@ export default function AdminNvrs() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit-model">Model</Label>
+                <Label htmlFor="edit-nvrName">NVR Name</Label>
                 <Input
-                  id="edit-model"
-                  value={formData.model}
-                  onChange={(e) => setFormData({ ...formData, model: e.target.value })}
-                  data-testid="input-edit-nvr-model"
+                  id="edit-nvrName"
+                  value={formData.nvrName}
+                  onChange={(e) => setFormData({ ...formData, nvrName: e.target.value })}
+                  data-testid="input-edit-nvr-name"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-customerId">Customer *</Label>
+              <Label htmlFor="edit-customerId">Customer * (search by mobile)</Label>
+              <Input
+                placeholder="Type mobile number to search..."
+                value={customerSearch}
+                onChange={(e) => setCustomerSearch(e.target.value)}
+                className="mb-2"
+                data-testid="input-edit-customer-search"
+              />
               <Select value={formData.customerId} onValueChange={(val) => setFormData({ ...formData, customerId: val })}>
                 <SelectTrigger data-testid="select-edit-nvr-customer">
                   <SelectValue placeholder="Select customer" />
                 </SelectTrigger>
                 <SelectContent>
-                  {customers.map((customer) => (
-                    <SelectItem key={customer.id} value={customer.id}>
-                      {customer.firstName || customer.phoneNumber} ({customer.phoneNumber})
-                    </SelectItem>
-                  ))}
+                  {filteredCustomers.length === 0 ? (
+                    <div className="p-2 text-sm text-muted-foreground text-center">No customers found</div>
+                  ) : (
+                    filteredCustomers.map((customer) => (
+                      <SelectItem key={customer.id} value={customer.id}>
+                        {customer.firstName || "Customer"} - {customer.phoneNumber}
+                      </SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </div>
