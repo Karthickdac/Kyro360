@@ -99,10 +99,10 @@ Routes are defined in `shared/routes.ts` using Zod schemas for both input valida
 
 ### NVR Issue Email Ingestion
 The system monitors an email inbox for NVR failure alerts and automatically creates issues.
-- **Email Address**: noreply-support@kyro360.com
+- **Email Address**: nvrsupport@kyro360.com
 - **Required IMAP Environment Variables**:
   - `IMAP_HOST`: IMAP server hostname (e.g., imap.hostinger.com)
   - `IMAP_PORT`: IMAP port (default: 993)
-  - `IMAP_USER`: Email address to monitor (noreply-support@kyro360.com)
+  - `IMAP_USER`: Email address to monitor (nvrsupport@kyro360.com)
   - `IMAP_PASSWORD`: Email account password
   - `IMAP_TLS`: Enable TLS (default: true)
