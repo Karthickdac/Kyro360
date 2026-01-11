@@ -33,6 +33,7 @@ export const users = pgTable("users", {
   city: varchar("city"),
   pinCode: varchar("pin_code"),
   isRegistered: text("is_registered").default("false"),
+  referredByProviderId: text("referred_by_provider_id"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
