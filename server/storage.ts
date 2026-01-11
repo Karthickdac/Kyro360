@@ -1,13 +1,14 @@
 import { db } from "./db";
 import {
   users, providers, services, leads, products, orders, orderItems, providerReviews, conversations, messages,
-  productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications,
+  productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
   type ProductCategory, type ProductBrand, type CartItem,
   type SubscriptionPlan, type InsertSubscriptionPlan, type PartnerSubscription, type InsertPartnerSubscription,
-  type Nvr, type InsertNvr, type NvrIssue, type InsertNvrIssue, type Notification, type InsertNotification
+  type Nvr, type InsertNvr, type NvrIssue, type InsertNvrIssue, type Notification, type InsertNotification,
+  type PushSubscription, type InsertPushSubscription
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray } from "drizzle-orm";
@@ -133,6 +134,12 @@ export interface IStorage {
   createNotification(notification: InsertNotification): Promise<Notification>;
   markNotificationAsRead(id: number): Promise<Notification>;
   markAllNotificationsAsRead(userId: string): Promise<void>;
+
+  // Push Subscriptions
+  getPushSubscriptions(userId: string): Promise<PushSubscription[]>;
+  getAllPushSubscriptionsForUsers(userIds: string[]): Promise<PushSubscription[]>;
+  createPushSubscription(subscription: InsertPushSubscription): Promise<PushSubscription>;
+  deletePushSubscription(endpoint: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1288,6 +1295,27 @@ export class DatabaseStorage implements IStorage {
       .update(notifications)
       .set({ isRead: true, readAt: new Date() })
       .where(eq(notifications.userId, userId));
+  }
+
+  // Push Subscriptions
+  async getPushSubscriptions(userId: string): Promise<PushSubscription[]> {
+    return db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
+  }
+
+  async getAllPushSubscriptionsForUsers(userIds: string[]): Promise<PushSubscription[]> {
+    if (userIds.length === 0) return [];
+    return db.select().from(pushSubscriptions).where(inArray(pushSubscriptions.userId, userIds));
+  }
+
+  async createPushSubscription(subscription: InsertPushSubscription): Promise<PushSubscription> {
+    // Delete existing subscription for this endpoint to avoid duplicates
+    await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, subscription.endpoint));
+    const [newSubscription] = await db.insert(pushSubscriptions).values(subscription).returning();
+    return newSubscription;
+  }
+
+  async deletePushSubscription(endpoint: string): Promise<void> {
+    await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint));
   }
 }
 

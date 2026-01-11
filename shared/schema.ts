@@ -211,6 +211,15 @@ export const notifications = pgTable("notifications", {
   readAt: timestamp("read_at"),
 });
 
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  endpoint: text("endpoint").notNull(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   providerProfile: one(providers, {
@@ -364,6 +373,7 @@ export const insertPartnerSubscriptionSchema = createInsertSchema(partnerSubscri
 export const insertNvrSchema = createInsertSchema(nvrs).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertNvrIssueSchema = createInsertSchema(nvrIssues).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true, createdAt: true });
+export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions).omit({ id: true, createdAt: true });
 
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -400,3 +410,5 @@ export type NvrIssue = typeof nvrIssues.$inferSelect;
 export type InsertNvrIssue = z.infer<typeof insertNvrIssueSchema>;
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type PushSubscription = typeof pushSubscriptions.$inferSelect;
+export type InsertPushSubscription = z.infer<typeof insertPushSubscriptionSchema>;

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
 import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check } from "lucide-react";
+import { PushNotificationToggle } from "@/components/PushNotificationToggle";
 import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
 import {
   Popover,
@@ -203,7 +204,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="hidden md:flex w-64 bg-[#0f1c3f] text-white flex-col">
         <div className="p-4 border-b border-white/10 flex items-center justify-between gap-2">
           <img src={kyroLogo} alt="Kyro 360" className="h-12" />
-          <NotificationBell unreadCount={unreadCount} />
+          <div className="flex items-center gap-1">
+            <PushNotificationToggle />
+            <NotificationBell unreadCount={unreadCount} />
+          </div>
         </div>
         <nav className="flex-1 p-4 space-y-1">
           {nav.map((item) => (
@@ -233,6 +237,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="md:hidden flex items-center justify-between p-4 border-b bg-[#0f1c3f]">
           <img src={kyroLogo} alt="Kyro 360" className="h-8" />
           <div className="flex items-center gap-2">
+            <PushNotificationToggle />
             <NotificationBell unreadCount={unreadCount} isMobile />
             <Button variant="ghost" size="icon" onClick={() => setMobileOpen(!mobileOpen)}>
               {mobileOpen ? <X className="w-5 h-5 text-white" /> : <Menu className="w-5 h-5 text-white" />}

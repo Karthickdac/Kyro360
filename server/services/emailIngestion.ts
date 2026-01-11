@@ -142,8 +142,9 @@ async function createNotificationsForIssue(issue: { nvrId: number | null; provid
   const notificationPromises: Promise<unknown>[] = [];
   const severityLabel = issue.severity === "high" ? "Critical" : issue.severity === "medium" ? "Warning" : "Info";
 
-  // Import WhatsApp service
+  // Import notification services
   const { sendNvrIssueAlert } = await import("./whatsapp");
+  const { sendNvrIssuePushNotification } = await import("./pushNotification");
 
   if (issue.customerId) {
     const notification: InsertNotification = {
@@ -168,6 +169,15 @@ async function createNotificationsForIssue(issue: { nvrId: number | null; provid
         }).catch(err => console.error("[WhatsApp] Customer alert failed:", err))
       );
     }
+
+    // Send push notification to customer
+    notificationPromises.push(
+      sendNvrIssuePushNotification(issue.customerId, {
+        nvrName: issue.nvrName || "Unknown NVR",
+        summary: issue.summary,
+        severity: issue.severity,
+      }, "customer").catch(err => console.error("[Push] Customer alert failed:", err))
+    );
   }
 
   if (issue.providerId) {
@@ -195,6 +205,15 @@ async function createNotificationsForIssue(issue: { nvrId: number | null; provid
           }).catch(err => console.error("[WhatsApp] Provider alert failed:", err))
         );
       }
+
+      // Send push notification to provider
+      notificationPromises.push(
+        sendNvrIssuePushNotification(provider.userId, {
+          nvrName: issue.nvrName || "Unknown NVR",
+          summary: issue.summary,
+          severity: issue.severity,
+        }, "provider").catch(err => console.error("[Push] Provider alert failed:", err))
+      );
     }
   }
 

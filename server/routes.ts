@@ -1958,6 +1958,77 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  // ========== PUSH NOTIFICATIONS ==========
+  app.get("/api/push/vapid-public-key", (_req, res) => {
+    try {
+      const { getVapidPublicKey } = require("./services/pushNotification");
+      const publicKey = getVapidPublicKey();
+      if (!publicKey) {
+        return res.status(503).json({ message: "Push notifications not configured" });
+      }
+      res.json({ publicKey });
+    } catch (err) {
+      console.error("[Push] Error getting VAPID key:", err);
+      res.status(500).json({ message: "Push notifications not configured" });
+    }
+  });
+
+  app.post("/api/push/subscribe", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const { endpoint, p256dh, auth } = z.object({
+        endpoint: z.string(),
+        p256dh: z.string(),
+        auth: z.string(),
+      }).parse(req.body);
+
+      await storage.createPushSubscription({ userId, endpoint, p256dh, auth });
+      console.log(`[Push] User ${userId} subscribed`);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[Push] Subscribe error:", err);
+      res.status(400).json({ message: "Failed to subscribe" });
+    }
+  });
+
+  app.post("/api/push/unsubscribe", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+
+    try {
+      const { endpoint } = z.object({ endpoint: z.string() }).parse(req.body);
+      await storage.deletePushSubscription(endpoint);
+      console.log(`[Push] Subscription removed`);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[Push] Unsubscribe error:", err);
+      res.status(400).json({ message: "Failed to unsubscribe" });
+    }
+  });
+
+  app.post("/api/push/test", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const { sendPushNotification } = await import("./services/pushNotification");
+      const result = await sendPushNotification(userId, {
+        title: "Test Notification",
+        body: "Push notifications are working!",
+        url: "/",
+      });
+      res.json(result);
+    } catch (err) {
+      console.error("[Push] Test error:", err);
+      res.status(500).json({ message: "Failed to send test notification" });
+    }
+  });
+
   // Start email ingestion scheduler (auto-sync every 15 minutes)
   startEmailIngestionScheduler();
 
