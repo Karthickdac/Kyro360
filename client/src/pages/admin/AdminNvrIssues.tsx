@@ -116,6 +116,20 @@ export default function AdminNvrIssues() {
     },
   });
 
+  const checkEmailMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/admin/check-email", {});
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/nvr-issues"] });
+      toast({ description: "Email inbox checked successfully" });
+    },
+    onError: () => {
+      toast({ variant: "destructive", description: "Failed to check email inbox" });
+    },
+  });
+
   const filteredIssues = issues.filter((issue) => {
     if (!searchQuery) return true;
     const query = searchQuery.toLowerCase();
@@ -176,10 +190,26 @@ export default function AdminNvrIssues() {
             </h1>
             <p className="text-muted-foreground">Monitor and resolve NVR issues reported via email</p>
           </div>
-          <Button variant="outline" size="sm" onClick={() => refetch()} data-testid="button-refresh">
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Refresh
-          </Button>
+          <div className="flex gap-2">
+            <Button 
+              variant="default" 
+              size="sm" 
+              onClick={() => checkEmailMutation.mutate()} 
+              disabled={checkEmailMutation.isPending}
+              data-testid="button-check-inbox"
+            >
+              {checkEmailMutation.isPending ? (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4 mr-2" />
+              )}
+              Check Inbox
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => refetch()} data-testid="button-refresh">
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Refresh
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

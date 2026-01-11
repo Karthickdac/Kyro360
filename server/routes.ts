@@ -5,6 +5,7 @@ import { z } from "zod";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import passport from "passport";
+import { runEmailIngestion } from "./services/emailIngestion";
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<void> {
   // Setup session and passport for phone OTP auth
@@ -1569,6 +1570,24 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   // ==================== NVR Issues ====================
+
+  // Admin: Manually trigger email ingestion
+  app.post("/api/admin/check-email", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    try {
+      console.log("[Email Ingestion] Manual trigger by admin");
+      await runEmailIngestion();
+      res.json({ success: true, message: "Email inbox checked successfully" });
+    } catch (err) {
+      console.error("[Email Ingestion] Manual trigger failed:", err);
+      res.status(500).json({ message: "Failed to check email inbox" });
+    }
+  });
 
   // Admin: Get all issues with optional filters
   app.get("/api/admin/nvr-issues", async (req, res) => {
