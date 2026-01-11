@@ -1,13 +1,13 @@
 import { db } from "./db";
 import {
   users, providers, services, leads, products, orders, orderItems, providerReviews, conversations, messages,
-  productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs,
+  productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
   type ProductCategory, type ProductBrand, type CartItem,
   type SubscriptionPlan, type InsertSubscriptionPlan, type PartnerSubscription, type InsertPartnerSubscription,
-  type Nvr, type InsertNvr
+  type Nvr, type InsertNvr, type NvrIssue, type InsertNvrIssue, type Notification, type InsertNotification
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count } from "drizzle-orm";
@@ -110,9 +110,26 @@ export interface IStorage {
   getNvrsByProvider(providerId: number): Promise<(Nvr & { customerName: string; customerPhone: string })[]>;
   getNvrsByCustomer(customerId: string): Promise<(Nvr & { providerName: string; providerPhone: string })[]>;
   getNvr(id: number): Promise<Nvr | undefined>;
+  getNvrBySerialNumber(serialNumber: string): Promise<Nvr | undefined>;
   createNvr(nvr: InsertNvr): Promise<Nvr>;
   updateNvr(id: number, updates: Partial<Nvr>): Promise<Nvr>;
   deleteNvr(id: number): Promise<void>;
+
+  // NVR Issues
+  getNvrIssues(filters?: { status?: string; severity?: string; providerId?: number; customerId?: string }): Promise<(NvrIssue & { nvrSerial?: string; customerName?: string; providerName?: string })[]>;
+  getNvrIssuesByProvider(providerId: number): Promise<(NvrIssue & { nvrSerial?: string; customerName?: string })[]>;
+  getNvrIssuesByCustomer(customerId: string): Promise<(NvrIssue & { nvrSerial?: string; providerName?: string })[]>;
+  getNvrIssue(id: number): Promise<NvrIssue | undefined>;
+  getNvrIssueByExternalId(externalMessageId: string): Promise<NvrIssue | undefined>;
+  createNvrIssue(issue: InsertNvrIssue): Promise<NvrIssue>;
+  updateNvrIssue(id: number, updates: Partial<NvrIssue>): Promise<NvrIssue>;
+
+  // Notifications
+  getNotifications(userId: string, unreadOnly?: boolean): Promise<Notification[]>;
+  getUnreadNotificationCount(userId: string): Promise<number>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationAsRead(id: number): Promise<Notification>;
+  markAllNotificationsAsRead(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1052,6 +1069,162 @@ export class DatabaseStorage implements IStorage {
 
   async deleteNvr(id: number): Promise<void> {
     await db.delete(nvrs).where(eq(nvrs.id, id));
+  }
+
+  async getNvrBySerialNumber(serialNumber: string): Promise<Nvr | undefined> {
+    const [nvr] = await db.select().from(nvrs).where(eq(nvrs.serialNumber, serialNumber));
+    return nvr;
+  }
+
+  // NVR Issues
+  async getNvrIssues(filters?: { status?: string; severity?: string; providerId?: number; customerId?: string }): Promise<(NvrIssue & { nvrSerial?: string; customerName?: string; providerName?: string })[]> {
+    const conditions = [];
+    if (filters?.status) conditions.push(eq(nvrIssues.status, filters.status));
+    if (filters?.severity) conditions.push(eq(nvrIssues.severity, filters.severity));
+    if (filters?.providerId) conditions.push(eq(nvrIssues.providerId, filters.providerId));
+    if (filters?.customerId) conditions.push(eq(nvrIssues.customerId, filters.customerId));
+
+    const baseQuery = conditions.length > 0 
+      ? db.select().from(nvrIssues).where(and(...conditions))
+      : db.select().from(nvrIssues);
+    
+    const issues = await baseQuery.orderBy(desc(nvrIssues.createdAt));
+
+    return Promise.all(issues.map(async (issue) => {
+      let nvrSerial: string | undefined;
+      let customerName: string | undefined;
+      let providerName: string | undefined;
+
+      if (issue.nvrId) {
+        const nvr = await this.getNvr(issue.nvrId);
+        nvrSerial = nvr?.serialNumber;
+      } else if (issue.serialNumber) {
+        nvrSerial = issue.serialNumber;
+      }
+
+      if (issue.customerId) {
+        const customer = await this.getUser(issue.customerId);
+        customerName = customer?.fullName || customer?.username || undefined;
+      }
+
+      if (issue.providerId) {
+        const provider = await this.getProvider(issue.providerId);
+        providerName = provider?.shopName || undefined;
+      }
+
+      return { ...issue, nvrSerial, customerName, providerName };
+    }));
+  }
+
+  async getNvrIssuesByProvider(providerId: number): Promise<(NvrIssue & { nvrSerial?: string; customerName?: string })[]> {
+    const issues = await db.select().from(nvrIssues).where(eq(nvrIssues.providerId, providerId)).orderBy(desc(nvrIssues.createdAt));
+
+    return Promise.all(issues.map(async (issue) => {
+      let nvrSerial: string | undefined;
+      let customerName: string | undefined;
+
+      if (issue.nvrId) {
+        const nvr = await this.getNvr(issue.nvrId);
+        nvrSerial = nvr?.serialNumber;
+      } else if (issue.serialNumber) {
+        nvrSerial = issue.serialNumber;
+      }
+
+      if (issue.customerId) {
+        const customer = await this.getUser(issue.customerId);
+        customerName = customer?.fullName || customer?.username || undefined;
+      }
+
+      return { ...issue, nvrSerial, customerName };
+    }));
+  }
+
+  async getNvrIssuesByCustomer(customerId: string): Promise<(NvrIssue & { nvrSerial?: string; providerName?: string })[]> {
+    const issues = await db.select().from(nvrIssues).where(eq(nvrIssues.customerId, customerId)).orderBy(desc(nvrIssues.createdAt));
+
+    return Promise.all(issues.map(async (issue) => {
+      let nvrSerial: string | undefined;
+      let providerName: string | undefined;
+
+      if (issue.nvrId) {
+        const nvr = await this.getNvr(issue.nvrId);
+        nvrSerial = nvr?.serialNumber;
+      } else if (issue.serialNumber) {
+        nvrSerial = issue.serialNumber;
+      }
+
+      if (issue.providerId) {
+        const provider = await this.getProvider(issue.providerId);
+        providerName = provider?.shopName || undefined;
+      }
+
+      return { ...issue, nvrSerial, providerName };
+    }));
+  }
+
+  async getNvrIssue(id: number): Promise<NvrIssue | undefined> {
+    const [issue] = await db.select().from(nvrIssues).where(eq(nvrIssues.id, id));
+    return issue;
+  }
+
+  async getNvrIssueByExternalId(externalMessageId: string): Promise<NvrIssue | undefined> {
+    const [issue] = await db.select().from(nvrIssues).where(eq(nvrIssues.externalMessageId, externalMessageId));
+    return issue;
+  }
+
+  async createNvrIssue(issue: InsertNvrIssue): Promise<NvrIssue> {
+    const [newIssue] = await db.insert(nvrIssues).values(issue).returning();
+    return newIssue;
+  }
+
+  async updateNvrIssue(id: number, updates: Partial<NvrIssue>): Promise<NvrIssue> {
+    const [updated] = await db
+      .update(nvrIssues)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(nvrIssues.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Notifications
+  async getNotifications(userId: string, unreadOnly: boolean = false): Promise<Notification[]> {
+    if (unreadOnly) {
+      return db.select().from(notifications)
+        .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)))
+        .orderBy(desc(notifications.createdAt));
+    }
+    return db.select().from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    const [result] = await db
+      .select({ count: count() })
+      .from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+    return Number(result?.count) || 0;
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db.insert(notifications).values(notification).returning();
+    return newNotification;
+  }
+
+  async markNotificationAsRead(id: number): Promise<Notification> {
+    const [updated] = await db
+      .update(notifications)
+      .set({ isRead: true, readAt: new Date() })
+      .where(eq(notifications.id, id))
+      .returning();
+    return updated;
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ isRead: true, readAt: new Date() })
+      .where(eq(notifications.userId, userId));
   }
 }
 
