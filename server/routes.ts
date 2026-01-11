@@ -8,6 +8,9 @@ import passport from "passport";
 import { runEmailIngestion, startEmailIngestionScheduler, startEmailCleanupScheduler } from "./services/emailIngestion";
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<void> {
+  // Trust proxy for secure cookies in production (behind Replit's proxy)
+  app.set("trust proxy", 1);
+  
   // Setup session and passport for phone OTP auth
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
   const pgStore = connectPg(session);
