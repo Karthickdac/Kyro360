@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { 
   AlertTriangle, 
@@ -7,13 +7,16 @@ import {
   Loader2, 
   RefreshCw,
   CheckCircle,
-  Eye
+  Eye,
+  Trash2
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   Dialog,
   DialogContent,
@@ -49,6 +52,7 @@ const SEVERITY_BADGES: Record<string, { label: string; variant: "default" | "sec
 };
 
 export default function CustomerNvrIssues() {
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [showDetailDialog, setShowDetailDialog] = useState(false);
   const [selectedIssue, setSelectedIssue] = useState<IssueWithDetails | null>(null);
@@ -56,6 +60,27 @@ export default function CustomerNvrIssues() {
   const { data: issues = [], isLoading, refetch } = useQuery<IssueWithDetails[]>({
     queryKey: ["/api/customer/nvr-issues"],
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest("DELETE", `/api/customer/nvr-issues/${id}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/customer/nvr-issues"] });
+      setShowDetailDialog(false);
+      toast({ description: "Issue deleted successfully" });
+    },
+    onError: () => {
+      toast({ variant: "destructive", description: "Failed to delete issue" });
+    },
+  });
+
+  const handleDelete = (id: number) => {
+    if (confirm("Are you sure you want to delete this issue?")) {
+      deleteMutation.mutate(id);
+    }
+  };
 
   const filteredIssues = issues.filter((issue) => {
     if (!searchQuery) return true;
@@ -165,9 +190,14 @@ export default function CustomerNvrIssues() {
                           <TableCell>{issue.providerName || "-"}</TableCell>
                           <TableCell>{issue.reportedAt ? format(new Date(issue.reportedAt), "MMM d, HH:mm") : "-"}</TableCell>
                           <TableCell>
-                            <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} data-testid={`button-view-issue-${issue.id}`}>
-                              <Eye className="h-4 w-4" />
-                            </Button>
+                            <div className="flex gap-1">
+                              <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} data-testid={`button-view-issue-${issue.id}`}>
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button size="icon" variant="ghost" onClick={() => handleDelete(issue.id)} data-testid={`button-delete-issue-${issue.id}`}>
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       );
@@ -244,7 +274,11 @@ export default function CustomerNvrIssues() {
                 )}
               </div>
             )}
-            <DialogFooter>
+            <DialogFooter className="gap-2">
+              <Button variant="destructive" onClick={() => selectedIssue && handleDelete(selectedIssue.id)} disabled={deleteMutation.isPending} data-testid="button-delete-issue">
+                {deleteMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Trash2 className="h-4 w-4 mr-2" />}
+                Delete
+              </Button>
               <Button variant="outline" onClick={() => setShowDetailDialog(false)}>Close</Button>
             </DialogFooter>
           </DialogContent>

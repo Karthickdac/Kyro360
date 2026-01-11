@@ -344,7 +344,7 @@ export async function runEmailIngestion(): Promise<{ processed: number; errors: 
   }
 }
 
-let schedulerTask: cron.ScheduledTask | null = null;
+let schedulerTask: ReturnType<typeof cron.schedule> | null = null;
 
 export function startEmailIngestionScheduler(): void {
   if (schedulerTask) {
@@ -460,7 +460,7 @@ export async function deleteOldEmails(): Promise<{ deleted: number }> {
   });
 }
 
-let cleanupSchedulerTask: cron.ScheduledTask | null = null;
+let cleanupSchedulerTask: ReturnType<typeof cron.schedule> | null = null;
 
 export function startEmailCleanupScheduler(): void {
   if (cleanupSchedulerTask) {

@@ -12,7 +12,8 @@ import {
   AlertCircle,
   Eye,
   Filter,
-  ChevronDown
+  ChevronDown,
+  Trash2
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -129,6 +130,27 @@ export default function AdminNvrIssues() {
       toast({ variant: "destructive", description: "Failed to check email inbox" });
     },
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest("DELETE", `/api/admin/nvr-issues/${id}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/nvr-issues"] });
+      setShowDetailDialog(false);
+      toast({ description: "Issue deleted successfully" });
+    },
+    onError: () => {
+      toast({ variant: "destructive", description: "Failed to delete issue" });
+    },
+  });
+
+  const handleDelete = (id: number) => {
+    if (confirm("Are you sure you want to delete this issue?")) {
+      deleteMutation.mutate(id);
+    }
+  };
 
   const filteredIssues = issues.filter((issue) => {
     if (!searchQuery) return true;
@@ -331,9 +353,14 @@ export default function AdminNvrIssues() {
                           <TableCell>{issue.providerName || "-"}</TableCell>
                           <TableCell>{issue.reportedAt ? format(new Date(issue.reportedAt), "MMM d, HH:mm") : "-"}</TableCell>
                           <TableCell>
-                            <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} data-testid={`button-view-issue-${issue.id}`}>
-                              <Eye className="h-4 w-4" />
-                            </Button>
+                            <div className="flex gap-1">
+                              <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} data-testid={`button-view-issue-${issue.id}`}>
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button size="icon" variant="ghost" onClick={() => handleDelete(issue.id)} data-testid={`button-delete-issue-${issue.id}`}>
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       );
@@ -453,6 +480,10 @@ export default function AdminNvrIssues() {
               </div>
             )}
             <DialogFooter className="gap-2">
+              <Button variant="destructive" onClick={() => selectedIssue && handleDelete(selectedIssue.id)} disabled={deleteMutation.isPending} data-testid="button-delete-issue">
+                {deleteMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Trash2 className="h-4 w-4 mr-2" />}
+                Delete
+              </Button>
               <Button variant="outline" onClick={() => setShowDetailDialog(false)}>Close</Button>
               {selectedIssue?.status !== "resolved" && (
                 <Button onClick={handleResolve} disabled={updateMutation.isPending} data-testid="button-resolve-issue">
