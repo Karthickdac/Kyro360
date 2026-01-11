@@ -183,7 +183,9 @@ async function processEmail(mail: ParsedMail): Promise<void> {
 
   const subject = mail.subject || "No Subject";
   const htmlContent = typeof mail.html === "string" ? mail.html.replace(/<[^>]*>/g, " ") : "";
-  const body = mail.text || htmlContent;
+  const rawBody = mail.text || htmlContent;
+  // Remove auto-generated email notice
+  const body = rawBody.replace(/This is an automatically generated e-mail from your NVR\.?\s*/gi, "").trim();
   const senderEmail = mail.from?.value?.[0]?.address || null;
 
   const parsed = parseEmailContent(subject, body);
