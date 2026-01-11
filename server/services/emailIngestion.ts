@@ -245,6 +245,7 @@ export async function fetchAndProcessEmails(config: EmailConfig): Promise<{ proc
 
     let processed = 0;
     let errors = 0;
+    let skipped = 0;
 
     imap.once("ready", () => {
       imap.openBox("INBOX", false, (err, box) => {
@@ -254,7 +255,11 @@ export async function fetchAndProcessEmails(config: EmailConfig): Promise<{ proc
           return reject(err);
         }
 
-        imap.search(["UNSEEN"], (searchErr, uids) => {
+        // Search for ALL emails from last 7 days instead of just UNSEEN
+        const since = new Date();
+        since.setDate(since.getDate() - 7);
+        
+        imap.search([["SINCE", since]], (searchErr, uids) => {
           if (searchErr) {
             console.error("[Email Ingestion] Search failed:", searchErr);
             imap.end();
@@ -262,14 +267,15 @@ export async function fetchAndProcessEmails(config: EmailConfig): Promise<{ proc
           }
 
           if (!uids || uids.length === 0) {
-            console.log("[Email Ingestion] No new emails found");
+            console.log("[Email Ingestion] No emails found in inbox");
             imap.end();
             return resolve({ processed: 0, errors: 0 });
           }
 
-          console.log(`[Email Ingestion] Found ${uids.length} new emails`);
+          console.log(`[Email Ingestion] Found ${uids.length} emails in inbox`);
 
           const fetch = imap.fetch(uids, { bodies: "", markSeen: true });
+          const emailPromises: Promise<void>[] = [];
 
           fetch.on("message", (msg) => {
             msg.on("body", (stream) => {
@@ -277,15 +283,29 @@ export async function fetchAndProcessEmails(config: EmailConfig): Promise<{ proc
               stream.on("data", (chunk) => {
                 buffer += chunk.toString("utf8");
               });
-              stream.on("end", async () => {
-                try {
-                  const parsed = await simpleParser(buffer);
-                  await processEmail(parsed);
-                  processed++;
-                } catch (e) {
-                  console.error("[Email Ingestion] Failed to process email:", e);
-                  errors++;
-                }
+              stream.on("end", () => {
+                const emailPromise = (async () => {
+                  try {
+                    const parsed = await simpleParser(buffer);
+                    const messageId = parsed.messageId || null;
+                    
+                    // Check if this email has already been processed
+                    if (messageId) {
+                      const existingIssue = await storage.getNvrIssueByExternalId(messageId);
+                      if (existingIssue) {
+                        skipped++;
+                        return;
+                      }
+                    }
+                    
+                    await processEmail(parsed);
+                    processed++;
+                  } catch (e) {
+                    console.error("[Email Ingestion] Failed to process email:", e);
+                    errors++;
+                  }
+                })();
+                emailPromises.push(emailPromise);
               });
             });
           });
@@ -295,8 +315,10 @@ export async function fetchAndProcessEmails(config: EmailConfig): Promise<{ proc
             errors++;
           });
 
-          fetch.once("end", () => {
-            console.log(`[Email Ingestion] Completed: ${processed} processed, ${errors} errors`);
+          fetch.once("end", async () => {
+            // Wait for all email processing to complete
+            await Promise.all(emailPromises);
+            console.log(`[Email Ingestion] Completed: ${processed} processed, ${skipped} skipped (already in DB), ${errors} errors`);
             imap.end();
           });
         });
