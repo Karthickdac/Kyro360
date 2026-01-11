@@ -64,8 +64,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         });
       }
 
-      console.log(`[OTP] OTP for ${phoneNumber}: ${otp}`);
-      res.json({ success: true, isNewUser, message: process.env.NODE_ENV === "development" ? "OTP sent (dev mode: use 123456)" : "OTP sent" });
+      // Send OTP via WhatsApp
+      const { sendOTP } = await import("./services/whatsapp");
+      const whatsappSent = await sendOTP(phoneNumber, otp);
+      
+      console.log(`[OTP] OTP for ${phoneNumber}: ${otp}, WhatsApp: ${whatsappSent ? "sent" : "failed"}`);
+      res.json({ success: true, isNewUser, message: whatsappSent ? "OTP sent via WhatsApp" : (process.env.NODE_ENV === "development" ? "OTP sent (dev mode: use 123456)" : "OTP sent") });
     } catch (err) {
       console.error("[OTP] Error:", err);
       res.status(400).json({ message: "Invalid request" });

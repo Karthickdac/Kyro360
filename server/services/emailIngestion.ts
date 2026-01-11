@@ -138,9 +138,12 @@ function parseEmailContent(subject: string, body: string): ParsedIssue {
   };
 }
 
-async function createNotificationsForIssue(issue: { nvrId: number | null; providerId: number | null; customerId: string | null; id: number; summary: string; severity: string }) {
+async function createNotificationsForIssue(issue: { nvrId: number | null; providerId: number | null; customerId: string | null; id: number; summary: string; severity: string; nvrName?: string }) {
   const notificationPromises: Promise<unknown>[] = [];
   const severityLabel = issue.severity === "high" ? "Critical" : issue.severity === "medium" ? "Warning" : "Info";
+
+  // Import WhatsApp service
+  const { sendNvrIssueAlert } = await import("./whatsapp");
 
   if (issue.customerId) {
     const notification: InsertNotification = {
@@ -152,6 +155,19 @@ async function createNotificationsForIssue(issue: { nvrId: number | null; provid
       message: issue.summary,
     };
     notificationPromises.push(storage.createNotification(notification));
+
+    // Send WhatsApp alert to customer
+    const customer = await storage.getUser(issue.customerId);
+    if (customer?.phoneNumber) {
+      notificationPromises.push(
+        sendNvrIssueAlert(customer.phoneNumber, {
+          nvrName: issue.nvrName || "Unknown NVR",
+          issueType: "nvr_issue",
+          severity: issue.severity,
+          summary: issue.summary,
+        }).catch(err => console.error("[WhatsApp] Customer alert failed:", err))
+      );
+    }
   }
 
   if (issue.providerId) {
@@ -166,6 +182,19 @@ async function createNotificationsForIssue(issue: { nvrId: number | null; provid
         message: issue.summary,
       };
       notificationPromises.push(storage.createNotification(notification));
+
+      // Send WhatsApp alert to provider
+      const providerUser = await storage.getUser(provider.userId);
+      if (providerUser?.phoneNumber) {
+        notificationPromises.push(
+          sendNvrIssueAlert(providerUser.phoneNumber, {
+            nvrName: issue.nvrName || "Unknown NVR",
+            issueType: "nvr_issue",
+            severity: issue.severity,
+            summary: issue.summary,
+          }).catch(err => console.error("[WhatsApp] Provider alert failed:", err))
+        );
+      }
     }
   }
 
