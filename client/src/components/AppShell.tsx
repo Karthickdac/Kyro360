@@ -84,16 +84,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <nav className="flex-1 p-4 space-y-1">
           {nav.map((item) => (
-            <Link key={item.href} href={item.href}>
-              <a
-                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
-                  location === item.href ? "bg-white/10" : "hover:bg-white/5"
-                }`}
-                data-testid={`nav-${item.label.toLowerCase().replace(/\s/g, "-")}`}
-              >
-                {item.icon}
-                {item.label}
-              </a>
+            <Link 
+              key={item.href} 
+              href={item.href}
+              className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+                location === item.href ? "bg-white/10" : "hover:bg-white/5"
+              }`}
+              data-testid={`nav-${item.label.toLowerCase().replace(/\s/g, "-")}`}
+            >
+              {item.icon}
+              {item.label}
             </Link>
           ))}
         </nav>
@@ -131,16 +131,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         {mobileOpen && (
           <nav className="md:hidden bg-[#0f1c3f] text-white p-4 space-y-1">
             {nav.map((item) => (
-              <Link key={item.href} href={item.href}>
-                <a
-                  className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm ${
-                    location === item.href ? "bg-white/10" : ""
-                  }`}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {item.icon}
-                  {item.label}
-                </a>
+              <Link 
+                key={item.href} 
+                href={item.href}
+                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm ${
+                  location === item.href ? "bg-white/10" : ""
+                }`}
+                onClick={() => setMobileOpen(false)}
+              >
+                {item.icon}
+                {item.label}
               </Link>
             ))}
             <Button variant="ghost" className="w-full justify-start text-white mt-4" onClick={() => logout()}>
