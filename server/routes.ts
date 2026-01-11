@@ -1341,31 +1341,31 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  // ========== DVR MANAGEMENT ==========
+  // ========== NVR MANAGEMENT ==========
   
-  // Admin: Get all DVRs
-  app.get("/api/admin/dvrs", async (req, res) => {
+  // Admin: Get all NVRs
+  app.get("/api/admin/nvrs", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
     
     try {
-      const dvrs = await storage.getDvrs();
-      res.json(dvrs);
+      const nvrs = await storage.getNvrs();
+      res.json(nvrs);
     } catch (err) {
-      console.error("[DVR] Error fetching DVRs:", err);
-      res.status(500).json({ message: "Failed to fetch DVRs" });
+      console.error("[NVR] Error fetching NVRs:", err);
+      res.status(500).json({ message: "Failed to fetch NVRs" });
     }
   });
 
-  // Admin: Create DVR
-  app.post("/api/admin/dvrs", async (req, res) => {
+  // Admin: Create NVR
+  app.post("/api/admin/nvrs", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
 
     try {
-      const dvrData = z.object({
+      const nvrData = z.object({
         serialNumber: z.string().min(1),
         brand: z.string().min(1),
         model: z.string().optional().nullable(),
@@ -1375,19 +1375,19 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         notes: z.string().optional().nullable(),
       }).parse(req.body);
 
-      const dvr = await storage.createDvr({
-        ...dvrData,
-        installedAt: dvrData.installedAt ? new Date(dvrData.installedAt) : null,
+      const nvr = await storage.createNvr({
+        ...nvrData,
+        installedAt: nvrData.installedAt ? new Date(nvrData.installedAt) : null,
       });
-      res.json(dvr);
+      res.json(nvr);
     } catch (err) {
-      console.error("[DVR] Error creating DVR:", err);
-      res.status(400).json({ message: "Failed to create DVR" });
+      console.error("[NVR] Error creating NVR:", err);
+      res.status(400).json({ message: "Failed to create NVR" });
     }
   });
 
-  // Admin: Update DVR
-  app.patch("/api/admin/dvrs/:id", async (req, res) => {
+  // Admin: Update NVR
+  app.patch("/api/admin/nvrs/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
@@ -1404,35 +1404,35 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         notes: z.string().optional().nullable(),
       }).parse(req.body);
 
-      const dvr = await storage.updateDvr(id, {
+      const nvr = await storage.updateNvr(id, {
         ...updates,
         installedAt: updates.installedAt ? new Date(updates.installedAt) : undefined,
       });
-      res.json(dvr);
+      res.json(nvr);
     } catch (err) {
-      console.error("[DVR] Error updating DVR:", err);
-      res.status(400).json({ message: "Failed to update DVR" });
+      console.error("[NVR] Error updating NVR:", err);
+      res.status(400).json({ message: "Failed to update NVR" });
     }
   });
 
-  // Admin: Delete DVR
-  app.delete("/api/admin/dvrs/:id", async (req, res) => {
+  // Admin: Delete NVR
+  app.delete("/api/admin/nvrs/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     if (sessionUser?.claims?.role !== "admin") return res.sendStatus(403);
 
     try {
       const id = Number(req.params.id);
-      await storage.deleteDvr(id);
+      await storage.deleteNvr(id);
       res.json({ success: true });
     } catch (err) {
-      console.error("[DVR] Error deleting DVR:", err);
-      res.status(400).json({ message: "Failed to delete DVR" });
+      console.error("[NVR] Error deleting NVR:", err);
+      res.status(400).json({ message: "Failed to delete NVR" });
     }
   });
 
-  // Provider: Get their DVRs
-  app.get("/api/provider/dvrs", async (req, res) => {
+  // Provider: Get their NVRs
+  app.get("/api/provider/nvrs", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
@@ -1442,16 +1442,16 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       const provider = await storage.getProviderByUserId(userId);
       if (!provider) return res.status(404).json({ message: "Provider not found" });
       
-      const dvrs = await storage.getDvrsByProvider(provider.id);
-      res.json(dvrs);
+      const nvrs = await storage.getNvrsByProvider(provider.id);
+      res.json(nvrs);
     } catch (err) {
-      console.error("[DVR] Error fetching provider DVRs:", err);
-      res.status(500).json({ message: "Failed to fetch DVRs" });
+      console.error("[NVR] Error fetching provider NVRs:", err);
+      res.status(500).json({ message: "Failed to fetch NVRs" });
     }
   });
 
-  // Provider: Create DVR for their customers
-  app.post("/api/provider/dvrs", async (req, res) => {
+  // Provider: Create NVR for their customers
+  app.post("/api/provider/nvrs", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
@@ -1461,7 +1461,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       const provider = await storage.getProviderByUserId(userId);
       if (!provider) return res.status(404).json({ message: "Provider not found" });
 
-      const dvrData = z.object({
+      const nvrData = z.object({
         serialNumber: z.string().min(1),
         brand: z.string().min(1),
         model: z.string().optional().nullable(),
@@ -1470,20 +1470,20 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         notes: z.string().optional().nullable(),
       }).parse(req.body);
 
-      const dvr = await storage.createDvr({
-        ...dvrData,
+      const nvr = await storage.createNvr({
+        ...nvrData,
         providerId: provider.id,
-        installedAt: dvrData.installedAt ? new Date(dvrData.installedAt) : null,
+        installedAt: nvrData.installedAt ? new Date(nvrData.installedAt) : null,
       });
-      res.json(dvr);
+      res.json(nvr);
     } catch (err) {
-      console.error("[DVR] Error creating DVR:", err);
-      res.status(400).json({ message: "Failed to create DVR" });
+      console.error("[NVR] Error creating NVR:", err);
+      res.status(400).json({ message: "Failed to create NVR" });
     }
   });
 
-  // Provider: Update their DVR
-  app.patch("/api/provider/dvrs/:id", async (req, res) => {
+  // Provider: Update their NVR
+  app.patch("/api/provider/nvrs/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
@@ -1494,9 +1494,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       if (!provider) return res.status(404).json({ message: "Provider not found" });
 
       const id = Number(req.params.id);
-      const existingDvr = await storage.getDvr(id);
-      if (!existingDvr || existingDvr.providerId !== provider.id) {
-        return res.status(403).json({ message: "Not authorized to update this DVR" });
+      const existingNvr = await storage.getNvr(id);
+      if (!existingNvr || existingNvr.providerId !== provider.id) {
+        return res.status(403).json({ message: "Not authorized to update this NVR" });
       }
 
       const updates = z.object({
@@ -1508,19 +1508,19 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         notes: z.string().optional().nullable(),
       }).parse(req.body);
 
-      const dvr = await storage.updateDvr(id, {
+      const nvr = await storage.updateNvr(id, {
         ...updates,
         installedAt: updates.installedAt ? new Date(updates.installedAt) : undefined,
       });
-      res.json(dvr);
+      res.json(nvr);
     } catch (err) {
-      console.error("[DVR] Error updating DVR:", err);
-      res.status(400).json({ message: "Failed to update DVR" });
+      console.error("[NVR] Error updating NVR:", err);
+      res.status(400).json({ message: "Failed to update NVR" });
     }
   });
 
-  // Provider: Delete their DVR
-  app.delete("/api/provider/dvrs/:id", async (req, res) => {
+  // Provider: Delete their NVR
+  app.delete("/api/provider/nvrs/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
@@ -1531,32 +1531,32 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       if (!provider) return res.status(404).json({ message: "Provider not found" });
 
       const id = Number(req.params.id);
-      const existingDvr = await storage.getDvr(id);
-      if (!existingDvr || existingDvr.providerId !== provider.id) {
-        return res.status(403).json({ message: "Not authorized to delete this DVR" });
+      const existingNvr = await storage.getNvr(id);
+      if (!existingNvr || existingNvr.providerId !== provider.id) {
+        return res.status(403).json({ message: "Not authorized to delete this NVR" });
       }
 
-      await storage.deleteDvr(id);
+      await storage.deleteNvr(id);
       res.json({ success: true });
     } catch (err) {
-      console.error("[DVR] Error deleting DVR:", err);
-      res.status(400).json({ message: "Failed to delete DVR" });
+      console.error("[NVR] Error deleting NVR:", err);
+      res.status(400).json({ message: "Failed to delete NVR" });
     }
   });
 
-  // Customer: Get their DVRs (read-only)
-  app.get("/api/customer/dvrs", async (req, res) => {
+  // Customer: Get their NVRs (read-only)
+  app.get("/api/customer/nvrs", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
     if (!userId) return res.sendStatus(401);
 
     try {
-      const dvrs = await storage.getDvrsByCustomer(userId);
-      res.json(dvrs);
+      const nvrs = await storage.getNvrsByCustomer(userId);
+      res.json(nvrs);
     } catch (err) {
-      console.error("[DVR] Error fetching customer DVRs:", err);
-      res.status(500).json({ message: "Failed to fetch DVRs" });
+      console.error("[NVR] Error fetching customer NVRs:", err);
+      res.status(500).json({ message: "Failed to fetch NVRs" });
     }
   });
 }

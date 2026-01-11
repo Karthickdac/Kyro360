@@ -53,20 +53,20 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { AppShell } from "@/components/AppShell";
-import type { Dvr, User as UserType } from "@shared/schema";
+import type { Nvr, User as UserType } from "@shared/schema";
 
-type DvrWithCustomer = Dvr & { 
+type NvrWithCustomer = Nvr & { 
   customerName: string; 
   customerPhone: string;
 };
 
-export default function ProviderDvrs() {
+export default function ProviderNvrs() {
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [selectedDvr, setSelectedDvr] = useState<DvrWithCustomer | null>(null);
+  const [selectedNvr, setSelectedNvr] = useState<NvrWithCustomer | null>(null);
   const [formData, setFormData] = useState({
     serialNumber: "",
     brand: "",
@@ -76,8 +76,8 @@ export default function ProviderDvrs() {
     notes: "",
   });
 
-  const { data: dvrs = [], isLoading, refetch } = useQuery<DvrWithCustomer[]>({
-    queryKey: ["/api/provider/dvrs"],
+  const { data: nvrs = [], isLoading, refetch } = useQuery<NvrWithCustomer[]>({
+    queryKey: ["/api/provider/nvrs"],
   });
 
   const { data: leads = [] } = useQuery<any[]>({
@@ -95,47 +95,47 @@ export default function ProviderDvrs() {
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      const res = await apiRequest("POST", "/api/provider/dvrs", data);
+      const res = await apiRequest("POST", "/api/provider/nvrs", data);
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/provider/dvrs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/provider/nvrs"] });
       setShowAddDialog(false);
       resetForm();
-      toast({ description: "DVR registered successfully" });
+      toast({ description: "NVR registered successfully" });
     },
     onError: () => {
-      toast({ variant: "destructive", description: "Failed to register DVR" });
+      toast({ variant: "destructive", description: "Failed to register NVR" });
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: typeof formData }) => {
-      const res = await apiRequest("PATCH", `/api/provider/dvrs/${id}`, data);
+      const res = await apiRequest("PATCH", `/api/provider/nvrs/${id}`, data);
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/provider/dvrs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/provider/nvrs"] });
       setShowEditDialog(false);
       resetForm();
-      toast({ description: "DVR updated successfully" });
+      toast({ description: "NVR updated successfully" });
     },
     onError: () => {
-      toast({ variant: "destructive", description: "Failed to update DVR" });
+      toast({ variant: "destructive", description: "Failed to update NVR" });
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/provider/dvrs/${id}`);
+      await apiRequest("DELETE", `/api/provider/nvrs/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/provider/dvrs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/provider/nvrs"] });
       setShowDeleteDialog(false);
-      toast({ description: "DVR deleted successfully" });
+      toast({ description: "NVR deleted successfully" });
     },
     onError: () => {
-      toast({ variant: "destructive", description: "Failed to delete DVR" });
+      toast({ variant: "destructive", description: "Failed to delete NVR" });
     },
   });
 
@@ -148,35 +148,35 @@ export default function ProviderDvrs() {
       installedAt: "",
       notes: "",
     });
-    setSelectedDvr(null);
+    setSelectedNvr(null);
   };
 
-  const handleEdit = (dvr: DvrWithCustomer) => {
-    setSelectedDvr(dvr);
+  const handleEdit = (nvr: NvrWithCustomer) => {
+    setSelectedNvr(nvr);
     setFormData({
-      serialNumber: dvr.serialNumber,
-      brand: dvr.brand,
-      model: dvr.model || "",
-      customerId: dvr.customerId,
-      installedAt: dvr.installedAt ? format(new Date(dvr.installedAt), "yyyy-MM-dd") : "",
-      notes: dvr.notes || "",
+      serialNumber: nvr.serialNumber,
+      brand: nvr.brand,
+      model: nvr.model || "",
+      customerId: nvr.customerId,
+      installedAt: nvr.installedAt ? format(new Date(nvr.installedAt), "yyyy-MM-dd") : "",
+      notes: nvr.notes || "",
     });
     setShowEditDialog(true);
   };
 
-  const handleDelete = (dvr: DvrWithCustomer) => {
-    setSelectedDvr(dvr);
+  const handleDelete = (nvr: NvrWithCustomer) => {
+    setSelectedNvr(nvr);
     setShowDeleteDialog(true);
   };
 
-  const filteredDvrs = dvrs.filter((dvr) => {
+  const filteredNvrs = nvrs.filter((nvr) => {
     const searchLower = searchQuery.toLowerCase();
     return (
-      dvr.serialNumber.toLowerCase().includes(searchLower) ||
-      dvr.brand.toLowerCase().includes(searchLower) ||
-      dvr.model?.toLowerCase().includes(searchLower) ||
-      dvr.customerName.toLowerCase().includes(searchLower) ||
-      dvr.customerPhone.includes(searchQuery)
+      nvr.serialNumber.toLowerCase().includes(searchLower) ||
+      nvr.brand.toLowerCase().includes(searchLower) ||
+      nvr.model?.toLowerCase().includes(searchLower) ||
+      nvr.customerName.toLowerCase().includes(searchLower) ||
+      nvr.customerPhone.includes(searchQuery)
     );
   });
 
@@ -197,18 +197,18 @@ export default function ProviderDvrs() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <HardDrive className="h-6 w-6" />
-              My DVR Installations
+              My NVR Installations
             </h1>
-            <p className="text-muted-foreground mt-1">Manage DVRs installed for your customers</p>
+            <p className="text-muted-foreground mt-1">Manage NVRs installed for your customers</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => refetch()} data-testid="button-refresh-dvrs">
+            <Button variant="outline" onClick={() => refetch()} data-testid="button-refresh-nvrs">
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
-            <Button onClick={() => setShowAddDialog(true)} data-testid="button-add-dvr">
+            <Button onClick={() => setShowAddDialog(true)} data-testid="button-add-nvr">
               <Plus className="h-4 w-4 mr-2" />
-              Register DVR
+              Register NVR
             </Button>
           </div>
         </div>
@@ -222,7 +222,7 @@ export default function ProviderDvrs() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
-                data-testid="input-search-dvrs"
+                data-testid="input-search-nvrs"
               />
             </div>
           </CardContent>
@@ -230,14 +230,14 @@ export default function ProviderDvrs() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Registered DVRs ({filteredDvrs.length})</CardTitle>
+            <CardTitle className="text-lg">Registered NVRs ({filteredNvrs.length})</CardTitle>
           </CardHeader>
           <CardContent>
-            {filteredDvrs.length === 0 ? (
+            {filteredNvrs.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <HardDrive className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                <p>No DVRs registered yet</p>
-                <p className="text-sm">Register DVRs you install for your customers</p>
+                <p>No NVRs registered yet</p>
+                <p className="text-sm">Register NVRs you install for your customers</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -252,30 +252,30 @@ export default function ProviderDvrs() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredDvrs.map((dvr) => (
-                      <TableRow key={dvr.id} data-testid={`row-dvr-${dvr.id}`}>
-                        <TableCell className="font-mono font-medium">{dvr.serialNumber}</TableCell>
+                    {filteredNvrs.map((nvr) => (
+                      <TableRow key={nvr.id} data-testid={`row-nvr-${nvr.id}`}>
+                        <TableCell className="font-mono font-medium">{nvr.serialNumber}</TableCell>
                         <TableCell>
-                          <div>{dvr.brand}</div>
-                          {dvr.model && <div className="text-sm text-muted-foreground">{dvr.model}</div>}
+                          <div>{nvr.brand}</div>
+                          {nvr.model && <div className="text-sm text-muted-foreground">{nvr.model}</div>}
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <User className="h-4 w-4 text-muted-foreground" />
                             <div>
-                              <div>{dvr.customerName}</div>
+                              <div>{nvr.customerName}</div>
                               <div className="text-sm text-muted-foreground flex items-center gap-1">
                                 <Phone className="h-3 w-3" />
-                                {dvr.customerPhone}
+                                {nvr.customerPhone}
                               </div>
                             </div>
                           </div>
                         </TableCell>
                         <TableCell>
-                          {dvr.installedAt ? (
+                          {nvr.installedAt ? (
                             <div className="flex items-center gap-1 text-sm">
                               <Calendar className="h-3 w-3" />
-                              {format(new Date(dvr.installedAt), "dd MMM yyyy")}
+                              {format(new Date(nvr.installedAt), "dd MMM yyyy")}
                             </div>
                           ) : (
                             <span className="text-muted-foreground text-sm">Not set</span>
@@ -286,16 +286,16 @@ export default function ProviderDvrs() {
                             <Button
                               size="icon"
                               variant="ghost"
-                              onClick={() => handleEdit(dvr)}
-                              data-testid={`button-edit-dvr-${dvr.id}`}
+                              onClick={() => handleEdit(nvr)}
+                              data-testid={`button-edit-nvr-${nvr.id}`}
                             >
                               <Edit className="h-4 w-4" />
                             </Button>
                             <Button
                               size="icon"
                               variant="ghost"
-                              onClick={() => handleDelete(dvr)}
-                              data-testid={`button-delete-dvr-${dvr.id}`}
+                              onClick={() => handleDelete(nvr)}
+                              data-testid={`button-delete-nvr-${nvr.id}`}
                             >
                               <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
@@ -313,7 +313,7 @@ export default function ProviderDvrs() {
         <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Register New DVR</DialogTitle>
+              <DialogTitle>Register New NVR</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
@@ -322,8 +322,8 @@ export default function ProviderDvrs() {
                   id="serialNumber"
                   value={formData.serialNumber}
                   onChange={(e) => setFormData({ ...formData, serialNumber: e.target.value })}
-                  placeholder="Enter DVR serial number"
-                  data-testid="input-dvr-serial"
+                  placeholder="Enter NVR serial number"
+                  data-testid="input-nvr-serial"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -334,7 +334,7 @@ export default function ProviderDvrs() {
                     value={formData.brand}
                     onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
                     placeholder="e.g., Hikvision"
-                    data-testid="input-dvr-brand"
+                    data-testid="input-nvr-brand"
                   />
                 </div>
                 <div className="space-y-2">
@@ -344,14 +344,14 @@ export default function ProviderDvrs() {
                     value={formData.model}
                     onChange={(e) => setFormData({ ...formData, model: e.target.value })}
                     placeholder="e.g., DS-7208HGHI"
-                    data-testid="input-dvr-model"
+                    data-testid="input-nvr-model"
                   />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="customerId">Customer *</Label>
                 <Select value={formData.customerId} onValueChange={(val) => setFormData({ ...formData, customerId: val })}>
-                  <SelectTrigger data-testid="select-dvr-customer">
+                  <SelectTrigger data-testid="select-nvr-customer">
                     <SelectValue placeholder="Select customer from your leads" />
                   </SelectTrigger>
                   <SelectContent>
@@ -373,7 +373,7 @@ export default function ProviderDvrs() {
                   type="date"
                   value={formData.installedAt}
                   onChange={(e) => setFormData({ ...formData, installedAt: e.target.value })}
-                  data-testid="input-dvr-installed"
+                  data-testid="input-nvr-installed"
                 />
               </div>
               <div className="space-y-2">
@@ -383,7 +383,7 @@ export default function ProviderDvrs() {
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   placeholder="Additional notes..."
-                  data-testid="input-dvr-notes"
+                  data-testid="input-nvr-notes"
                 />
               </div>
             </div>
@@ -394,10 +394,10 @@ export default function ProviderDvrs() {
               <Button
                 onClick={() => createMutation.mutate(formData)}
                 disabled={createMutation.isPending || !formData.serialNumber || !formData.brand || !formData.customerId}
-                data-testid="button-save-dvr"
+                data-testid="button-save-nvr"
               >
                 {createMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                Register DVR
+                Register NVR
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -406,7 +406,7 @@ export default function ProviderDvrs() {
         <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Edit DVR</DialogTitle>
+              <DialogTitle>Edit NVR</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
@@ -415,7 +415,7 @@ export default function ProviderDvrs() {
                   id="edit-serialNumber"
                   value={formData.serialNumber}
                   onChange={(e) => setFormData({ ...formData, serialNumber: e.target.value })}
-                  data-testid="input-edit-dvr-serial"
+                  data-testid="input-edit-nvr-serial"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -425,7 +425,7 @@ export default function ProviderDvrs() {
                     id="edit-brand"
                     value={formData.brand}
                     onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                    data-testid="input-edit-dvr-brand"
+                    data-testid="input-edit-nvr-brand"
                   />
                 </div>
                 <div className="space-y-2">
@@ -434,14 +434,14 @@ export default function ProviderDvrs() {
                     id="edit-model"
                     value={formData.model}
                     onChange={(e) => setFormData({ ...formData, model: e.target.value })}
-                    data-testid="input-edit-dvr-model"
+                    data-testid="input-edit-nvr-model"
                   />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-customerId">Customer *</Label>
                 <Select value={formData.customerId} onValueChange={(val) => setFormData({ ...formData, customerId: val })}>
-                  <SelectTrigger data-testid="select-edit-dvr-customer">
+                  <SelectTrigger data-testid="select-edit-nvr-customer">
                     <SelectValue placeholder="Select customer" />
                   </SelectTrigger>
                   <SelectContent>
@@ -460,7 +460,7 @@ export default function ProviderDvrs() {
                   type="date"
                   value={formData.installedAt}
                   onChange={(e) => setFormData({ ...formData, installedAt: e.target.value })}
-                  data-testid="input-edit-dvr-installed"
+                  data-testid="input-edit-nvr-installed"
                 />
               </div>
               <div className="space-y-2">
@@ -469,7 +469,7 @@ export default function ProviderDvrs() {
                   id="edit-notes"
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  data-testid="input-edit-dvr-notes"
+                  data-testid="input-edit-nvr-notes"
                 />
               </div>
             </div>
@@ -478,12 +478,12 @@ export default function ProviderDvrs() {
                 Cancel
               </Button>
               <Button
-                onClick={() => selectedDvr && updateMutation.mutate({ id: selectedDvr.id, data: formData })}
+                onClick={() => selectedNvr && updateMutation.mutate({ id: selectedNvr.id, data: formData })}
                 disabled={updateMutation.isPending || !formData.serialNumber || !formData.brand || !formData.customerId}
-                data-testid="button-update-dvr"
+                data-testid="button-update-nvr"
               >
                 {updateMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                Update DVR
+                Update NVR
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -492,17 +492,17 @@ export default function ProviderDvrs() {
         <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete DVR</AlertDialogTitle>
+              <AlertDialogTitle>Delete NVR</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to delete DVR with serial number "{selectedDvr?.serialNumber}"? This action cannot be undone.
+                Are you sure you want to delete NVR with serial number "{selectedNvr?.serialNumber}"? This action cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
-                onClick={() => selectedDvr && deleteMutation.mutate(selectedDvr.id)}
+                onClick={() => selectedNvr && deleteMutation.mutate(selectedNvr.id)}
                 className="bg-destructive text-destructive-foreground hover-elevate"
-                data-testid="button-confirm-delete-dvr"
+                data-testid="button-confirm-delete-nvr"
               >
                 {deleteMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Delete

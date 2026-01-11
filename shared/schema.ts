@@ -162,7 +162,7 @@ export const partnerSubscriptions = pgTable("partner_subscriptions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const dvrs = pgTable("dvrs", {
+export const nvrs = pgTable("nvrs", {
   id: serial("id").primaryKey(),
   serialNumber: varchar("serial_number").notNull().unique(),
   brand: varchar("brand").notNull(),
@@ -183,7 +183,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   }),
   leads: many(leads),
   orders: many(orders),
-  dvrs: many(dvrs),
+  nvrs: many(nvrs),
 }));
 
 export const providersRelations = relations(providers, ({ one, many }) => ({
@@ -194,16 +194,16 @@ export const providersRelations = relations(providers, ({ one, many }) => ({
   services: many(services),
   leads: many(leads),
   reviews: many(providerReviews),
-  dvrs: many(dvrs),
+  nvrs: many(nvrs),
 }));
 
-export const dvrsRelations = relations(dvrs, ({ one }) => ({
+export const nvrsRelations = relations(nvrs, ({ one }) => ({
   customer: one(users, {
-    fields: [dvrs.customerId],
+    fields: [nvrs.customerId],
     references: [users.id],
   }),
   provider: one(providers, {
-    fields: [dvrs.providerId],
+    fields: [nvrs.providerId],
     references: [providers.id],
   }),
 }));
@@ -302,7 +302,7 @@ export const insertProductCategorySchema = createInsertSchema(productCategories)
 export const insertProductBrandSchema = createInsertSchema(productBrands).omit({ id: true });
 export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans).omit({ id: true, createdAt: true });
 export const insertPartnerSubscriptionSchema = createInsertSchema(partnerSubscriptions).omit({ id: true, createdAt: true });
-export const insertDvrSchema = createInsertSchema(dvrs).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertNvrSchema = createInsertSchema(nvrs).omit({ id: true, createdAt: true, updatedAt: true });
 
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -333,5 +333,5 @@ export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
 export type PartnerSubscription = typeof partnerSubscriptions.$inferSelect;
 export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
 export type InsertPartnerSubscription = z.infer<typeof insertPartnerSubscriptionSchema>;
-export type Dvr = typeof dvrs.$inferSelect;
-export type InsertDvr = z.infer<typeof insertDvrSchema>;
+export type Nvr = typeof nvrs.$inferSelect;
+export type InsertNvr = z.infer<typeof insertNvrSchema>;

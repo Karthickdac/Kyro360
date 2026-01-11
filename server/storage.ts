@@ -1,13 +1,13 @@
 import { db } from "./db";
 import {
   users, providers, services, leads, products, orders, orderItems, providerReviews, conversations, messages,
-  productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, dvrs,
+  productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
   type ProductCategory, type ProductBrand, type CartItem,
   type SubscriptionPlan, type InsertSubscriptionPlan, type PartnerSubscription, type InsertPartnerSubscription,
-  type Dvr, type InsertDvr
+  type Nvr, type InsertNvr
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count } from "drizzle-orm";
@@ -105,14 +105,14 @@ export interface IStorage {
   updatePartnerSubscription(id: number, updates: Partial<PartnerSubscription>): Promise<PartnerSubscription>;
   cancelPartnerSubscription(id: number, reason: string): Promise<PartnerSubscription>;
 
-  // DVR Management
-  getDvrs(): Promise<(Dvr & { customerName: string; customerPhone: string; providerName: string })[]>;
-  getDvrsByProvider(providerId: number): Promise<(Dvr & { customerName: string; customerPhone: string })[]>;
-  getDvrsByCustomer(customerId: string): Promise<(Dvr & { providerName: string; providerPhone: string })[]>;
-  getDvr(id: number): Promise<Dvr | undefined>;
-  createDvr(dvr: InsertDvr): Promise<Dvr>;
-  updateDvr(id: number, updates: Partial<Dvr>): Promise<Dvr>;
-  deleteDvr(id: number): Promise<void>;
+  // NVR Management
+  getNvrs(): Promise<(Nvr & { customerName: string; customerPhone: string; providerName: string })[]>;
+  getNvrsByProvider(providerId: number): Promise<(Nvr & { customerName: string; customerPhone: string })[]>;
+  getNvrsByCustomer(customerId: string): Promise<(Nvr & { providerName: string; providerPhone: string })[]>;
+  getNvr(id: number): Promise<Nvr | undefined>;
+  createNvr(nvr: InsertNvr): Promise<Nvr>;
+  updateNvr(id: number, updates: Partial<Nvr>): Promise<Nvr>;
+  deleteNvr(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -944,28 +944,28 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
-  // DVR Management
-  async getDvrs(): Promise<(Dvr & { customerName: string; customerPhone: string; providerName: string })[]> {
+  // NVR Management
+  async getNvrs(): Promise<(Nvr & { customerName: string; customerPhone: string; providerName: string })[]> {
     const results = await db
       .select({
-        id: dvrs.id,
-        serialNumber: dvrs.serialNumber,
-        brand: dvrs.brand,
-        model: dvrs.model,
-        customerId: dvrs.customerId,
-        providerId: dvrs.providerId,
-        installedAt: dvrs.installedAt,
-        notes: dvrs.notes,
-        createdAt: dvrs.createdAt,
-        updatedAt: dvrs.updatedAt,
+        id: nvrs.id,
+        serialNumber: nvrs.serialNumber,
+        brand: nvrs.brand,
+        model: nvrs.model,
+        customerId: nvrs.customerId,
+        providerId: nvrs.providerId,
+        installedAt: nvrs.installedAt,
+        notes: nvrs.notes,
+        createdAt: nvrs.createdAt,
+        updatedAt: nvrs.updatedAt,
         customerName: users.firstName,
         customerPhone: users.phoneNumber,
         providerName: providers.shopName,
       })
-      .from(dvrs)
-      .innerJoin(users, eq(dvrs.customerId, users.id))
-      .innerJoin(providers, eq(dvrs.providerId, providers.id))
-      .orderBy(desc(dvrs.createdAt));
+      .from(nvrs)
+      .innerJoin(users, eq(nvrs.customerId, users.id))
+      .innerJoin(providers, eq(nvrs.providerId, providers.id))
+      .orderBy(desc(nvrs.createdAt));
     
     return results.map(r => ({
       ...r,
@@ -975,26 +975,26 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async getDvrsByProvider(providerId: number): Promise<(Dvr & { customerName: string; customerPhone: string })[]> {
+  async getNvrsByProvider(providerId: number): Promise<(Nvr & { customerName: string; customerPhone: string })[]> {
     const results = await db
       .select({
-        id: dvrs.id,
-        serialNumber: dvrs.serialNumber,
-        brand: dvrs.brand,
-        model: dvrs.model,
-        customerId: dvrs.customerId,
-        providerId: dvrs.providerId,
-        installedAt: dvrs.installedAt,
-        notes: dvrs.notes,
-        createdAt: dvrs.createdAt,
-        updatedAt: dvrs.updatedAt,
+        id: nvrs.id,
+        serialNumber: nvrs.serialNumber,
+        brand: nvrs.brand,
+        model: nvrs.model,
+        customerId: nvrs.customerId,
+        providerId: nvrs.providerId,
+        installedAt: nvrs.installedAt,
+        notes: nvrs.notes,
+        createdAt: nvrs.createdAt,
+        updatedAt: nvrs.updatedAt,
         customerName: users.firstName,
         customerPhone: users.phoneNumber,
       })
-      .from(dvrs)
-      .innerJoin(users, eq(dvrs.customerId, users.id))
-      .where(eq(dvrs.providerId, providerId))
-      .orderBy(desc(dvrs.createdAt));
+      .from(nvrs)
+      .innerJoin(users, eq(nvrs.customerId, users.id))
+      .where(eq(nvrs.providerId, providerId))
+      .orderBy(desc(nvrs.createdAt));
     
     return results.map(r => ({
       ...r,
@@ -1003,26 +1003,26 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async getDvrsByCustomer(customerId: string): Promise<(Dvr & { providerName: string; providerPhone: string })[]> {
+  async getNvrsByCustomer(customerId: string): Promise<(Nvr & { providerName: string; providerPhone: string })[]> {
     const results = await db
       .select({
-        id: dvrs.id,
-        serialNumber: dvrs.serialNumber,
-        brand: dvrs.brand,
-        model: dvrs.model,
-        customerId: dvrs.customerId,
-        providerId: dvrs.providerId,
-        installedAt: dvrs.installedAt,
-        notes: dvrs.notes,
-        createdAt: dvrs.createdAt,
-        updatedAt: dvrs.updatedAt,
+        id: nvrs.id,
+        serialNumber: nvrs.serialNumber,
+        brand: nvrs.brand,
+        model: nvrs.model,
+        customerId: nvrs.customerId,
+        providerId: nvrs.providerId,
+        installedAt: nvrs.installedAt,
+        notes: nvrs.notes,
+        createdAt: nvrs.createdAt,
+        updatedAt: nvrs.updatedAt,
         providerName: providers.shopName,
         providerPhone: providers.shopContact,
       })
-      .from(dvrs)
-      .innerJoin(providers, eq(dvrs.providerId, providers.id))
-      .where(eq(dvrs.customerId, customerId))
-      .orderBy(desc(dvrs.createdAt));
+      .from(nvrs)
+      .innerJoin(providers, eq(nvrs.providerId, providers.id))
+      .where(eq(nvrs.customerId, customerId))
+      .orderBy(desc(nvrs.createdAt));
     
     return results.map(r => ({
       ...r,
@@ -1031,27 +1031,27 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async getDvr(id: number): Promise<Dvr | undefined> {
-    const [dvr] = await db.select().from(dvrs).where(eq(dvrs.id, id));
-    return dvr;
+  async getNvr(id: number): Promise<Nvr | undefined> {
+    const [nvr] = await db.select().from(nvrs).where(eq(nvrs.id, id));
+    return nvr;
   }
 
-  async createDvr(dvr: InsertDvr): Promise<Dvr> {
-    const [newDvr] = await db.insert(dvrs).values(dvr).returning();
-    return newDvr;
+  async createNvr(nvr: InsertNvr): Promise<Nvr> {
+    const [newNvr] = await db.insert(nvrs).values(nvr).returning();
+    return newNvr;
   }
 
-  async updateDvr(id: number, updates: Partial<Dvr>): Promise<Dvr> {
+  async updateNvr(id: number, updates: Partial<Nvr>): Promise<Nvr> {
     const [updated] = await db
-      .update(dvrs)
+      .update(nvrs)
       .set({ ...updates, updatedAt: new Date() })
-      .where(eq(dvrs.id, id))
+      .where(eq(nvrs.id, id))
       .returning();
     return updated;
   }
 
-  async deleteDvr(id: number): Promise<void> {
-    await db.delete(dvrs).where(eq(dvrs.id, id));
+  async deleteNvr(id: number): Promise<void> {
+    await db.delete(nvrs).where(eq(nvrs.id, id));
   }
 }
 
