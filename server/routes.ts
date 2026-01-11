@@ -5,7 +5,7 @@ import { z } from "zod";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import passport from "passport";
-import { runEmailIngestion } from "./services/emailIngestion";
+import { runEmailIngestion, startEmailIngestionScheduler } from "./services/emailIngestion";
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<void> {
   // Setup session and passport for phone OTP auth
@@ -1816,4 +1816,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.status(400).json({ message: "Failed to mark notifications as read" });
     }
   });
+
+  // Start email ingestion scheduler (auto-sync every 15 minutes)
+  startEmailIngestionScheduler();
 }

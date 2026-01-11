@@ -1,5 +1,6 @@
 import Imap from "imap";
 import { simpleParser, ParsedMail } from "mailparser";
+import cron from "node-cron";
 import { storage } from "../storage";
 import type { InsertNvrIssue, InsertNotification } from "@shared/schema";
 
@@ -327,16 +328,54 @@ export function getEmailConfig(): EmailConfig | null {
   };
 }
 
-export async function runEmailIngestion(): Promise<void> {
+export async function runEmailIngestion(): Promise<{ processed: number; errors: number } | null> {
   const config = getEmailConfig();
   if (!config) {
     console.log("[Email Ingestion] IMAP not configured, skipping...");
-    return;
+    return null;
   }
 
   try {
-    await fetchAndProcessEmails(config);
+    const result = await fetchAndProcessEmails(config);
+    return result;
   } catch (error) {
     console.error("[Email Ingestion] Failed:", error);
+    return null;
+  }
+}
+
+let schedulerTask: cron.ScheduledTask | null = null;
+
+export function startEmailIngestionScheduler(): void {
+  if (schedulerTask) {
+    console.log("[Email Ingestion] Scheduler already running");
+    return;
+  }
+
+  const config = getEmailConfig();
+  if (!config) {
+    console.log("[Email Ingestion] IMAP not configured, scheduler not started");
+    return;
+  }
+
+  schedulerTask = cron.schedule("*/15 * * * *", async () => {
+    console.log(`[Email Ingestion] Auto-sync triggered at ${new Date().toISOString()}`);
+    await runEmailIngestion();
+  });
+
+  console.log("[Email Ingestion] Scheduler started - will sync every 15 minutes");
+  
+  runEmailIngestion().then((result) => {
+    if (result) {
+      console.log(`[Email Ingestion] Initial sync completed: ${result.processed} processed, ${result.errors} errors`);
+    }
+  });
+}
+
+export function stopEmailIngestionScheduler(): void {
+  if (schedulerTask) {
+    schedulerTask.stop();
+    schedulerTask = null;
+    console.log("[Email Ingestion] Scheduler stopped");
   }
 }
