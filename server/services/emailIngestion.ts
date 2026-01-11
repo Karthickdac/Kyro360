@@ -379,3 +379,118 @@ export function stopEmailIngestionScheduler(): void {
     console.log("[Email Ingestion] Scheduler stopped");
   }
 }
+
+export async function deleteOldEmails(): Promise<{ deleted: number }> {
+  const config = getEmailConfig();
+  if (!config) {
+    console.log("[Email Cleanup] IMAP not configured, skipping...");
+    return { deleted: 0 };
+  }
+
+  return new Promise((resolve, reject) => {
+    const imap = new Imap({
+      user: config.user,
+      password: config.password,
+      host: config.host,
+      port: config.port,
+      tls: config.tls,
+      tlsOptions: { rejectUnauthorized: false },
+    });
+
+    let deleted = 0;
+    const oneDayAgo = new Date();
+    oneDayAgo.setDate(oneDayAgo.getDate() - 1);
+
+    imap.once("ready", () => {
+      imap.openBox("INBOX", false, (err) => {
+        if (err) {
+          console.error("[Email Cleanup] Failed to open inbox:", err);
+          imap.end();
+          return reject(err);
+        }
+
+        imap.search([["SEEN"], ["BEFORE", oneDayAgo]], (searchErr, uids) => {
+          if (searchErr) {
+            console.error("[Email Cleanup] Search failed:", searchErr);
+            imap.end();
+            return reject(searchErr);
+          }
+
+          if (!uids || uids.length === 0) {
+            console.log("[Email Cleanup] No old emails to delete");
+            imap.end();
+            return resolve({ deleted: 0 });
+          }
+
+          console.log(`[Email Cleanup] Found ${uids.length} old emails to delete`);
+
+          imap.addFlags(uids, "\\Deleted", (flagErr) => {
+            if (flagErr) {
+              console.error("[Email Cleanup] Failed to flag emails:", flagErr);
+              imap.end();
+              return reject(flagErr);
+            }
+
+            imap.expunge((expungeErr) => {
+              if (expungeErr) {
+                console.error("[Email Cleanup] Failed to expunge emails:", expungeErr);
+                imap.end();
+                return reject(expungeErr);
+              }
+
+              deleted = uids.length;
+              console.log(`[Email Cleanup] Deleted ${deleted} old emails`);
+              imap.end();
+            });
+          });
+        });
+      });
+    });
+
+    imap.once("error", (err: Error) => {
+      console.error("[Email Cleanup] IMAP error:", err);
+      reject(err);
+    });
+
+    imap.once("end", () => {
+      resolve({ deleted });
+    });
+
+    imap.connect();
+  });
+}
+
+let cleanupSchedulerTask: cron.ScheduledTask | null = null;
+
+export function startEmailCleanupScheduler(): void {
+  if (cleanupSchedulerTask) {
+    console.log("[Email Cleanup] Scheduler already running");
+    return;
+  }
+
+  const config = getEmailConfig();
+  if (!config) {
+    console.log("[Email Cleanup] IMAP not configured, scheduler not started");
+    return;
+  }
+
+  cleanupSchedulerTask = cron.schedule("0 0 * * *", async () => {
+    console.log(`[Email Cleanup] Daily cleanup triggered at ${new Date().toISOString()}`);
+    try {
+      const result = await deleteOldEmails();
+      console.log(`[Email Cleanup] Completed: ${result.deleted} emails deleted`);
+    } catch (error) {
+      console.error("[Email Cleanup] Failed:", error);
+    }
+  });
+
+  console.log("[Email Cleanup] Scheduler started - will clean up emails older than 24 hours daily at midnight");
+}
+
+export function stopEmailCleanupScheduler(): void {
+  if (cleanupSchedulerTask) {
+    cleanupSchedulerTask.stop();
+    cleanupSchedulerTask = null;
+    console.log("[Email Cleanup] Scheduler stopped");
+  }
+}
