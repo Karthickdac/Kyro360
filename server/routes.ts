@@ -48,7 +48,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       let user = await storage.getUserByPhone(phoneNumber);
       const isNewUser = !user;
 
-      const otp = process.env.NODE_ENV === "development" ? "123456" : Math.floor(100000 + Math.random() * 900000).toString();
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
       const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
       
       if (user) {
@@ -69,7 +69,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       const whatsappSent = await sendOTP(phoneNumber, otp);
       
       console.log(`[OTP] OTP for ${phoneNumber}: ${otp}, WhatsApp: ${whatsappSent ? "sent" : "failed"}`);
-      res.json({ success: true, isNewUser, message: whatsappSent ? "OTP sent via WhatsApp" : (process.env.NODE_ENV === "development" ? "OTP sent (dev mode: use 123456)" : "OTP sent") });
+      res.json({ success: true, isNewUser, message: whatsappSent ? "OTP sent via WhatsApp" : "OTP sent" });
     } catch (err) {
       console.error("[OTP] Error:", err);
       res.status(400).json({ message: "Invalid request" });
@@ -89,10 +89,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         return res.status(400).json({ message: "User not found. Please request OTP first." });
       }
 
-      const isDevMode = process.env.NODE_ENV === "development";
-      const isValidOtp = isDevMode ? (otp === "123456" || otp === user.otp) : (user.otp === otp);
+      const isValidOtp = user.otp === otp;
       
-      if (!isValidOtp || (!isDevMode && (!user.otpExpiresAt || user.otpExpiresAt < new Date()))) {
+      if (!isValidOtp || !user.otpExpiresAt || user.otpExpiresAt < new Date()) {
         return res.status(400).json({ message: "Invalid or expired OTP" });
       }
 
