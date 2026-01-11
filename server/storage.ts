@@ -123,6 +123,7 @@ export interface IStorage {
   getNvrIssueByExternalId(externalMessageId: string): Promise<NvrIssue | undefined>;
   createNvrIssue(issue: InsertNvrIssue): Promise<NvrIssue>;
   updateNvrIssue(id: number, updates: Partial<NvrIssue>): Promise<NvrIssue>;
+  deleteNvrIssue(id: number): Promise<void>;
 
   // Notifications
   getNotifications(userId: string, unreadOnly?: boolean): Promise<Notification[]>;
@@ -1209,6 +1210,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(nvrIssues.id, id))
       .returning();
     return updated;
+  }
+
+  async deleteNvrIssue(id: number): Promise<void> {
+    await db.delete(nvrIssues).where(eq(nvrIssues.id, id));
   }
 
   // Notifications

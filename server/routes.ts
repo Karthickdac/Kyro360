@@ -1749,6 +1749,73 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  // Admin: Delete issue
+  app.delete("/api/admin/nvr-issues/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.sendStatus(403);
+
+    try {
+      const id = Number(req.params.id);
+      await storage.deleteNvrIssue(id);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[NVR Issues] Error deleting issue:", err);
+      res.status(400).json({ message: "Failed to delete issue" });
+    }
+  });
+
+  // Provider: Delete their issue
+  app.delete("/api/provider/nvr-issues/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const provider = await storage.getProviderByUserId(userId);
+      if (!provider) return res.status(404).json({ message: "Provider not found" });
+
+      const id = Number(req.params.id);
+      const issue = await storage.getNvrIssue(id);
+      if (!issue || issue.providerId !== provider.id) {
+        return res.status(403).json({ message: "Not authorized to delete this issue" });
+      }
+
+      await storage.deleteNvrIssue(id);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[NVR Issues] Error deleting issue:", err);
+      res.status(400).json({ message: "Failed to delete issue" });
+    }
+  });
+
+  // Customer: Delete their issue
+  app.delete("/api/customer/nvr-issues/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    try {
+      const id = Number(req.params.id);
+      const issue = await storage.getNvrIssue(id);
+      if (!issue || issue.customerId !== userId) {
+        return res.status(403).json({ message: "Not authorized to delete this issue" });
+      }
+
+      await storage.deleteNvrIssue(id);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[NVR Issues] Error deleting issue:", err);
+      res.status(400).json({ message: "Failed to delete issue" });
+    }
+  });
+
   // ==================== Notifications ====================
 
   // Get user notifications
