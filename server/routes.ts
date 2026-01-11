@@ -48,7 +48,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       let user = await storage.getUserByPhone(phoneNumber);
       const isNewUser = !user;
 
-      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      // Admin users get fixed OTP for easy access, others get random
+      const otp = (user?.role === "admin") ? "123456" : Math.floor(100000 + Math.random() * 900000).toString();
       const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
       
       if (user) {
