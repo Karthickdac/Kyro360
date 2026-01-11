@@ -1,16 +1,36 @@
 import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell } from "lucide-react";
+import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check } from "lucide-react";
 import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { formatDistanceToNow } from "date-fns";
 
 interface NavItem {
   label: string;
   href: string;
   icon: ReactNode;
+}
+
+interface Notification {
+  id: number;
+  userId: string;
+  type: string;
+  entityType: string | null;
+  entityId: number | null;
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
 }
 
 const customerNav: NavItem[] = [
@@ -47,6 +67,120 @@ const adminNav: NavItem[] = [
   { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" /> },
 ];
 
+function NotificationBell({ unreadCount, isMobile = false }: { unreadCount: number; isMobile?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [, navigate] = useLocation();
+
+  const { data: notifications = [], isLoading } = useQuery<Notification[]>({
+    queryKey: ["/api/notifications"],
+    enabled: open,
+  });
+
+  const markReadMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("PATCH", `/api/notifications/${id}/read`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications/count"] });
+    },
+  });
+
+  const markAllReadMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/notifications/mark-all-read");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications/count"] });
+    },
+  });
+
+  const handleNotificationClick = (notification: Notification) => {
+    if (!notification.isRead) {
+      markReadMutation.mutate(notification.id);
+    }
+    setOpen(false);
+    if (notification.entityType === "nvr_issue" && notification.entityId) {
+      const basePath = window.location.pathname.startsWith("/admin") ? "/admin" : 
+                       window.location.pathname.startsWith("/provider") ? "/provider" : "/customer";
+      navigate(`${basePath}/nvr-issues`);
+    }
+  };
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button 
+          className="relative p-1 rounded-md hover:bg-white/10 transition-colors"
+          data-testid="button-notifications"
+        >
+          <Bell className={`${isMobile ? "w-5 h-5" : "w-5 h-5"} text-white/70`} />
+          {unreadCount > 0 && (
+            <Badge 
+              variant="destructive" 
+              className={`absolute -top-1 -right-1 ${isMobile ? "h-4 w-4 text-[10px]" : "h-5 w-5 text-xs"} p-0 flex items-center justify-center`}
+              data-testid="badge-notification-count"
+            >
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </Badge>
+          )}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-80 p-0" align="end">
+        <div className="flex items-center justify-between p-3 border-b">
+          <h3 className="font-semibold">Notifications</h3>
+          {unreadCount > 0 && (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => markAllReadMutation.mutate()}
+              disabled={markAllReadMutation.isPending}
+              data-testid="button-mark-all-read"
+            >
+              <Check className="w-3 h-3 mr-1" />
+              Mark all read
+            </Button>
+          )}
+        </div>
+        <ScrollArea className="h-[300px]">
+          {isLoading ? (
+            <div className="p-4 text-center text-muted-foreground">Loading...</div>
+          ) : notifications.length === 0 ? (
+            <div className="p-4 text-center text-muted-foreground">No notifications</div>
+          ) : (
+            <div className="divide-y">
+              {notifications.map((notification) => (
+                <button
+                  key={notification.id}
+                  onClick={() => handleNotificationClick(notification)}
+                  className={`w-full text-left p-3 hover:bg-muted/50 transition-colors ${
+                    !notification.isRead ? "bg-primary/5" : ""
+                  }`}
+                  data-testid={`notification-item-${notification.id}`}
+                >
+                  <div className="flex items-start gap-2">
+                    {!notification.isRead && (
+                      <span className="mt-1.5 w-2 h-2 rounded-full bg-primary flex-shrink-0" />
+                    )}
+                    <div className={!notification.isRead ? "" : "ml-4"}>
+                      <p className="font-medium text-sm">{notification.title}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-2">{notification.message}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </ScrollArea>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { mutate: logout } = useLogout();
@@ -69,18 +203,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="hidden md:flex w-64 bg-[#0f1c3f] text-white flex-col">
         <div className="p-4 border-b border-white/10 flex items-center justify-between gap-2">
           <img src={kyroLogo} alt="Kyro 360" className="h-12" />
-          <div className="relative">
-            <Bell className="w-5 h-5 text-white/70" />
-            {unreadCount > 0 && (
-              <Badge 
-                variant="destructive" 
-                className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
-                data-testid="badge-notification-count"
-              >
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </Badge>
-            )}
-          </div>
+          <NotificationBell unreadCount={unreadCount} />
         </div>
         <nav className="flex-1 p-4 space-y-1">
           {nav.map((item) => (
@@ -110,17 +233,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="md:hidden flex items-center justify-between p-4 border-b bg-[#0f1c3f]">
           <img src={kyroLogo} alt="Kyro 360" className="h-8" />
           <div className="flex items-center gap-2">
-            <div className="relative">
-              <Bell className="w-5 h-5 text-white/70" />
-              {unreadCount > 0 && (
-                <Badge 
-                  variant="destructive" 
-                  className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[10px]"
-                >
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </Badge>
-              )}
-            </div>
+            <NotificationBell unreadCount={unreadCount} isMobile />
             <Button variant="ghost" size="icon" onClick={() => setMobileOpen(!mobileOpen)}>
               {mobileOpen ? <X className="w-5 h-5 text-white" /> : <Menu className="w-5 h-5 text-white" />}
             </Button>
