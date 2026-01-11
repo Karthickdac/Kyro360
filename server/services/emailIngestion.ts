@@ -40,30 +40,33 @@ const INCIDENT_TYPES: Record<string, string[]> = {
 
 function extractSerialNumber(text: string): string | null {
   const patterns = [
-    /serial[:\s#-]+([A-Z0-9]{8,20})/i,
-    /device[:\s#-]+([A-Z0-9]{8,20})/i,
-    /nvr[:\s#-]+([A-Z0-9]{8,20})/i,
-    /dvr[:\s#-]+([A-Z0-9]{8,20})/i,
-    /id[:\s#-]+([A-Z0-9]{8,20})/i,
-    /\b([A-Z]{2,4}[0-9]{6,16})\b/,
+    /nvr\s*s\/n[:\s]+([A-Z0-9]{8,30})/i,      // NVR S/N: format
+    /dvr\s*s\/n[:\s]+([A-Z0-9]{8,30})/i,      // DVR S/N: format
+    /s\/n[:\s]+([A-Z0-9]{8,30})/i,            // S/N: format
+    /serial\s*(?:number|no|#)?[:\s]+([A-Z0-9]{8,30})/i,  // Serial Number: format
+    /device\s*(?:serial|id)[:\s#-]+([A-Z0-9]{8,30})/i,
+    /\b([0-9]{10,}[A-Z0-9]{5,20})\b/,         // Long numeric prefix patterns like HikVision
   ];
 
   for (const pattern of patterns) {
     const match = text.match(pattern);
     if (match && match[1]) {
-      return match[1].toUpperCase();
+      const serial = match[1].toUpperCase().trim();
+      console.log(`[Email Parse] Extracted serial number: "${serial}" using pattern: ${pattern}`);
+      return serial;
     }
   }
+  console.log(`[Email Parse] No serial number found in text`);
   return null;
 }
 
 function extractNvrName(text: string): string | null {
   const patterns = [
-    /nvr\s*name[:\s-]+([^\n,;]+)/i,
-    /device\s*name[:\s-]+([^\n,;]+)/i,
-    /recorder\s*name[:\s-]+([^\n,;]+)/i,
-    /unit\s*name[:\s-]+([^\n,;]+)/i,
-    /dvr\s*name[:\s-]+([^\n,;]+)/i,
+    /nvr\s*name[:\s]+([^\n,;]+)/i,
+    /device\s*name[:\s]+([^\n,;]+)/i,
+    /recorder\s*name[:\s]+([^\n,;]+)/i,
+    /unit\s*name[:\s]+([^\n,;]+)/i,
+    /dvr\s*name[:\s]+([^\n,;]+)/i,
   ];
 
   for (const pattern of patterns) {
@@ -71,10 +74,12 @@ function extractNvrName(text: string): string | null {
     if (match && match[1]) {
       const name = match[1].trim();
       if (name.length >= 3 && name.length <= 100) {
+        console.log(`[Email Parse] Extracted NVR name: "${name}" using pattern: ${pattern}`);
         return name;
       }
     }
   }
+  console.log(`[Email Parse] No NVR name found in text`);
   return null;
 }
 
