@@ -19,6 +19,7 @@ import CustomerMessages from "@/pages/customer/CustomerMessages";
 import CustomerProducts from "@/pages/customer/CustomerProducts";
 import CustomerOrders from "@/pages/customer/CustomerOrders";
 import CustomerNvrs from "@/pages/customer/CustomerNvrs";
+import CustomerNvrIssues from "@/pages/customer/CustomerNvrIssues";
 
 import ProviderDashboard from "@/pages/provider/ProviderDashboard";
 import ProviderLeads from "@/pages/provider/ProviderLeads";
@@ -27,6 +28,7 @@ import ProviderMessages from "@/pages/provider/ProviderMessages";
 import ProviderProducts from "@/pages/provider/ProviderProducts";
 import ProviderOrders from "@/pages/provider/ProviderOrders";
 import ProviderNvrs from "@/pages/provider/ProviderNvrs";
+import ProviderNvrIssues from "@/pages/provider/ProviderNvrIssues";
 
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminLeads from "@/pages/admin/AdminLeads";
@@ -37,6 +39,7 @@ import AdminPartners from "@/pages/admin/AdminPartners";
 import AdminOrders from "@/pages/admin/AdminOrders";
 import AdminPlans from "@/pages/admin/AdminPlans";
 import AdminNvrs from "@/pages/admin/AdminNvrs";
+import AdminNvrIssues from "@/pages/admin/AdminNvrIssues";
 
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
@@ -101,6 +104,9 @@ function Router() {
       <Route path="/customer/nvrs">
         <ProtectedRoute component={CustomerNvrs} allowedRoles={["customer"]} />
       </Route>
+      <Route path="/customer/nvr-issues">
+        <ProtectedRoute component={CustomerNvrIssues} allowedRoles={["customer"]} />
+      </Route>
 
       {/* Provider Routes */}
       <Route path="/provider">
@@ -123,6 +129,9 @@ function Router() {
       </Route>
       <Route path="/provider/nvrs">
         <ProtectedRoute component={ProviderNvrs} allowedRoles={["provider"]} />
+      </Route>
+      <Route path="/provider/nvr-issues">
+        <ProtectedRoute component={ProviderNvrIssues} allowedRoles={["provider"]} />
       </Route>
 
       {/* Admin Routes */}
@@ -152,6 +161,9 @@ function Router() {
       </Route>
       <Route path="/admin/nvrs">
         <ProtectedRoute component={AdminNvrs} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/nvr-issues">
+        <ProtectedRoute component={AdminNvrIssues} allowedRoles={["admin"]} />
       </Route>
 
       {/* Cart & Checkout Routes */}
