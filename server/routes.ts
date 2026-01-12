@@ -2851,6 +2851,492 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // ========== BILLING & WALLET ==========
+  
+  // Provider submits a bill for a completed lead
+  app.post("/api/bills", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    if (!provider) {
+      return res.status(403).json({ message: "Only providers can create bills" });
+    }
+
+    try {
+      const schema = z.object({
+        leadId: z.number(),
+        partnerAmount: z.string(),
+        description: z.string().optional(),
+        itemsJson: z.string().optional(),
+      });
+      const { leadId, partnerAmount, description, itemsJson } = schema.parse(req.body);
+
+      // Verify lead belongs to this provider and is completed
+      const lead = await storage.getLead(leadId);
+      if (!lead) {
+        return res.status(404).json({ message: "Lead not found" });
+      }
+      if (lead.providerId !== provider.id) {
+        return res.status(403).json({ message: "Lead is not assigned to you" });
+      }
+      if (lead.status !== "completed") {
+        return res.status(400).json({ message: "Only completed leads can have bills" });
+      }
+
+      // Check if bill already exists for this lead
+      const existingBill = await storage.getBillByLead(leadId);
+      if (existingBill) {
+        return res.status(400).json({ message: "Bill already exists for this lead" });
+      }
+
+      const bill = await storage.createBill({
+        leadId,
+        providerId: provider.id,
+        customerId: lead.customerId,
+        partnerAmount,
+        description,
+        itemsJson,
+        status: "pending",
+      });
+
+      res.json(bill);
+    } catch (err: any) {
+      console.error("[BILLS] Create error:", err);
+      res.status(400).json({ message: err.message || "Failed to create bill" });
+    }
+  });
+
+  // Get bills for provider or admin
+  app.get("/api/bills", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData) {
+      return res.status(401).json({ message: "User not found" });
+    }
+
+    try {
+      let filters: { providerId?: number; customerId?: string; status?: string } = {};
+      
+      if (userData.role === "admin") {
+        if (req.query.status) filters.status = req.query.status as string;
+      } else if (userData.role === "provider") {
+        const provider = await storage.getProviderByUserId(userData.id);
+        if (!provider) return res.status(403).json({ message: "Provider not found" });
+        filters.providerId = provider.id;
+      } else if (userData.role === "customer") {
+        filters.customerId = userData.id;
+      } else {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      const billsList = await storage.getBills(filters);
+      res.json(billsList);
+    } catch (err: any) {
+      console.error("[BILLS] List error:", err);
+      res.status(500).json({ message: "Failed to fetch bills" });
+    }
+  });
+
+  // Get single bill
+  app.get("/api/bills/:id", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const bill = await storage.getBill(parseInt(req.params.id));
+    if (!bill) {
+      return res.status(404).json({ message: "Bill not found" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData) return res.status(401).json({ message: "User not found" });
+
+    // Check access
+    if (userData.role === "customer" && bill.customerId !== userData.id) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    if (userData.role === "provider") {
+      const provider = await storage.getProviderByUserId(userData.id);
+      if (!provider || bill.providerId !== provider.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+    }
+
+    res.json(bill);
+  });
+
+  // Admin approves bill and calculates service charge
+  app.patch("/api/bills/:id/approve", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    const billId = parseInt(req.params.id);
+    const bill = await storage.getBill(billId);
+    if (!bill) {
+      return res.status(404).json({ message: "Bill not found" });
+    }
+
+    if (bill.status !== "pending") {
+      return res.status(400).json({ message: "Bill is not in pending status" });
+    }
+
+    try {
+      const partnerAmount = parseFloat(bill.partnerAmount);
+      const serviceChargePercent = 5;
+      const serviceChargeAmount = partnerAmount * (serviceChargePercent / 100);
+      const totalAmount = partnerAmount + serviceChargeAmount;
+
+      const updated = await storage.updateBill(billId, {
+        serviceChargePercent: serviceChargePercent.toString(),
+        serviceChargeAmount: serviceChargeAmount.toString(),
+        totalAmount: totalAmount.toString(),
+        status: "approved",
+        approvedBy: userData.id,
+        approvedAt: new Date(),
+      });
+
+      res.json(updated);
+    } catch (err: any) {
+      console.error("[BILLS] Approve error:", err);
+      res.status(500).json({ message: "Failed to approve bill" });
+    }
+  });
+
+  // Admin marks bill as sent to customer
+  app.patch("/api/bills/:id/send", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    const billId = parseInt(req.params.id);
+    const bill = await storage.getBill(billId);
+    if (!bill) {
+      return res.status(404).json({ message: "Bill not found" });
+    }
+
+    if (bill.status !== "approved") {
+      return res.status(400).json({ message: "Bill must be approved before sending" });
+    }
+
+    try {
+      const updated = await storage.updateBill(billId, {
+        status: "sent",
+        sentToCustomerAt: new Date(),
+      });
+
+      res.json(updated);
+    } catch (err: any) {
+      console.error("[BILLS] Send error:", err);
+      res.status(500).json({ message: "Failed to update bill" });
+    }
+  });
+
+  // Admin marks bill as paid and credits provider wallet
+  app.patch("/api/bills/:id/mark-paid", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    const billId = parseInt(req.params.id);
+    const bill = await storage.getBill(billId);
+    if (!bill) {
+      return res.status(404).json({ message: "Bill not found" });
+    }
+
+    if (bill.status !== "sent") {
+      return res.status(400).json({ message: "Bill must be sent to customer before marking as paid" });
+    }
+
+    try {
+      const schema = z.object({
+        paymentMethod: z.string().optional(),
+        paymentReference: z.string().optional(),
+      });
+      const { paymentMethod, paymentReference } = schema.parse(req.body);
+
+      // Update bill status to paid
+      const updated = await storage.updateBill(billId, {
+        status: "paid",
+        paidAt: new Date(),
+        paymentMethod,
+        paymentReference,
+      });
+
+      // Credit provider's wallet
+      const wallet = await storage.getOrCreateWallet(bill.providerId);
+      const partnerAmount = parseFloat(bill.partnerAmount);
+      const newBalance = parseFloat(wallet.balance) + partnerAmount;
+      const newTotalEarnings = parseFloat(wallet.totalEarnings || "0") + partnerAmount;
+
+      await storage.updateWallet(bill.providerId, {
+        balance: newBalance.toString(),
+        totalEarnings: newTotalEarnings.toString(),
+      });
+
+      // Record transaction
+      await storage.createWalletTransaction({
+        walletId: wallet.id,
+        billId: bill.id,
+        type: "credit",
+        amount: partnerAmount.toString(),
+        description: `Payment received for Lead #${bill.leadId}`,
+        balanceAfter: newBalance.toString(),
+      });
+
+      res.json(updated);
+    } catch (err: any) {
+      console.error("[BILLS] Mark paid error:", err);
+      res.status(500).json({ message: "Failed to mark bill as paid" });
+    }
+  });
+
+  // Provider gets their wallet
+  app.get("/api/wallet", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    if (!provider) {
+      return res.status(403).json({ message: "Only providers have wallets" });
+    }
+
+    try {
+      const wallet = await storage.getOrCreateWallet(provider.id);
+      const transactions = await storage.getWalletTransactions(wallet.id);
+      res.json({ wallet, transactions });
+    } catch (err: any) {
+      console.error("[WALLET] Get error:", err);
+      res.status(500).json({ message: "Failed to fetch wallet" });
+    }
+  });
+
+  // Provider requests payout
+  app.post("/api/wallet/payout", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    if (!provider) {
+      return res.status(403).json({ message: "Only providers can request payouts" });
+    }
+
+    try {
+      const schema = z.object({
+        amount: z.string(),
+        paymentMethod: z.enum(["bank_transfer", "upi"]),
+        bankAccountName: z.string().optional(),
+        bankAccountNumber: z.string().optional(),
+        bankIfsc: z.string().optional(),
+        upiId: z.string().optional(),
+      });
+      const data = schema.parse(req.body);
+
+      const wallet = await storage.getOrCreateWallet(provider.id);
+      const requestedAmount = parseFloat(data.amount);
+      const currentBalance = parseFloat(wallet.balance);
+
+      if (requestedAmount <= 0) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+
+      if (requestedAmount > currentBalance) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+
+      // Create payout request
+      const payout = await storage.createPayoutRequest({
+        walletId: wallet.id,
+        providerId: provider.id,
+        amount: data.amount,
+        paymentMethod: data.paymentMethod,
+        bankAccountName: data.bankAccountName,
+        bankAccountNumber: data.bankAccountNumber,
+        bankIfsc: data.bankIfsc,
+        upiId: data.upiId,
+        status: "pending",
+      });
+
+      // Move amount to pending balance
+      const newBalance = currentBalance - requestedAmount;
+      const newPendingBalance = parseFloat(wallet.pendingBalance || "0") + requestedAmount;
+
+      await storage.updateWallet(provider.id, {
+        balance: newBalance.toString(),
+        pendingBalance: newPendingBalance.toString(),
+      });
+
+      // Record transaction
+      await storage.createWalletTransaction({
+        walletId: wallet.id,
+        payoutRequestId: payout.id,
+        type: "withdrawal_pending",
+        amount: data.amount,
+        description: "Payout requested",
+        balanceAfter: newBalance.toString(),
+      });
+
+      res.json(payout);
+    } catch (err: any) {
+      console.error("[WALLET] Payout request error:", err);
+      res.status(400).json({ message: err.message || "Failed to request payout" });
+    }
+  });
+
+  // Admin gets all payout requests
+  app.get("/api/admin/payouts", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    try {
+      const status = req.query.status as string | undefined;
+      const payouts = await storage.getPayoutRequests({ status });
+      res.json(payouts);
+    } catch (err: any) {
+      console.error("[PAYOUTS] List error:", err);
+      res.status(500).json({ message: "Failed to fetch payout requests" });
+    }
+  });
+
+  // Admin processes payout (approve/reject)
+  app.patch("/api/admin/payouts/:id", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    const payoutId = parseInt(req.params.id);
+    const payout = await storage.getPayoutRequest(payoutId);
+    if (!payout) {
+      return res.status(404).json({ message: "Payout request not found" });
+    }
+
+    if (payout.status !== "pending") {
+      return res.status(400).json({ message: "Payout is not in pending status" });
+    }
+
+    try {
+      const schema = z.object({
+        action: z.enum(["approve", "reject"]),
+        transactionReference: z.string().optional(),
+        rejectionReason: z.string().optional(),
+      });
+      const { action, transactionReference, rejectionReason } = schema.parse(req.body);
+
+      const wallet = await storage.getWallet(payout.providerId);
+      if (!wallet) {
+        return res.status(500).json({ message: "Wallet not found" });
+      }
+
+      const payoutAmount = parseFloat(payout.amount);
+
+      if (action === "approve") {
+        // Complete the payout
+        await storage.updatePayoutRequest(payoutId, {
+          status: "completed",
+          processedBy: userData.id,
+          processedAt: new Date(),
+          transactionReference,
+        });
+
+        // Update wallet
+        const newPendingBalance = parseFloat(wallet.pendingBalance || "0") - payoutAmount;
+        const newTotalWithdrawn = parseFloat(wallet.totalWithdrawn || "0") + payoutAmount;
+
+        await storage.updateWallet(payout.providerId, {
+          pendingBalance: newPendingBalance.toString(),
+          totalWithdrawn: newTotalWithdrawn.toString(),
+        });
+
+        // Record transaction
+        await storage.createWalletTransaction({
+          walletId: wallet.id,
+          payoutRequestId: payout.id,
+          type: "withdrawal_completed",
+          amount: payout.amount,
+          description: `Payout completed - Ref: ${transactionReference || "N/A"}`,
+          balanceAfter: wallet.balance,
+        });
+
+        res.json({ success: true, message: "Payout approved and processed" });
+      } else {
+        // Reject and refund to balance
+        await storage.updatePayoutRequest(payoutId, {
+          status: "rejected",
+          processedBy: userData.id,
+          processedAt: new Date(),
+          rejectionReason,
+        });
+
+        // Return to balance
+        const newBalance = parseFloat(wallet.balance) + payoutAmount;
+        const newPendingBalance = parseFloat(wallet.pendingBalance || "0") - payoutAmount;
+
+        await storage.updateWallet(payout.providerId, {
+          balance: newBalance.toString(),
+          pendingBalance: newPendingBalance.toString(),
+        });
+
+        // Record transaction
+        await storage.createWalletTransaction({
+          walletId: wallet.id,
+          payoutRequestId: payout.id,
+          type: "withdrawal_rejected",
+          amount: payout.amount,
+          description: `Payout rejected: ${rejectionReason || "No reason provided"}`,
+          balanceAfter: newBalance.toString(),
+        });
+
+        res.json({ success: true, message: "Payout rejected" });
+      }
+    } catch (err: any) {
+      console.error("[PAYOUTS] Process error:", err);
+      res.status(400).json({ message: err.message || "Failed to process payout" });
+    }
+  });
+
   // Start email ingestion scheduler (auto-sync every 15 minutes)
   startEmailIngestionScheduler();
 
