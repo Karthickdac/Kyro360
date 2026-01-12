@@ -11,9 +11,34 @@ import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { User, Briefcase, Loader2, Save, Lock } from "lucide-react";
+import { User, Briefcase, Loader2, Save, Lock, CreditCard, Calendar, AlertCircle, CheckCircle2 } from "lucide-react";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 import type { Provider } from "@shared/schema";
+import { Badge } from "@/components/ui/badge";
+import { format } from "date-fns";
+
+interface SubscriptionStatusData {
+  hasActiveSubscription: boolean;
+  subscription: {
+    id: number;
+    status: string;
+    startDate: string;
+    endDate: string;
+    plan: {
+      id: number;
+      name: string;
+      description: string | null;
+      priceInr: string;
+      billingPeriod: string;
+      durationDays: number;
+      leadLimit: number | null;
+      messageAccess: boolean | null;
+    };
+  } | null;
+  canAccessLeads: boolean;
+  canAccessMessages: boolean;
+  leadLimit: number | null;
+}
 
 const SERVICE_TYPE_OPTIONS = [
   { value: "residential", label: "Residential" },
@@ -56,6 +81,11 @@ export default function ProviderProfile() {
 
   const { data: provider, isLoading } = useQuery<Provider>({
     queryKey: ["/api/providers/me"],
+    enabled: !!user,
+  });
+
+  const { data: subscriptionStatus } = useQuery<SubscriptionStatusData>({
+    queryKey: ["/api/provider/subscription/status"],
     enabled: !!user,
   });
 
@@ -167,6 +197,84 @@ export default function ProviderProfile() {
           <h1 className="text-2xl font-bold">My Profile</h1>
           <p className="text-muted-foreground">Manage your provider profile</p>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CreditCard className="w-5 h-5" />
+              Current Subscription
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {subscriptionStatus?.hasActiveSubscription && subscriptionStatus.subscription ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold" data-testid="text-plan-name">
+                      {subscriptionStatus.subscription.plan.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {subscriptionStatus.subscription.plan.description}
+                    </p>
+                  </div>
+                  <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                    <CheckCircle2 className="w-3 h-3 mr-1" />
+                    Active
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-xs text-muted-foreground">Start Date</p>
+                      <p className="font-medium" data-testid="text-subscription-start">
+                        {format(new Date(subscriptionStatus.subscription.startDate), "dd MMM yyyy")}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-xs text-muted-foreground">Valid Until</p>
+                      <p className="font-medium" data-testid="text-subscription-end">
+                        {format(new Date(subscriptionStatus.subscription.endDate), "dd MMM yyyy")}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-4 text-sm">
+                  <div className="flex items-center gap-1">
+                    <span className="text-muted-foreground">Price:</span>
+                    <span className="font-medium">₹{parseFloat(subscriptionStatus.subscription.plan.priceInr).toLocaleString("en-IN")}</span>
+                    <span className="text-muted-foreground">/ {subscriptionStatus.subscription.plan.billingPeriod}</span>
+                  </div>
+                  {subscriptionStatus.leadLimit && (
+                    <div className="flex items-center gap-1">
+                      <span className="text-muted-foreground">Lead Limit:</span>
+                      <span className="font-medium">{subscriptionStatus.leadLimit} leads</span>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-1">
+                    <span className="text-muted-foreground">Message Access:</span>
+                    <span className="font-medium">{subscriptionStatus.canAccessMessages ? "Yes" : "No"}</span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 p-4 bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-900 rounded-lg">
+                <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
+                <div>
+                  <p className="font-medium text-yellow-700 dark:text-yellow-400">No Active Subscription</p>
+                  <p className="text-sm text-yellow-600 dark:text-yellow-500">
+                    Contact admin to activate your subscription to access leads and messages.
+                  </p>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>
