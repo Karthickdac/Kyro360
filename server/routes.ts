@@ -2684,6 +2684,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       
       const pdfBuffer = await generateQuotationPdf({
         quotationNumber: quotation.quotationNumber,
+        customerType: quotation.customerType,
         customerName: quotation.customerName,
         customerPhone: quotation.customerPhone,
         customerEmail: quotation.customerEmail,
