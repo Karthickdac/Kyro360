@@ -2,7 +2,7 @@ import { db } from "./db";
 import {
   users, providers, services, leads, leadActivities, products, orders, orderItems, providerReviews, conversations, messages,
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
-  quotations, quotationItems,
+  quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
@@ -11,7 +11,9 @@ import {
   type Nvr, type InsertNvr, type NvrIssue, type InsertNvrIssue, type Notification, type InsertNotification,
   type PushSubscription, type InsertPushSubscription,
   type LeadActivity, type InsertLeadActivity,
-  type Quotation, type InsertQuotation, type QuotationItem, type InsertQuotationItem
+  type Quotation, type InsertQuotation, type QuotationItem, type InsertQuotationItem,
+  type Bill, type InsertBill, type Wallet, type InsertWallet, type WalletTransaction, type InsertWalletTransaction,
+  type PayoutRequest, type InsertPayoutRequest
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray } from "drizzle-orm";
@@ -155,6 +157,26 @@ export interface IStorage {
   updateQuotation(id: number, updates: Partial<Quotation>, items?: InsertQuotationItem[]): Promise<Quotation & { items: QuotationItem[] }>;
   deleteQuotation(id: number): Promise<void>;
   generateQuotationNumber(providerId: number): Promise<string>;
+
+  // Bills
+  getBills(filters?: { providerId?: number; customerId?: string; leadId?: number; status?: string }): Promise<(Bill & { providerName?: string; customerName?: string; customerPhone?: string })[]>;
+  getBill(id: number): Promise<(Bill & { providerName?: string; customerName?: string; customerPhone?: string }) | undefined>;
+  getBillByLead(leadId: number): Promise<Bill | undefined>;
+  createBill(bill: InsertBill): Promise<Bill>;
+  updateBill(id: number, updates: Partial<Bill>): Promise<Bill>;
+
+  // Wallets
+  getWallet(providerId: number): Promise<Wallet | undefined>;
+  getOrCreateWallet(providerId: number): Promise<Wallet>;
+  updateWallet(providerId: number, updates: Partial<Wallet>): Promise<Wallet>;
+  getWalletTransactions(walletId: number): Promise<WalletTransaction[]>;
+  createWalletTransaction(transaction: InsertWalletTransaction): Promise<WalletTransaction>;
+
+  // Payout Requests
+  getPayoutRequests(filters?: { providerId?: number; status?: string }): Promise<(PayoutRequest & { providerName?: string })[]>;
+  getPayoutRequest(id: number): Promise<PayoutRequest | undefined>;
+  createPayoutRequest(request: InsertPayoutRequest): Promise<PayoutRequest>;
+  updatePayoutRequest(id: number, updates: Partial<PayoutRequest>): Promise<PayoutRequest>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1460,6 +1482,157 @@ export class DatabaseStorage implements IStorage {
     const num = (Number(countResult?.count) || 0) + 1;
     const year = new Date().getFullYear().toString().slice(-2);
     return `QT${year}${String(providerId).padStart(3, "0")}${String(num).padStart(4, "0")}`;
+  }
+
+  // Bills
+  async getBills(filters?: { providerId?: number; customerId?: string; leadId?: number; status?: string }): Promise<(Bill & { providerName?: string; customerName?: string; customerPhone?: string })[]> {
+    const conditions = [];
+    if (filters?.providerId) conditions.push(eq(bills.providerId, filters.providerId));
+    if (filters?.customerId) conditions.push(eq(bills.customerId, filters.customerId));
+    if (filters?.leadId) conditions.push(eq(bills.leadId, filters.leadId));
+    if (filters?.status) conditions.push(eq(bills.status, filters.status));
+
+    const result = await db
+      .select({
+        bill: bills,
+        providerName: providers.shopName,
+        customerName: users.firstName,
+        customerPhone: users.phoneNumber,
+      })
+      .from(bills)
+      .leftJoin(providers, eq(bills.providerId, providers.id))
+      .leftJoin(users, eq(bills.customerId, users.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(bills.createdAt));
+
+    return result.map(r => ({
+      ...r.bill,
+      providerName: r.providerName || undefined,
+      customerName: r.customerName || undefined,
+      customerPhone: r.customerPhone || undefined,
+    }));
+  }
+
+  async getBill(id: number): Promise<(Bill & { providerName?: string; customerName?: string; customerPhone?: string }) | undefined> {
+    const [result] = await db
+      .select({
+        bill: bills,
+        providerName: providers.shopName,
+        customerName: users.firstName,
+        customerPhone: users.phoneNumber,
+      })
+      .from(bills)
+      .leftJoin(providers, eq(bills.providerId, providers.id))
+      .leftJoin(users, eq(bills.customerId, users.id))
+      .where(eq(bills.id, id));
+
+    if (!result) return undefined;
+    return {
+      ...result.bill,
+      providerName: result.providerName || undefined,
+      customerName: result.customerName || undefined,
+      customerPhone: result.customerPhone || undefined,
+    };
+  }
+
+  async getBillByLead(leadId: number): Promise<Bill | undefined> {
+    const [bill] = await db.select().from(bills).where(eq(bills.leadId, leadId));
+    return bill;
+  }
+
+  async createBill(bill: InsertBill): Promise<Bill> {
+    const [newBill] = await db.insert(bills).values(bill).returning();
+    return newBill;
+  }
+
+  async updateBill(id: number, updates: Partial<Bill>): Promise<Bill> {
+    const [updated] = await db
+      .update(bills)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(bills.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Wallets
+  async getWallet(providerId: number): Promise<Wallet | undefined> {
+    const [wallet] = await db.select().from(wallets).where(eq(wallets.providerId, providerId));
+    return wallet;
+  }
+
+  async getOrCreateWallet(providerId: number): Promise<Wallet> {
+    let wallet = await this.getWallet(providerId);
+    if (!wallet) {
+      const [newWallet] = await db
+        .insert(wallets)
+        .values({ providerId, balance: "0", pendingBalance: "0", totalEarnings: "0", totalWithdrawn: "0" })
+        .returning();
+      wallet = newWallet;
+    }
+    return wallet;
+  }
+
+  async updateWallet(providerId: number, updates: Partial<Wallet>): Promise<Wallet> {
+    const [updated] = await db
+      .update(wallets)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(wallets.providerId, providerId))
+      .returning();
+    return updated;
+  }
+
+  async getWalletTransactions(walletId: number): Promise<WalletTransaction[]> {
+    return await db
+      .select()
+      .from(walletTransactions)
+      .where(eq(walletTransactions.walletId, walletId))
+      .orderBy(desc(walletTransactions.createdAt));
+  }
+
+  async createWalletTransaction(transaction: InsertWalletTransaction): Promise<WalletTransaction> {
+    const [newTransaction] = await db.insert(walletTransactions).values(transaction).returning();
+    return newTransaction;
+  }
+
+  // Payout Requests
+  async getPayoutRequests(filters?: { providerId?: number; status?: string }): Promise<(PayoutRequest & { providerName?: string })[]> {
+    const conditions = [];
+    if (filters?.providerId) conditions.push(eq(payoutRequests.providerId, filters.providerId));
+    if (filters?.status) conditions.push(eq(payoutRequests.status, filters.status));
+
+    const result = await db
+      .select({
+        payout: payoutRequests,
+        providerName: providers.shopName,
+      })
+      .from(payoutRequests)
+      .leftJoin(providers, eq(payoutRequests.providerId, providers.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(payoutRequests.createdAt));
+
+    return result.map(r => ({
+      ...r.payout,
+      providerName: r.providerName || undefined,
+    }));
+  }
+
+  async getPayoutRequest(id: number): Promise<PayoutRequest | undefined> {
+    const [request] = await db.select().from(payoutRequests).where(eq(payoutRequests.id, id));
+    return request;
+  }
+
+  async createPayoutRequest(request: InsertPayoutRequest): Promise<PayoutRequest> {
+    const [newRequest] = await db.insert(payoutRequests).values(request).returning();
+    return newRequest;
+  }
+
+  async updatePayoutRequest(id: number, updates: Partial<PayoutRequest>): Promise<PayoutRequest> {
+    const [updated] = await db
+      .update(payoutRequests)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(payoutRequests.id, id))
+      .returning();
+    return updated;
   }
 }
 
