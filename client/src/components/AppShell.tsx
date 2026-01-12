@@ -71,7 +71,7 @@ const adminNav: NavItem[] = [
   { label: "NVRs", href: "/admin/nvrs", icon: <HardDrive className="w-4 h-4" /> },
   { label: "NVR Issues", href: "/admin/nvr-issues", icon: <AlertTriangle className="w-4 h-4" /> },
   { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" /> },
-  { label: "Payment Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" /> },
+  { label: "Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" /> },
 ];
 
 function NotificationBell({ unreadCount, isMobile = false }: { unreadCount: number; isMobile?: boolean }) {
