@@ -493,8 +493,407 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       providerId, 
       status: "assigned",
       reassignmentReason: reason,
-      reassignedAt: new Date()
+      reassignedAt: new Date(),
+      updatedAt: new Date()
     });
+    
+    // Log activity
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "reassignment",
+      previousValue: existingLead.providerId?.toString(),
+      newValue: providerId.toString(),
+      notes: reason,
+    });
+    
+    res.json(lead);
+  });
+
+  // Lead Activities
+  app.get("/api/leads/:id/activities", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const activities = await storage.getLeadActivities(Number(req.params.id));
+    res.json(activities);
+  });
+
+  app.post("/api/leads/:id/activities", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const schema = z.object({
+      activityType: z.string(),
+      notes: z.string().optional(),
+      isInternal: z.boolean().optional(),
+    });
+    const data = schema.parse(req.body);
+    
+    const activity = await storage.createLeadActivity({
+      leadId: Number(req.params.id),
+      userId,
+      activityType: data.activityType,
+      notes: data.notes,
+      isInternal: data.isInternal,
+    });
+    res.status(201).json(activity);
+  });
+
+  // Update lead priority
+  app.patch("/api/leads/:id/priority", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const { priority } = z.object({ priority: z.enum(["urgent", "high", "normal", "low"]) }).parse(req.body);
+    const leadId = Number(req.params.id);
+    const existingLead = await storage.getLead(leadId);
+    if (!existingLead) return res.status(404).json({ message: "Lead not found" });
+    
+    const lead = await storage.updateLead(leadId, { priority, updatedAt: new Date() });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "priority_change",
+      previousValue: existingLead.priority,
+      newValue: priority,
+    });
+    
+    res.json(lead);
+  });
+
+  // Schedule site visit
+  app.patch("/api/leads/:id/schedule-visit", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const schema = z.object({
+      siteVisitScheduledAt: z.string(),
+      notes: z.string().optional(),
+    });
+    const data = schema.parse(req.body);
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.updateLead(leadId, {
+      siteVisitScheduledAt: new Date(data.siteVisitScheduledAt),
+      status: "site_visit_scheduled",
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "site_visit_scheduled",
+      newValue: data.siteVisitScheduledAt,
+      notes: data.notes,
+    });
+    
+    res.json(lead);
+  });
+
+  // Complete site visit
+  app.patch("/api/leads/:id/complete-visit", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const schema = z.object({
+      notes: z.string().optional(),
+    });
+    const data = schema.parse(req.body);
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.updateLead(leadId, {
+      siteVisitCompletedAt: new Date(),
+      status: "site_visit_done",
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "site_visit_completed",
+      notes: data.notes,
+    });
+    
+    res.json(lead);
+  });
+
+  // Send quotation
+  app.patch("/api/leads/:id/quotation", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const schema = z.object({
+      quotationAmount: z.number().positive(),
+      quotationNotes: z.string().optional(),
+      estimatedCompletionDate: z.string().optional(),
+    });
+    const data = schema.parse(req.body);
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.updateLead(leadId, {
+      quotationAmount: data.quotationAmount.toString(),
+      quotationNotes: data.quotationNotes,
+      quotationSentAt: new Date(),
+      estimatedCompletionDate: data.estimatedCompletionDate ? new Date(data.estimatedCompletionDate) : undefined,
+      status: "quotation_sent",
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "quotation_sent",
+      newValue: data.quotationAmount.toString(),
+      notes: data.quotationNotes,
+    });
+    
+    res.json(lead);
+  });
+
+  // Approve quotation (admin/customer)
+  app.patch("/api/leads/:id/approve-quotation", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.updateLead(leadId, {
+      quotationApprovedAt: new Date(),
+      status: "quotation_approved",
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "quotation_approved",
+    });
+    
+    res.json(lead);
+  });
+
+  // Start work
+  app.patch("/api/leads/:id/start-work", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.updateLead(leadId, {
+      status: "work_in_progress",
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "work_started",
+    });
+    
+    res.json(lead);
+  });
+
+  // Complete work
+  app.patch("/api/leads/:id/complete-work", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const schema = z.object({
+      notes: z.string().optional(),
+    });
+    const data = schema.parse(req.body);
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.updateLead(leadId, {
+      actualCompletionDate: new Date(),
+      status: "work_completed",
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "work_completed",
+      notes: data.notes,
+    });
+    
+    res.json(lead);
+  });
+
+  // Request payment
+  app.patch("/api/leads/:id/request-payment", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const schema = z.object({
+      paymentAmount: z.number().positive(),
+    });
+    const data = schema.parse(req.body);
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.updateLead(leadId, {
+      paymentAmount: data.paymentAmount.toString(),
+      status: "payment_pending",
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "payment_requested",
+      newValue: data.paymentAmount.toString(),
+    });
+    
+    res.json(lead);
+  });
+
+  // Collect payment
+  app.patch("/api/leads/:id/collect-payment", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const schema = z.object({
+      paymentMethod: z.string(),
+      notes: z.string().optional(),
+    });
+    const data = schema.parse(req.body);
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.updateLead(leadId, {
+      paymentMethod: data.paymentMethod,
+      paymentCollectedAt: new Date(),
+      status: "payment_collected",
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "payment_collected",
+      newValue: data.paymentMethod,
+      notes: data.notes,
+    });
+    
+    res.json(lead);
+  });
+
+  // Request satisfaction code (sends to customer via WhatsApp)
+  app.post("/api/leads/:id/request-satisfaction-code", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.getLead(leadId);
+    if (!lead) return res.status(404).json({ message: "Lead not found" });
+    
+    const customer = await storage.getUser(lead.customerId);
+    if (!customer?.phoneNumber) return res.status(400).json({ message: "Customer phone number not found" });
+    
+    // Generate 6-digit code
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    
+    await storage.updateLead(leadId, {
+      satisfactionCode: code,
+      satisfactionCodeSentAt: new Date(),
+      updatedAt: new Date(),
+    });
+    
+    // Send code via WhatsApp
+    const { sendWhatsAppMessage } = await import("./services/whatsapp");
+    await sendWhatsAppMessage(
+      customer.phoneNumber,
+      `Your satisfaction code for Lead #${leadId} is: ${code}. Please share this code with the service provider once you are satisfied with the work completed.`
+    );
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "satisfaction_code_sent",
+      notes: "Satisfaction code sent to customer via WhatsApp",
+    });
+    
+    res.json({ success: true, message: "Satisfaction code sent to customer" });
+  });
+
+  // Verify satisfaction code and close lead
+  app.post("/api/leads/:id/verify-satisfaction-code", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const schema = z.object({
+      code: z.string().length(6),
+      customerRating: z.number().min(1).max(5).optional(),
+      customerFeedback: z.string().optional(),
+    });
+    const data = schema.parse(req.body);
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.getLead(leadId);
+    if (!lead) return res.status(404).json({ message: "Lead not found" });
+    
+    if (lead.satisfactionCode !== data.code) {
+      return res.status(400).json({ message: "Invalid satisfaction code" });
+    }
+    
+    const updatedLead = await storage.updateLead(leadId, {
+      satisfactionCodeVerifiedAt: new Date(),
+      customerRating: data.customerRating,
+      customerFeedback: data.customerFeedback,
+      status: "closed",
+      closedAt: new Date(),
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "lead_closed",
+      notes: `Customer rating: ${data.customerRating || "N/A"}. Feedback: ${data.customerFeedback || "None"}`,
+    });
+    
+    res.json(updatedLead);
+  });
+
+  // Update lead workflow status (generic)
+  app.patch("/api/leads/:id/workflow-status", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const schema = z.object({
+      status: z.string(),
+      notes: z.string().optional(),
+    });
+    const data = schema.parse(req.body);
+    const leadId = Number(req.params.id);
+    
+    const existingLead = await storage.getLead(leadId);
+    if (!existingLead) return res.status(404).json({ message: "Lead not found" });
+    
+    const lead = await storage.updateLead(leadId, {
+      status: data.status,
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "status_change",
+      previousValue: existingLead.status,
+      newValue: data.status,
+      notes: data.notes,
+    });
+    
     res.json(lead);
   });
 

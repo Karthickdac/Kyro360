@@ -1,6 +1,6 @@
 import { db } from "./db";
 import {
-  users, providers, services, leads, products, orders, orderItems, providerReviews, conversations, messages,
+  users, providers, services, leads, leadActivities, products, orders, orderItems, providerReviews, conversations, messages,
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
@@ -8,7 +8,8 @@ import {
   type ProductCategory, type ProductBrand, type CartItem,
   type SubscriptionPlan, type InsertSubscriptionPlan, type PartnerSubscription, type InsertPartnerSubscription,
   type Nvr, type InsertNvr, type NvrIssue, type InsertNvrIssue, type Notification, type InsertNotification,
-  type PushSubscription, type InsertPushSubscription
+  type PushSubscription, type InsertPushSubscription,
+  type LeadActivity, type InsertLeadActivity
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray } from "drizzle-orm";
@@ -42,6 +43,10 @@ export interface IStorage {
   updateLead(id: number, updates: Partial<Lead>): Promise<Lead>;
   createLeadFromCall(customerId: string, providerId: number, description: string): Promise<Lead>;
   getLeadsWithDetails(): Promise<(Lead & { customerName?: string; customerPhone?: string; customerCity?: string; providerName?: string; providerPhone?: string })[]>;
+  
+  // Lead Activities
+  getLeadActivities(leadId: number): Promise<(LeadActivity & { userName?: string })[]>;
+  createLeadActivity(activity: InsertLeadActivity): Promise<LeadActivity>;
 
   // Reviews
   getProviderReviews(providerId: number): Promise<(ProviderReview & { customerName: string })[]>;
@@ -325,6 +330,26 @@ export class DatabaseStorage implements IStorage {
     }));
 
     return result;
+  }
+
+  async getLeadActivities(leadId: number): Promise<(LeadActivity & { userName?: string })[]> {
+    const activities = await db.select().from(leadActivities).where(eq(leadActivities.leadId, leadId)).orderBy(desc(leadActivities.createdAt));
+    
+    const result = await Promise.all(activities.map(async (activity) => {
+      let userName: string | undefined;
+      if (activity.userId) {
+        const user = await this.getUser(activity.userId);
+        userName = user?.fullName || user?.username || undefined;
+      }
+      return { ...activity, userName };
+    }));
+    
+    return result;
+  }
+
+  async createLeadActivity(activity: InsertLeadActivity): Promise<LeadActivity> {
+    const [newActivity] = await db.insert(leadActivities).values(activity).returning();
+    return newActivity;
   }
 
   async getProviderReviews(providerId: number): Promise<(ProviderReview & { customerName: string })[]> {
