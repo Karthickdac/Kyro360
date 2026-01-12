@@ -59,6 +59,20 @@ export default function CustomerRequests() {
     },
   });
 
+  const approveQuotation = useMutation({
+    mutationFn: async (leadId: number) => {
+      await apiRequest("PATCH", `/api/leads/${leadId}/approve-quotation`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leads/my"] });
+      toast({ title: "Quotation approved! Work will begin soon." });
+      setSelectedLead(null);
+    },
+    onError: () => {
+      toast({ variant: "destructive", title: "Failed to approve quotation" });
+    },
+  });
+
   const statusColors: Record<string, string> = {
     new: "bg-blue-100 text-blue-700",
     assigned: "bg-yellow-100 text-yellow-700",
@@ -248,7 +262,7 @@ export default function CustomerRequests() {
                 )}
 
                 {selectedLead.quotationAmount && (
-                  <div className="border rounded-md p-3 space-y-2">
+                  <div className="border rounded-md p-3 space-y-3">
                     <h4 className="font-medium flex items-center gap-2">
                       <IndianRupee className="w-4 h-4" />
                       Quotation
@@ -262,11 +276,30 @@ export default function CustomerRequests() {
                         Sent: {format(new Date(selectedLead.quotationSentAt), "PPp")}
                       </p>
                     )}
-                    {selectedLead.quotationApprovedAt && (
+                    {selectedLead.quotationApprovedAt ? (
                       <p className="text-sm text-green-600 flex items-center gap-1">
                         <CheckCircle className="w-3 h-3" />
                         Approved: {format(new Date(selectedLead.quotationApprovedAt), "PPp")}
                       </p>
+                    ) : selectedLead.status === "quotation_sent" && (
+                      <div className="pt-2 border-t">
+                        <p className="text-sm text-muted-foreground mb-2">
+                          Please review the quotation above. If you're satisfied, approve it to proceed with the work.
+                        </p>
+                        <Button
+                          onClick={() => approveQuotation.mutate(selectedLead.id)}
+                          disabled={approveQuotation.isPending}
+                          className="w-full"
+                          data-testid="button-approve-quotation"
+                        >
+                          {approveQuotation.isPending ? (
+                            <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                          ) : (
+                            <CheckCircle className="w-4 h-4 mr-2" />
+                          )}
+                          Approve Quotation
+                        </Button>
+                      </div>
                     )}
                   </div>
                 )}
