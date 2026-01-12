@@ -39,13 +39,53 @@ export const leads = pgTable("leads", {
   id: serial("id").primaryKey(),
   customerId: varchar("customer_id").references(() => users.id).notNull(),
   providerId: integer("provider_id").references(() => providers.id),
-  status: text("status").notNull().default("new"), // new, assigned, in_progress, completed
+  status: text("status").notNull().default("new"), // new, assigned, site_visit_scheduled, site_visit_done, quotation_sent, quotation_approved, work_in_progress, work_completed, payment_pending, payment_collected, closed, cancelled
   source: text("source").default("web"), // web, call, manual
   description: text("description").notNull(),
+  priority: text("priority").notNull().default("normal"), // urgent, high, normal, low
+  
+  // Scheduling
+  siteVisitScheduledAt: timestamp("site_visit_scheduled_at"),
+  siteVisitCompletedAt: timestamp("site_visit_completed_at"),
+  estimatedCompletionDate: timestamp("estimated_completion_date"),
+  actualCompletionDate: timestamp("actual_completion_date"),
+  
+  // Quotation
+  quotationAmount: numeric("quotation_amount"),
+  quotationNotes: text("quotation_notes"),
+  quotationSentAt: timestamp("quotation_sent_at"),
+  quotationApprovedAt: timestamp("quotation_approved_at"),
+  
+  // Payment
+  paymentAmount: numeric("payment_amount"),
+  paymentMethod: text("payment_method"),
+  paymentCollectedAt: timestamp("payment_collected_at"),
+  
+  // Customer satisfaction code for closure
+  satisfactionCode: varchar("satisfaction_code", { length: 6 }),
+  satisfactionCodeSentAt: timestamp("satisfaction_code_sent_at"),
+  satisfactionCodeVerifiedAt: timestamp("satisfaction_code_verified_at"),
+  customerRating: integer("customer_rating"), // 1-5 stars
+  customerFeedback: text("customer_feedback"),
+  
   assignedAt: timestamp("assigned_at"),
   reassignedAt: timestamp("reassigned_at"),
   reassignmentReason: text("reassignment_reason"),
   previousProviderId: integer("previous_provider_id").references(() => providers.id),
+  closedAt: timestamp("closed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const leadActivities = pgTable("lead_activities", {
+  id: serial("id").primaryKey(),
+  leadId: integer("lead_id").references(() => leads.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  activityType: text("activity_type").notNull(), // status_change, note, site_visit, quotation, payment, call, message
+  previousValue: text("previous_value"),
+  newValue: text("new_value"),
+  notes: text("notes"),
+  isInternal: boolean("is_internal").default(false), // internal notes not visible to customer
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -287,7 +327,7 @@ export const providerReviewsRelations = relations(providerReviews, ({ one }) => 
   }),
 }));
 
-export const leadsRelations = relations(leads, ({ one }) => ({
+export const leadsRelations = relations(leads, ({ one, many }) => ({
   customer: one(users, {
     fields: [leads.customerId],
     references: [users.id],
@@ -295,6 +335,18 @@ export const leadsRelations = relations(leads, ({ one }) => ({
   provider: one(providers, {
     fields: [leads.providerId],
     references: [providers.id],
+  }),
+  activities: many(leadActivities),
+}));
+
+export const leadActivitiesRelations = relations(leadActivities, ({ one }) => ({
+  lead: one(leads, {
+    fields: [leadActivities.leadId],
+    references: [leads.id],
+  }),
+  user: one(users, {
+    fields: [leadActivities.userId],
+    references: [users.id],
   }),
 }));
 
@@ -359,7 +411,8 @@ export const partnerSubscriptionsRelations = relations(partnerSubscriptions, ({ 
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProviderSchema = createInsertSchema(providers).omit({ id: true });
 export const insertServiceSchema = createInsertSchema(services).omit({ id: true });
-export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true, status: true, providerId: true, source: true, assignedAt: true });
+export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true, updatedAt: true, status: true, providerId: true, source: true, assignedAt: true });
+export const insertLeadActivitySchema = createInsertSchema(leadActivities).omit({ id: true, createdAt: true });
 export const insertProductSchema = createInsertSchema(products).omit({ id: true });
 export const insertCartItemSchema = createInsertSchema(cartItems).omit({ id: true, createdAt: true });
 export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true });
@@ -412,3 +465,5 @@ export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type PushSubscription = typeof pushSubscriptions.$inferSelect;
 export type InsertPushSubscription = z.infer<typeof insertPushSubscriptionSchema>;
+export type LeadActivity = typeof leadActivities.$inferSelect;
+export type InsertLeadActivity = z.infer<typeof insertLeadActivitySchema>;
