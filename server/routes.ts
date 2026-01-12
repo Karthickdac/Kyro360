@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
@@ -13,6 +13,42 @@ import fs from "fs";
 import { runEmailIngestion, startEmailIngestionScheduler, startEmailCleanupScheduler } from "./services/emailIngestion";
 import { generateQuotationPdf } from "./services/quotationPdf";
 import { sendWhatsAppMessage } from "./services/whatsapp";
+import { ADMIN_PERMISSIONS } from "@shared/schema";
+
+// Permission check helper for admin routes
+async function checkPermission(userId: string, requiredPermission: string): Promise<boolean> {
+  const permissions = await storage.getUserPermissions(userId);
+  // Super admins have all permissions
+  const userRole = await storage.getUserAdminRole(userId);
+  if (userRole?.role.name === "super_admin") return true;
+  return permissions.includes(requiredPermission);
+}
+
+// Middleware factory for permission-based authorization
+function requirePermission(...permissions: string[]) {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const user = (req as any).user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    const dbUser = await storage.getUser(user.claims.sub);
+    if (!dbUser || dbUser.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+    
+    // Check if user has any of the required permissions
+    const hasPermission = await Promise.all(
+      permissions.map(p => checkPermission(user.claims.sub, p))
+    );
+    
+    if (!hasPermission.some(p => p)) {
+      return res.status(403).json({ message: "Insufficient permissions" });
+    }
+    
+    next();
+  };
+}
 
 const uploadsDir = path.join(process.cwd(), "uploads", "aadhaar");
 if (!fs.existsSync(uploadsDir)) {
@@ -4028,6 +4064,187 @@ _Powered by Kyro 360_`;
       console.error("[PAYMENT] Verify error:", err);
       res.status(400).json({ message: err.message || "Payment verification failed" });
     }
+  });
+
+  // ========== ADMIN RBAC ROUTES ==========
+
+  // Get current admin user's permissions
+  app.get("/api/admin/me/permissions", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const dbUser = await storage.getUser(user.claims.sub);
+    if (!dbUser || dbUser.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    const userRole = await storage.getUserAdminRole(user.claims.sub);
+    const permissions = await storage.getUserPermissions(user.claims.sub);
+    
+    res.json({
+      role: userRole?.role || null,
+      permissions,
+      isSuperAdmin: userRole?.role.name === "super_admin",
+    });
+  });
+
+  // Get all admin roles
+  app.get("/api/admin/roles", requirePermission(ADMIN_PERMISSIONS.ROLES_VIEW), async (req, res) => {
+    try {
+      const roles = await storage.getAdminRoles();
+      res.json(roles);
+    } catch (err: any) {
+      console.error("[RBAC] Get roles error:", err);
+      res.status(500).json({ message: "Failed to get roles" });
+    }
+  });
+
+  // Create admin role (super admin only)
+  app.post("/api/admin/roles", requirePermission(ADMIN_PERMISSIONS.ROLES_MANAGE), async (req, res) => {
+    try {
+      const schema = z.object({
+        name: z.string().min(1).max(50).regex(/^[a-z_]+$/),
+        displayName: z.string().min(1).max(100),
+        description: z.string().optional(),
+        permissions: z.array(z.string()),
+      });
+      const data = schema.parse(req.body);
+
+      const existing = await storage.getAdminRoleByName(data.name);
+      if (existing) {
+        return res.status(400).json({ message: "Role name already exists" });
+      }
+
+      const role = await storage.createAdminRole(data);
+      res.status(201).json(role);
+    } catch (err: any) {
+      console.error("[RBAC] Create role error:", err);
+      res.status(400).json({ message: err.message || "Failed to create role" });
+    }
+  });
+
+  // Update admin role (super admin only)
+  app.patch("/api/admin/roles/:id", requirePermission(ADMIN_PERMISSIONS.ROLES_MANAGE), async (req, res) => {
+    try {
+      const roleId = parseInt(req.params.id);
+      const role = await storage.getAdminRole(roleId);
+      
+      if (!role) {
+        return res.status(404).json({ message: "Role not found" });
+      }
+
+      if (role.isSystem && role.name === "super_admin") {
+        return res.status(400).json({ message: "Cannot modify super admin role" });
+      }
+
+      const schema = z.object({
+        displayName: z.string().min(1).max(100).optional(),
+        description: z.string().optional(),
+        permissions: z.array(z.string()).optional(),
+      });
+      const updates = schema.parse(req.body);
+
+      const updated = await storage.updateAdminRole(roleId, updates);
+      res.json(updated);
+    } catch (err: any) {
+      console.error("[RBAC] Update role error:", err);
+      res.status(400).json({ message: err.message || "Failed to update role" });
+    }
+  });
+
+  // Delete admin role (super admin only, non-system roles)
+  app.delete("/api/admin/roles/:id", requirePermission(ADMIN_PERMISSIONS.ROLES_MANAGE), async (req, res) => {
+    try {
+      const roleId = parseInt(req.params.id);
+      const role = await storage.getAdminRole(roleId);
+      
+      if (!role) {
+        return res.status(404).json({ message: "Role not found" });
+      }
+
+      if (role.isSystem) {
+        return res.status(400).json({ message: "Cannot delete system roles" });
+      }
+
+      await storage.deleteAdminRole(roleId);
+      res.json({ success: true });
+    } catch (err: any) {
+      console.error("[RBAC] Delete role error:", err);
+      res.status(500).json({ message: "Failed to delete role" });
+    }
+  });
+
+  // Get all admin users with their roles
+  app.get("/api/admin/users", requirePermission(ADMIN_PERMISSIONS.ROLES_VIEW), async (req, res) => {
+    try {
+      const adminUsers = await storage.getAdminUsersWithRoles();
+      res.json(adminUsers);
+    } catch (err: any) {
+      console.error("[RBAC] Get admin users error:", err);
+      res.status(500).json({ message: "Failed to get admin users" });
+    }
+  });
+
+  // Assign role to admin user (super admin only)
+  app.post("/api/admin/users/:userId/role", requirePermission(ADMIN_PERMISSIONS.ROLES_MANAGE), async (req, res) => {
+    const currentUser = req.user as any;
+    try {
+      const { userId } = req.params;
+      const schema = z.object({
+        adminRoleId: z.number(),
+      });
+      const { adminRoleId } = schema.parse(req.body);
+
+      const targetUser = await storage.getUser(userId);
+      if (!targetUser || targetUser.role !== "admin") {
+        return res.status(404).json({ message: "Admin user not found" });
+      }
+
+      const role = await storage.getAdminRole(adminRoleId);
+      if (!role) {
+        return res.status(404).json({ message: "Role not found" });
+      }
+
+      // Prevent removing super_admin from yourself
+      if (targetUser.id === currentUser.claims.sub) {
+        const currentRole = await storage.getUserAdminRole(currentUser.claims.sub);
+        if (currentRole?.role.name === "super_admin" && role.name !== "super_admin") {
+          return res.status(400).json({ message: "Cannot remove super admin role from yourself" });
+        }
+      }
+
+      const assignment = await storage.assignAdminRole(userId, adminRoleId, currentUser.claims.sub);
+      res.json(assignment);
+    } catch (err: any) {
+      console.error("[RBAC] Assign role error:", err);
+      res.status(400).json({ message: err.message || "Failed to assign role" });
+    }
+  });
+
+  // Remove role from admin user (super admin only)
+  app.delete("/api/admin/users/:userId/role", requirePermission(ADMIN_PERMISSIONS.ROLES_MANAGE), async (req, res) => {
+    const currentUser = req.user as any;
+    try {
+      const { userId } = req.params;
+      
+      // Prevent removing role from yourself
+      if (userId === currentUser.claims.sub) {
+        return res.status(400).json({ message: "Cannot remove your own admin role" });
+      }
+
+      await storage.removeAdminRole(userId);
+      res.json({ success: true });
+    } catch (err: any) {
+      console.error("[RBAC] Remove role error:", err);
+      res.status(500).json({ message: "Failed to remove role" });
+    }
+  });
+
+  // Get available permissions
+  app.get("/api/admin/permissions", requirePermission(ADMIN_PERMISSIONS.ROLES_VIEW), async (_req, res) => {
+    res.json(ADMIN_PERMISSIONS);
   });
 
   // Start email ingestion scheduler (auto-sync every 15 minutes)
