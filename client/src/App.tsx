@@ -33,6 +33,7 @@ import ProviderNvrs from "@/pages/provider/ProviderNvrs";
 import ProviderNvrIssues from "@/pages/provider/ProviderNvrIssues";
 import ProviderWallet from "@/pages/provider/ProviderWallet";
 import ProviderBills from "@/pages/provider/ProviderBills";
+import ProviderLabourers from "@/pages/provider/ProviderLabourers";
 
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminLeads from "@/pages/admin/AdminLeads";
@@ -46,6 +47,7 @@ import AdminNvrs from "@/pages/admin/AdminNvrs";
 import AdminNvrIssues from "@/pages/admin/AdminNvrIssues";
 import AdminBilling from "@/pages/admin/AdminBilling";
 import AdminPaymentSettings from "@/pages/admin/AdminPaymentSettings";
+import AdminLabourApprovals from "@/pages/admin/AdminLabourApprovals";
 
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
@@ -151,6 +153,9 @@ function Router() {
       <Route path="/provider/bills">
         <ProtectedRoute component={ProviderBills} allowedRoles={["provider"]} />
       </Route>
+      <Route path="/provider/labourers">
+        <ProtectedRoute component={ProviderLabourers} allowedRoles={["provider"]} />
+      </Route>
 
       {/* Admin Routes */}
       <Route path="/admin">
@@ -188,6 +193,9 @@ function Router() {
       </Route>
       <Route path="/admin/payment-settings">
         <ProtectedRoute component={AdminPaymentSettings} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/labour-approvals">
+        <ProtectedRoute component={AdminLabourApprovals} allowedRoles={["admin"]} />
       </Route>
 
       {/* Cart & Checkout Routes */}

@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings } from "lucide-react";
+import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings } from "lucide-react";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
 import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
 import {
@@ -56,6 +56,7 @@ const providerNav: NavItem[] = [
   { label: "My Orders", href: "/provider/orders", icon: <ClipboardList className="w-4 h-4" /> },
   { label: "NVR Management", href: "/provider/nvrs", icon: <HardDrive className="w-4 h-4" /> },
   { label: "NVR Issues", href: "/provider/nvr-issues", icon: <AlertTriangle className="w-4 h-4" /> },
+  { label: "Workers", href: "/provider/labourers", icon: <Users className="w-4 h-4" /> },
   { label: "Messages", href: "/provider/messages", icon: <MessageCircle className="w-4 h-4" /> },
   { label: "Profile", href: "/provider/profile", icon: <User className="w-4 h-4" /> },
 ];
@@ -70,6 +71,7 @@ const adminNav: NavItem[] = [
   { label: "Billing", href: "/admin/billing", icon: <Receipt className="w-4 h-4" /> },
   { label: "NVRs", href: "/admin/nvrs", icon: <HardDrive className="w-4 h-4" /> },
   { label: "NVR Issues", href: "/admin/nvr-issues", icon: <AlertTriangle className="w-4 h-4" /> },
+  { label: "Worker Approvals", href: "/admin/labour-approvals", icon: <Users className="w-4 h-4" /> },
   { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" /> },
   { label: "Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" /> },
 ];

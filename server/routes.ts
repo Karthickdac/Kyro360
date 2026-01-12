@@ -7,9 +7,45 @@ import connectPg from "connect-pg-simple";
 import passport from "passport";
 import crypto from "crypto";
 import Razorpay from "razorpay";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
 import { runEmailIngestion, startEmailIngestionScheduler, startEmailCleanupScheduler } from "./services/emailIngestion";
 import { generateQuotationPdf } from "./services/quotationPdf";
 import { sendWhatsAppMessage } from "./services/whatsapp";
+
+const uploadsDir = path.join(process.cwd(), "uploads", "aadhaar");
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+const aadhaarStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, uploadsDir);
+  },
+  filename: (req, file, cb) => {
+    const user = (req as any).user as any;
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const sanitizedName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, "_").substring(0, 50);
+    const ext = path.extname(sanitizedName);
+    cb(null, `aadhaar-${user?.claims?.sub || "anon"}-${uniqueSuffix}${ext}`);
+  },
+});
+
+const aadhaarUpload = multer({
+  storage: aadhaarStorage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowedMimes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+    const allowedExts = [".jpg", ".jpeg", ".png", ".webp", ".pdf"];
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (allowedMimes.includes(file.mimetype) && allowedExts.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only JPEG, PNG, WebP images and PDF files are allowed"));
+    }
+  },
+});
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<void> {
   // Trust proxy for secure cookies in production (behind Replit's proxy)
@@ -3646,6 +3682,212 @@ _Powered by Kyro 360_`;
     } catch (err: any) {
       console.error("[BILLING SETTINGS] Update error:", err);
       res.status(400).json({ message: err.message || "Failed to update setting" });
+    }
+  });
+
+  // ========== LABOURERS (Insurance Workers) ==========
+
+  // Provider gets their labourers
+  app.get("/api/providers/me/labourers", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    if (!provider) {
+      return res.status(403).json({ message: "Only providers can access labourers" });
+    }
+
+    const labourers = await storage.getLabourersByProvider(provider.id);
+    res.json(labourers);
+  });
+
+  // Upload Aadhaar file for labourer (provider only)
+  app.post("/api/providers/me/labourers/upload-aadhaar", aadhaarUpload.single("aadhaar"), async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    if (!provider) {
+      return res.status(403).json({ message: "Only providers can upload files" });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+
+    res.json({
+      fileUrl: req.file.filename,
+      fileName: req.file.originalname,
+    });
+  });
+
+  // Serve Aadhaar files securely (provider owner or admin only)
+  // Uses database lookup to verify ownership rather than filename patterns
+  app.get("/api/uploads/aadhaar/:labourerId", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData) {
+      return res.status(403).json({ message: "Access denied" });
+    }
+
+    const labourerId = parseInt(req.params.labourerId);
+    if (isNaN(labourerId)) {
+      return res.status(400).json({ message: "Invalid labourer ID" });
+    }
+
+    const labourer = await storage.getLabourer(labourerId);
+    if (!labourer || !labourer.aadhaarFileUrl) {
+      return res.status(404).json({ message: "File not found" });
+    }
+
+    const isAdmin = userData.role === "admin";
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    const isOwner = provider && labourer.providerId === provider.id;
+
+    if (!isAdmin && !isOwner) {
+      return res.status(403).json({ message: "Access denied" });
+    }
+
+    const storedValue = labourer.aadhaarFileUrl;
+    const filename = storedValue.includes("/") ? path.basename(storedValue) : storedValue;
+    const sanitizedFilename = filename.replace(/[^a-zA-Z0-9._-]/g, "");
+    const filePath = path.join(uploadsDir, sanitizedFilename);
+    
+    try {
+      await fs.promises.access(filePath);
+      res.sendFile(filePath);
+    } catch {
+      res.status(404).json({ message: "File not found" });
+    }
+  });
+
+  // Provider adds a labourer
+  app.post("/api/providers/me/labourers", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    if (!provider) {
+      return res.status(403).json({ message: "Only providers can add labourers" });
+    }
+
+    try {
+      const schema = z.object({
+        fullName: z.string().min(1, "Full name is required"),
+        aadhaarNumber: z.string().length(12, "Aadhaar must be 12 digits").optional(),
+        aadhaarFileUrl: z.string().optional(),
+        aadhaarFileName: z.string().optional(),
+      });
+      const data = schema.parse(req.body);
+
+      const labourer = await storage.createLabourer({
+        providerId: provider.id,
+        ...data,
+      });
+
+      res.status(201).json(labourer);
+    } catch (err: any) {
+      console.error("[LABOURERS] Create error:", err);
+      res.status(400).json({ message: err.message || "Failed to add labourer" });
+    }
+  });
+
+  // Provider deletes a labourer (only if pending)
+  app.delete("/api/providers/me/labourers/:id", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    if (!provider) {
+      return res.status(403).json({ message: "Only providers can manage labourers" });
+    }
+
+    const labourerId = parseInt(req.params.id);
+    const labourer = await storage.getLabourer(labourerId);
+    
+    if (!labourer) {
+      return res.status(404).json({ message: "Labourer not found" });
+    }
+
+    // Check ownership via provider ID comparison
+    if (labourer.providerId !== provider.id) {
+      return res.status(403).json({ message: "Access denied" });
+    }
+
+    if (labourer.status !== "pending") {
+      return res.status(400).json({ message: "Can only delete pending labourers" });
+    }
+
+    await storage.deleteLabourer(labourerId);
+    res.json({ message: "Labourer deleted successfully" });
+  });
+
+  // Admin gets all labourers with optional status filter
+  app.get("/api/admin/labourers", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    const status = req.query.status as string | undefined;
+    const labourers = await storage.getAllLabourers(status);
+    res.json(labourers);
+  });
+
+  // Admin verifies/approves/rejects a labourer
+  app.patch("/api/admin/labourers/:id/verify", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    const labourerId = parseInt(req.params.id);
+    const labourer = await storage.getLabourer(labourerId);
+    
+    if (!labourer) {
+      return res.status(404).json({ message: "Labourer not found" });
+    }
+
+    try {
+      const schema = z.object({
+        status: z.enum(["approved", "rejected"]),
+        adminNotes: z.string().optional(),
+      });
+      const { status, adminNotes } = schema.parse(req.body);
+
+      const updated = await storage.updateLabourer(labourerId, {
+        status,
+        adminNotes,
+        reviewedBy: userData.id,
+        reviewedAt: new Date(),
+      });
+
+      res.json(updated);
+    } catch (err: any) {
+      console.error("[LABOURERS] Verify error:", err);
+      res.status(400).json({ message: err.message || "Failed to verify labourer" });
     }
   });
 

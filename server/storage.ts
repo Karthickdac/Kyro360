@@ -2,7 +2,7 @@ import { db } from "./db";
 import {
   users, providers, services, leads, leadActivities, products, orders, orderItems, providerReviews, conversations, messages,
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
-  quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests, billingSettings,
+  quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests, billingSettings, labourers,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
@@ -14,7 +14,8 @@ import {
   type Quotation, type InsertQuotation, type QuotationItem, type InsertQuotationItem,
   type Bill, type InsertBill, type Wallet, type InsertWallet, type WalletTransaction, type InsertWalletTransaction,
   type PayoutRequest, type InsertPayoutRequest,
-  type BillingSetting, type InsertBillingSetting
+  type BillingSetting, type InsertBillingSetting,
+  type Labourer, type InsertLabourer
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray } from "drizzle-orm";
@@ -184,6 +185,14 @@ export interface IStorage {
   getBillingSetting(key: string): Promise<BillingSetting | undefined>;
   updateBillingSetting(key: string, value: number, updatedBy: string): Promise<BillingSetting>;
   createBillingSetting(setting: InsertBillingSetting): Promise<BillingSetting>;
+
+  // Labourers
+  getLabourersByProvider(providerId: number): Promise<Labourer[]>;
+  getLabourer(id: number): Promise<(Labourer & { providerName: string }) | undefined>;
+  getAllLabourers(status?: string): Promise<(Labourer & { providerName: string })[]>;
+  createLabourer(labourer: InsertLabourer): Promise<Labourer>;
+  updateLabourer(id: number, updates: Partial<Labourer>): Promise<Labourer>;
+  deleteLabourer(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1664,6 +1673,69 @@ export class DatabaseStorage implements IStorage {
   async createBillingSetting(setting: InsertBillingSetting): Promise<BillingSetting> {
     const [newSetting] = await db.insert(billingSettings).values(setting).returning();
     return newSetting;
+  }
+
+  // Labourers
+  async getLabourersByProvider(providerId: number): Promise<Labourer[]> {
+    return await db
+      .select()
+      .from(labourers)
+      .where(eq(labourers.providerId, providerId))
+      .orderBy(desc(labourers.createdAt));
+  }
+
+  async getLabourer(id: number): Promise<(Labourer & { providerName: string }) | undefined> {
+    const result = await db
+      .select({
+        labourer: labourers,
+        providerName: providers.shopName,
+      })
+      .from(labourers)
+      .leftJoin(providers, eq(labourers.providerId, providers.id))
+      .where(eq(labourers.id, id));
+
+    if (result.length === 0) return undefined;
+    return {
+      ...result[0].labourer,
+      providerName: result[0].providerName || "Unknown",
+    };
+  }
+
+  async getAllLabourers(status?: string): Promise<(Labourer & { providerName: string })[]> {
+    const conditions = status ? [eq(labourers.status, status)] : [];
+    
+    const result = await db
+      .select({
+        labourer: labourers,
+        providerName: providers.shopName,
+      })
+      .from(labourers)
+      .leftJoin(providers, eq(labourers.providerId, providers.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(labourers.createdAt));
+
+    return result.map(r => ({
+      ...r.labourer,
+      providerName: r.providerName || "Unknown",
+    }));
+  }
+
+  async createLabourer(labourer: InsertLabourer): Promise<Labourer> {
+    const [newLabourer] = await db.insert(labourers).values(labourer).returning();
+    return newLabourer;
+  }
+
+  async updateLabourer(id: number, updates: Partial<Labourer>): Promise<Labourer> {
+    const [updated] = await db
+      .update(labourers)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(labourers.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteLabourer(id: number): Promise<void> {
+    await db.delete(labourers).where(eq(labourers.id, id));
   }
 }
 
