@@ -57,7 +57,8 @@ export default function ProviderLeads() {
   const [customerRating, setCustomerRating] = useState<number>(5);
   const [customerFeedback, setCustomerFeedback] = useState("");
 
-  const { data: leads, isLoading, error } = useQuery<Lead[]>({
+  // Response can be array (subscribed) or object with leads array (unsubscribed/masked)
+  const { data: leadsResponse, isLoading, error } = useQuery<Lead[] | { leads: Lead[]; subscriptionRequired: boolean; message: string }>({
     queryKey: ["/api/leads/provider"],
     retry: (failureCount, error: any) => {
       if (error?.subscriptionRequired) return false;
@@ -65,12 +66,15 @@ export default function ProviderLeads() {
     },
   });
 
+  // Normalize response - check if it's the new object format or legacy array
+  const leads = Array.isArray(leadsResponse) ? leadsResponse : leadsResponse?.leads;
+  const subscriptionRequired = !Array.isArray(leadsResponse) && leadsResponse?.subscriptionRequired;
+  const isMaskedData = leads?.some((lead: any) => lead._isMasked);
+
   const { data: activities } = useQuery<LeadActivity[]>({
     queryKey: [`/api/leads/${selectedLead?.id}/activities`],
-    enabled: !!selectedLead && detailsDialogOpen,
+    enabled: !!selectedLead && detailsDialogOpen && !isMaskedData,
   });
-
-  const subscriptionRequired = (error as any)?.data?.subscriptionRequired || (error as any)?.subscriptionRequired;
 
   const scheduleSiteVisit = useMutation({
     mutationFn: async ({ leadId, siteVisitScheduledAt, notes }: { leadId: number; siteVisitScheduledAt: string; notes?: string }) => {
@@ -332,25 +336,18 @@ export default function ProviderLeads() {
     );
   }
 
-  if (subscriptionRequired) {
-    return (
-      <AppShell>
-        <div className="p-6 space-y-6">
-          <div>
-            <h1 className="text-2xl font-bold">My Leads</h1>
-            <p className="text-muted-foreground">Manage assigned service requests</p>
-          </div>
-          <Alert variant="destructive" data-testid="alert-subscription-required">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Subscription Required</AlertTitle>
-            <AlertDescription>
-              You need an active subscription to view and manage leads. Please contact admin to activate your subscription.
-            </AlertDescription>
-          </Alert>
-        </div>
-      </AppShell>
-    );
-  }
+  // Show subscription alert banner for masked data but continue to show leads
+  const SubscriptionBanner = () => (
+    subscriptionRequired || isMaskedData ? (
+      <Alert className="bg-yellow-50 border-yellow-200" data-testid="alert-subscription-required">
+        <AlertTriangle className="h-4 w-4 text-yellow-600" />
+        <AlertTitle className="text-yellow-800">Limited Access - Subscription Required</AlertTitle>
+        <AlertDescription className="text-yellow-700">
+          You are viewing leads with masked details. Subscribe to view full customer information (name, phone, address) and manage leads. Contact admin to activate your subscription.
+        </AlertDescription>
+      </Alert>
+    ) : null
+  );
 
   return (
     <AppShell>
@@ -359,6 +356,8 @@ export default function ProviderLeads() {
           <h1 className="text-2xl font-bold">My Leads</h1>
           <p className="text-muted-foreground">Manage assigned service requests through their lifecycle</p>
         </div>
+
+        <SubscriptionBanner />
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Card>
@@ -469,6 +468,10 @@ export default function ProviderLeads() {
                             variant={action.variant || "default"}
                             size="sm"
                             onClick={() => {
+                              if (isMaskedData) {
+                                toast({ title: "Subscription required", description: "Subscribe to manage leads", variant: "destructive" });
+                                return;
+                              }
                               if (action.action === "start_work") {
                                 startWork.mutate(lead.id);
                               } else if (action.action === "request_code") {
@@ -477,7 +480,7 @@ export default function ProviderLeads() {
                                 openActionDialog(lead, action.action);
                               }
                             }}
-                            disabled={startWork.isPending || requestSatisfactionCode.isPending}
+                            disabled={startWork.isPending || requestSatisfactionCode.isPending || isMaskedData}
                             data-testid={`button-${action.action}-${lead.id}`}
                           >
                             <action.icon className="w-4 h-4 mr-2" />

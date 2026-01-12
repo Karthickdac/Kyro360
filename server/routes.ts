@@ -40,6 +40,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   passport.serializeUser((user: any, cb) => cb(null, user));
   passport.deserializeUser((user: any, cb) => cb(null, user));
+
+  // Helper to check if provider has active subscription
+  async function checkProviderSubscription(userId: string): Promise<boolean> {
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider) return false;
+    const subscription = await storage.getActiveSubscription(provider.id);
+    return !!subscription;
+  }
+
   // Health check
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", app: "Kyro 360" });
@@ -455,6 +464,25 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(leadsWithProvider);
   });
 
+  // Helper function to mask lead data for unsubscribed providers
+  const maskLeadForUnsubscribed = (lead: any) => {
+    return {
+      ...lead,
+      // Mask customer phone - show only last 4 digits
+      customerPhone: lead.customerPhone ? `XXXX-XXX-${lead.customerPhone.slice(-4)}` : null,
+      // Mask customer name - show only first name initial
+      customerName: lead.customerName ? `${lead.customerName.charAt(0)}*****` : null,
+      // Hide detailed address but keep city/district
+      customerAddress: lead.customerAddress ? "Address hidden - Subscribe to view" : null,
+      customerPincode: null,
+      // Keep city and district visible for location context
+      // Mask satisfaction code
+      satisfactionCode: lead.satisfactionCode ? "******" : null,
+      // Flag to indicate data is masked
+      _isMasked: true,
+    };
+  };
+
   app.get("/api/leads/provider", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
@@ -463,14 +491,18 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const provider = await storage.getProviderByUserId(userId);
     if (!provider) return res.status(404).json({ message: "Provider not found" });
     
+    const leads = await storage.getLeads("provider", userId);
+    
+    // If not subscribed, return masked leads
     if (!provider.subscriptionActive) {
-      return res.status(403).json({ 
-        message: "Active subscription required to view leads",
-        subscriptionRequired: true 
+      const maskedLeads = leads.map(maskLeadForUnsubscribed);
+      return res.json({ 
+        leads: maskedLeads, 
+        subscriptionRequired: true,
+        message: "Subscribe to view full lead details"
       });
     }
     
-    const leads = await storage.getLeads("provider", userId);
     res.json(leads);
   });
 
@@ -599,6 +631,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
     
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to manage leads" });
+    }
+    
     const schema = z.object({
       siteVisitScheduledAt: z.string(),
       notes: z.string().optional(),
@@ -629,6 +667,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
     
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to manage leads" });
+    }
+    
     const schema = z.object({
       notes: z.string().optional(),
     });
@@ -656,6 +700,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
+    
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to manage leads" });
+    }
     
     const schema = z.object({
       quotationAmount: z.number().positive(),
@@ -712,6 +762,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
+    
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to manage leads" });
+    }
+    
     const leadId = Number(req.params.id);
     
     const lead = await storage.updateLead(leadId, {
@@ -733,6 +790,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
+    
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to manage leads" });
+    }
     
     const schema = z.object({
       notes: z.string().optional(),
@@ -762,6 +825,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
     
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to manage leads" });
+    }
+    
     const schema = z.object({
       paymentAmount: z.number().positive(),
     });
@@ -789,6 +858,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
+    
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to manage leads" });
+    }
     
     const schema = z.object({
       paymentMethod: z.string(),
@@ -820,6 +895,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
+    
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to manage leads" });
+    }
+    
     const leadId = Number(req.params.id);
     
     const lead = await storage.getLead(leadId);
@@ -859,6 +941,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
+    
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to manage leads" });
+    }
     
     const schema = z.object({
       code: z.string().length(6),
