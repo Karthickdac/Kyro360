@@ -3611,8 +3611,8 @@ _Powered by Kyro 360_`;
         amount,
         currency: "INR",
         receipt: `bill_${bill.id}_${Date.now()}`,
-        payment_capture: 1,
-      });
+        payment_capture: true,
+      }) as { id: string; amount: number; currency: string };
 
       // Save Razorpay order ID to bill
       await storage.updateBill(billId, {

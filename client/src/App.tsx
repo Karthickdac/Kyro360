@@ -45,6 +45,7 @@ import AdminPlans from "@/pages/admin/AdminPlans";
 import AdminNvrs from "@/pages/admin/AdminNvrs";
 import AdminNvrIssues from "@/pages/admin/AdminNvrIssues";
 import AdminBilling from "@/pages/admin/AdminBilling";
+import AdminPaymentSettings from "@/pages/admin/AdminPaymentSettings";
 
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
@@ -184,6 +185,9 @@ function Router() {
       </Route>
       <Route path="/admin/billing">
         <ProtectedRoute component={AdminBilling} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/payment-settings">
+        <ProtectedRoute component={AdminPaymentSettings} allowedRoles={["admin"]} />
       </Route>
 
       {/* Cart & Checkout Routes */}
