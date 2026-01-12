@@ -575,6 +575,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   // Lead Activities
   app.get("/api/leads/:id/activities", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to view lead activities" });
+    }
+    
     const activities = await storage.getLeadActivities(Number(req.params.id));
     res.json(activities);
   });
@@ -583,6 +592,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
+    
+    // Check subscription for providers
+    const user = await storage.getUser(userId);
+    if (user?.role === "provider" && !(await checkProviderSubscription(userId))) {
+      return res.status(403).json({ message: "Active subscription required to add lead activities" });
+    }
     
     const schema = z.object({
       activityType: z.string(),
