@@ -7,12 +7,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { AppShell } from "@/components/AppShell";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Loader2, Clock, Calendar, CheckCircle, IndianRupee, MapPin, Phone, User } from "lucide-react";
+import { Plus, Loader2, Clock, Calendar, CheckCircle, IndianRupee, MapPin, Phone, User, MessageSquare, Key } from "lucide-react";
 import { useState } from "react";
 import { format } from "date-fns";
 import type { Lead } from "@shared/schema";
 
-type LeadWithProvider = Lead & { providerName?: string | null; providerPhone?: string | null };
+type LeadWithProvider = Lead & { 
+  providerName?: string | null; 
+  providerPhone?: string | null;
+  providerNotes?: string[];
+};
 
 export default function CustomerRequests() {
   const [description, setDescription] = useState("");
@@ -181,6 +185,20 @@ export default function CustomerRequests() {
                   </div>
                 )}
 
+                {selectedLead.providerNotes && selectedLead.providerNotes.length > 0 && (
+                  <div className="border rounded-md p-3 space-y-2">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <MessageSquare className="w-4 h-4" />
+                      Provider Notes
+                    </h4>
+                    <ul className="space-y-1">
+                      {selectedLead.providerNotes.map((note, idx) => (
+                        <li key={idx} className="text-sm text-muted-foreground">• {note}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {selectedLead.quotationAmount && (
                   <div className="border rounded-md p-3 space-y-2">
                     <h4 className="font-medium flex items-center gap-2">
@@ -242,6 +260,25 @@ export default function CustomerRequests() {
                   <div className="flex items-center gap-2 text-sm text-green-600">
                     <CheckCircle className="w-4 h-4" />
                     <span>Closed: {format(new Date(selectedLead.closedAt), "PPp")}</span>
+                  </div>
+                )}
+
+                {selectedLead.satisfactionCode && (
+                  <div className="border rounded-md p-3 space-y-2 bg-amber-50 dark:bg-amber-950/30">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <Key className="w-4 h-4" />
+                      Satisfaction Code
+                    </h4>
+                    <p className="text-lg font-mono font-bold tracking-wider">{selectedLead.satisfactionCode}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Please share this code with the service provider once you are satisfied with the work.
+                    </p>
+                    {selectedLead.satisfactionCodeVerifiedAt && (
+                      <p className="text-sm text-green-600 flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3" />
+                        Verified: {format(new Date(selectedLead.satisfactionCodeVerifiedAt), "PPp")}
+                      </p>
+                    )}
                   </div>
                 )}
 

@@ -429,17 +429,27 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const leads = await storage.getLeads("customer", userId);
     
     const leadsWithProvider = await Promise.all(leads.map(async (lead) => {
+      let providerName: string | null = null;
+      let providerPhone: string | null = null;
+      let providerNotes: string[] = [];
+      
       if (lead.providerId) {
         const provider = await storage.getProvider(lead.providerId);
         if (provider) {
-          return {
-            ...lead,
-            providerName: provider.businessName || provider.user?.fullName || "Service Provider",
-            providerPhone: provider.user?.phoneNumber || null,
-          };
+          const providerUser = await storage.getUser(provider.userId);
+          providerName = provider.shopName || provider.ownerName || providerUser?.fullName || null;
+          providerPhone = provider.shopContact || providerUser?.phoneNumber || null;
         }
+        
+        // Get provider notes (non-internal notes from lead activities)
+        const activities = await storage.getLeadActivities(lead.id);
+        providerNotes = activities
+          .filter(a => a.activityType === 'note' && !a.isInternal && a.notes)
+          .map(a => a.notes!)
+          .slice(0, 5); // Limit to recent 5 notes
       }
-      return { ...lead, providerName: null, providerPhone: null };
+      
+      return { ...lead, providerName, providerPhone, providerNotes };
     }));
     
     res.json(leadsWithProvider);
