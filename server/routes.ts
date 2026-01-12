@@ -332,6 +332,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       shopName: z.string().optional(),
       shopAddress: z.string().optional(),
       shopContact: z.string().optional(),
+      gstNumber: z.string().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, "Invalid GSTIN format").optional().nullable().or(z.literal("")),
       shopDistrict: z.string().optional(),
       shopCity: z.string().optional(),
       shopPinCode: z.string().optional(),
@@ -2705,6 +2706,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           ownerName: providerData?.ownerName || null,
           shopAddress: providerData?.shopAddress || null,
           shopContact: providerData?.shopContact || null,
+          gstNumber: providerData?.gstNumber || null,
         },
       });
 

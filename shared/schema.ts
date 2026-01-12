@@ -16,6 +16,7 @@ export const providers = pgTable("providers", {
   shopCity: varchar("shop_city"),
   shopPinCode: varchar("shop_pin_code"),
   shopContact: varchar("shop_contact"),
+  gstNumber: varchar("gst_number", { length: 15 }),
   shopPhoto: text("shop_photo"),
   bio: text("bio"),
   rating: numeric("rating").default("0"),

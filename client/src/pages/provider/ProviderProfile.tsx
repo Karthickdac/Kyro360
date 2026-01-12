@@ -31,6 +31,7 @@ interface ProfileFormData {
   shopName: string;
   shopAddress: string;
   shopContact: string;
+  gstNumber: string;
   serviceTypes: string[];
 }
 
@@ -49,6 +50,7 @@ export default function ProviderProfile() {
     shopName: "",
     shopAddress: "",
     shopContact: "",
+    gstNumber: "",
     serviceTypes: [],
   });
 
@@ -78,6 +80,7 @@ export default function ProviderProfile() {
         shopName: provider.shopName || "",
         shopAddress: provider.shopAddress || "",
         shopContact: provider.shopContact || "",
+        gstNumber: provider.gstNumber || "",
         serviceTypes: provider.requestTypes || [],
         district: provider.shopDistrict || prev.district,
         city: provider.shopCity || prev.city,
@@ -107,6 +110,7 @@ export default function ProviderProfile() {
           shopName: data.shopName,
           shopAddress: data.shopAddress,
           shopContact: data.shopContact,
+          gstNumber: data.gstNumber || null,
           shopDistrict: data.district,
           shopCity: data.city,
           shopPinCode: data.pinCode,
@@ -315,6 +319,18 @@ export default function ProviderProfile() {
                 placeholder="Enter shop contact"
                 data-testid="input-edit-shopcontact"
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label>GST Number (Optional)</Label>
+              <Input
+                value={formData.gstNumber}
+                onChange={(e) => setFormData(prev => ({ ...prev, gstNumber: e.target.value.toUpperCase().slice(0, 15) }))}
+                placeholder="e.g., 33AABCU9603R1ZM"
+                maxLength={15}
+                data-testid="input-edit-gstnumber"
+              />
+              <p className="text-xs text-muted-foreground">15-character GST Identification Number</p>
             </div>
 
             <div className="space-y-3">

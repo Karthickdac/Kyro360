@@ -31,6 +31,7 @@ interface QuotationData {
     ownerName: string | null;
     shopAddress: string | null;
     shopContact: string | null;
+    gstNumber: string | null;
   };
 }
 
@@ -55,11 +56,17 @@ export async function generateQuotationPdf(quotation: QuotationData): Promise<Bu
       if (isExternal) {
         const shopName = quotation.provider.shopName || quotation.provider.ownerName || "Partner";
         doc.fontSize(22).fillColor(primaryColor).text(shopName, 50, 50);
+        let headerY = 76;
         if (quotation.provider.shopContact) {
-          doc.fontSize(10).fillColor(lightGray).text(`Tel: ${quotation.provider.shopContact}`, 50, 76);
+          doc.fontSize(10).fillColor(lightGray).text(`Tel: ${quotation.provider.shopContact}`, 50, headerY);
+          headerY += 12;
+        }
+        if (quotation.provider.gstNumber) {
+          doc.fontSize(10).fillColor(textColor).text(`GSTIN: ${quotation.provider.gstNumber}`, 50, headerY);
+          headerY += 12;
         }
         if (quotation.provider.shopAddress) {
-          doc.fontSize(9).fillColor(lightGray).text(quotation.provider.shopAddress, 50, 88, { width: 250 });
+          doc.fontSize(9).fillColor(lightGray).text(quotation.provider.shopAddress, 50, headerY, { width: 250 });
         }
       } else {
         doc.fontSize(22).fillColor(primaryColor).text("KYRO 360", 50, 50);
