@@ -236,72 +236,111 @@ export default function ProviderNvrs() {
                 <p className="text-sm">Register NVRs you install for your customers</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Serial Number</TableHead>
-                      <TableHead>Brand / NVR Name</TableHead>
-                      <TableHead>Customer</TableHead>
-                      <TableHead>Installed</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredNvrs.map((nvr) => (
-                      <TableRow key={nvr.id} data-testid={`row-nvr-${nvr.id}`}>
-                        <TableCell className="font-mono font-medium">{nvr.serialNumber}</TableCell>
-                        <TableCell>
-                          <div>{nvr.brand}</div>
-                          {nvr.model && <div className="text-sm text-muted-foreground">{nvr.model}</div>}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <User className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                              <div>{nvr.customerName}</div>
-                              <div className="text-sm text-muted-foreground flex items-center gap-1">
-                                <Phone className="h-3 w-3" />
-                                {nvr.customerPhone}
+              <>
+                {/* Mobile card view */}
+                <div className="md:hidden space-y-3">
+                  {filteredNvrs.map((nvr) => (
+                    <div key={nvr.id} data-testid={`card-nvr-${nvr.id}`} className="border rounded-md p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-mono font-medium text-sm">{nvr.serialNumber}</p>
+                          <p className="text-sm text-muted-foreground">{nvr.brand}{nvr.model ? ` - ${nvr.model}` : ''}</p>
+                        </div>
+                        <div className="flex gap-1 flex-shrink-0">
+                          <Button size="icon" variant="ghost" onClick={() => handleEdit(nvr)} data-testid={`button-edit-nvr-${nvr.id}`}>
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button size="icon" variant="ghost" onClick={() => handleDelete(nvr)} data-testid={`button-delete-nvr-${nvr.id}`}>
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-sm">
+                          <User className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                          <span>{nvr.customerName}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Phone className="h-4 w-4 flex-shrink-0" />
+                          <span>{nvr.customerPhone}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Calendar className="h-4 w-4 flex-shrink-0" />
+                          <span>{nvr.installedAt ? format(new Date(nvr.installedAt), "dd MMM yyyy") : "Not set"}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop table view */}
+                <div className="hidden md:block overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Serial Number</TableHead>
+                        <TableHead>Brand / NVR Name</TableHead>
+                        <TableHead>Customer</TableHead>
+                        <TableHead>Installed</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredNvrs.map((nvr) => (
+                        <TableRow key={nvr.id} data-testid={`row-nvr-${nvr.id}`}>
+                          <TableCell className="font-mono font-medium">{nvr.serialNumber}</TableCell>
+                          <TableCell>
+                            <div>{nvr.brand}</div>
+                            {nvr.model && <div className="text-sm text-muted-foreground">{nvr.model}</div>}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <User className="h-4 w-4 text-muted-foreground" />
+                              <div>
+                                <div>{nvr.customerName}</div>
+                                <div className="text-sm text-muted-foreground flex items-center gap-1">
+                                  <Phone className="h-3 w-3" />
+                                  {nvr.customerPhone}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          {nvr.installedAt ? (
-                            <div className="flex items-center gap-1 text-sm">
-                              <Calendar className="h-3 w-3" />
-                              {format(new Date(nvr.installedAt), "dd MMM yyyy")}
+                          </TableCell>
+                          <TableCell>
+                            {nvr.installedAt ? (
+                              <div className="flex items-center gap-1 text-sm">
+                                <Calendar className="h-3 w-3" />
+                                {format(new Date(nvr.installedAt), "dd MMM yyyy")}
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground text-sm">Not set</span>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex justify-end gap-2">
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => handleEdit(nvr)}
+                                data-testid={`button-edit-nvr-${nvr.id}`}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => handleDelete(nvr)}
+                                data-testid={`button-delete-nvr-${nvr.id}`}
+                              >
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
                             </div>
-                          ) : (
-                            <span className="text-muted-foreground text-sm">Not set</span>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => handleEdit(nvr)}
-                              data-testid={`button-edit-nvr-${nvr.id}`}
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => handleDelete(nvr)}
-                              data-testid={`button-delete-nvr-${nvr.id}`}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </>
             )}
           </CardContent>
         </Card>

@@ -158,53 +158,93 @@ export default function CustomerNvrIssues() {
                 <p>No issues found - your NVRs are running smoothly!</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Severity</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>NVR</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Summary</TableHead>
-                      <TableHead>Provider</TableHead>
-                      <TableHead>Reported</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredIssues.map((issue) => {
-                      const statusBadge = STATUS_BADGES[issue.status] || STATUS_BADGES.open;
-                      const severityBadge = SEVERITY_BADGES[issue.severity] || SEVERITY_BADGES.medium;
-                      return (
-                        <TableRow key={issue.id} data-testid={`row-issue-${issue.id}`}>
-                          <TableCell>
+              <>
+                {/* Mobile card view */}
+                <div className="md:hidden space-y-3">
+                  {filteredIssues.map((issue) => {
+                    const statusBadge = STATUS_BADGES[issue.status] || STATUS_BADGES.open;
+                    const severityBadge = SEVERITY_BADGES[issue.severity] || SEVERITY_BADGES.medium;
+                    return (
+                      <div key={issue.id} data-testid={`card-issue-${issue.id}`} className="border rounded-md p-4 space-y-3 hover-elevate cursor-pointer" onClick={() => openIssue(issue)}>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex gap-2 flex-wrap">
                             <Badge variant={severityBadge.variant}>{severityBadge.label}</Badge>
-                          </TableCell>
-                          <TableCell>
                             <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
-                          </TableCell>
-                          <TableCell className="font-mono text-sm">{issue.nvrSerial || issue.serialNumber || "-"}</TableCell>
-                          <TableCell className="capitalize">{issue.incidentType.replace(/_/g, " ")}</TableCell>
-                          <TableCell className="max-w-[200px] truncate" title={issue.summary}>{issue.summary}</TableCell>
-                          <TableCell>{issue.providerName || "-"}</TableCell>
-                          <TableCell>{issue.reportedAt ? format(new Date(issue.reportedAt), "MMM d, HH:mm") : "-"}</TableCell>
-                          <TableCell>
-                            <div className="flex gap-1">
-                              <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} data-testid={`button-view-issue-${issue.id}`}>
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                              <Button size="icon" variant="ghost" onClick={() => handleDelete(issue.id)} data-testid={`button-delete-issue-${issue.id}`}>
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
+                          </div>
+                          <div className="flex gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+                            <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} data-testid={`button-view-issue-${issue.id}`}>
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button size="icon" variant="ghost" onClick={() => handleDelete(issue.id)} data-testid={`button-delete-issue-${issue.id}`}>
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <p className="text-sm font-medium line-clamp-2">{issue.summary}</p>
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                            <span className="font-mono">{issue.nvrSerial || issue.serialNumber || "-"}</span>
+                            <span className="capitalize">{issue.incidentType.replace(/_/g, " ")}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm text-muted-foreground">
+                            <span>{issue.providerName || "-"}</span>
+                            <span>{issue.reportedAt ? format(new Date(issue.reportedAt), "MMM d, HH:mm") : "-"}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop table view */}
+                <div className="hidden md:block overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Severity</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>NVR</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead>Summary</TableHead>
+                        <TableHead>Provider</TableHead>
+                        <TableHead>Reported</TableHead>
+                        <TableHead>Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredIssues.map((issue) => {
+                        const statusBadge = STATUS_BADGES[issue.status] || STATUS_BADGES.open;
+                        const severityBadge = SEVERITY_BADGES[issue.severity] || SEVERITY_BADGES.medium;
+                        return (
+                          <TableRow key={issue.id} data-testid={`row-issue-${issue.id}`}>
+                            <TableCell>
+                              <Badge variant={severityBadge.variant}>{severityBadge.label}</Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
+                            </TableCell>
+                            <TableCell className="font-mono text-sm">{issue.nvrSerial || issue.serialNumber || "-"}</TableCell>
+                            <TableCell className="capitalize">{issue.incidentType.replace(/_/g, " ")}</TableCell>
+                            <TableCell className="max-w-[200px] truncate" title={issue.summary}>{issue.summary}</TableCell>
+                            <TableCell>{issue.providerName || "-"}</TableCell>
+                            <TableCell>{issue.reportedAt ? format(new Date(issue.reportedAt), "MMM d, HH:mm") : "-"}</TableCell>
+                            <TableCell>
+                              <div className="flex gap-1">
+                                <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} data-testid={`button-view-issue-${issue.id}`}>
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button size="icon" variant="ghost" onClick={() => handleDelete(issue.id)} data-testid={`button-delete-issue-${issue.id}`}>
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              </>
             )}
           </CardContent>
         </Card>
