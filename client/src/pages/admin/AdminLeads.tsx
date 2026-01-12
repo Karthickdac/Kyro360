@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -13,14 +13,19 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { AppShell } from "@/components/AppShell";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Clock, UserPlus, Loader2, Phone, MapPin, User, Store, Search, Filter, CheckCircle, XCircle, AlertCircle, RefreshCw } from "lucide-react";
+import { 
+  Clock, UserPlus, Loader2, Phone, MapPin, User, Store, Search, Filter, 
+  CheckCircle, XCircle, AlertCircle, RefreshCw, Calendar, FileText, 
+  DollarSign, Star, MessageSquare, Eye, AlertTriangle, Briefcase
+} from "lucide-react";
 import { useState } from "react";
 import { format } from "date-fns";
-import type { Lead, Provider, User as UserType } from "@shared/schema";
+import type { Lead, Provider } from "@shared/schema";
 
 interface LeadWithDetails extends Lead {
   customerName?: string;
@@ -30,15 +35,31 @@ interface LeadWithDetails extends Lead {
   providerPhone?: string;
 }
 
+interface LeadActivity {
+  id: number;
+  leadId: number;
+  userId: string;
+  activityType: string;
+  previousValue?: string;
+  newValue?: string;
+  notes?: string;
+  isInternal?: boolean;
+  createdAt: string;
+  userName?: string;
+}
+
 export default function AdminLeads() {
   const { toast } = useToast();
   const [selectedProvider, setSelectedProvider] = useState<Record<number, string>>({});
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [priorityFilter, setPriorityFilter] = useState<string>("all");
   const [reassignDialogOpen, setReassignDialogOpen] = useState(false);
   const [reassignLead, setReassignLead] = useState<LeadWithDetails | null>(null);
   const [reassignProviderId, setReassignProviderId] = useState<string>("");
   const [reassignReason, setReassignReason] = useState("");
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [selectedLead, setSelectedLead] = useState<LeadWithDetails | null>(null);
 
   const { data: leads, isLoading: leadsLoading } = useQuery<LeadWithDetails[]>({
     queryKey: ["/api/admin/leads/detailed"],
@@ -46,6 +67,11 @@ export default function AdminLeads() {
 
   const { data: providers } = useQuery<Provider[]>({
     queryKey: ["/api/providers"],
+  });
+
+  const { data: activities } = useQuery<LeadActivity[]>({
+    queryKey: ["/api/leads", selectedLead?.id, "activities"],
+    enabled: !!selectedLead,
   });
 
   const assignLead = useMutation({
@@ -60,11 +86,21 @@ export default function AdminLeads() {
 
   const updateStatus = useMutation({
     mutationFn: async ({ leadId, status }: { leadId: number; status: string }) => {
-      await apiRequest("PATCH", `/api/leads/${leadId}/status`, { status });
+      await apiRequest("PATCH", `/api/leads/${leadId}/workflow-status`, { status });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/leads/detailed"] });
       toast({ title: "Status updated" });
+    },
+  });
+
+  const updatePriority = useMutation({
+    mutationFn: async ({ leadId, priority }: { leadId: number; priority: string }) => {
+      await apiRequest("PATCH", `/api/leads/${leadId}/priority`, { priority });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/leads/detailed"] });
+      toast({ title: "Priority updated" });
     },
   });
 
@@ -92,6 +128,11 @@ export default function AdminLeads() {
     setReassignDialogOpen(true);
   };
 
+  const openDetailsDialog = (lead: LeadWithDetails) => {
+    setSelectedLead(lead);
+    setDetailsDialogOpen(true);
+  };
+
   const handleReassign = () => {
     if (!reassignLead || !reassignProviderId || !reassignReason.trim()) {
       toast({ variant: "destructive", description: "Please select a provider and provide a reason" });
@@ -107,9 +148,23 @@ export default function AdminLeads() {
   const statusConfig: Record<string, { color: string; icon: typeof CheckCircle; label: string }> = {
     new: { color: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300", icon: AlertCircle, label: "New" },
     assigned: { color: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300", icon: UserPlus, label: "Assigned" },
-    in_progress: { color: "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300", icon: Clock, label: "In Progress" },
-    completed: { color: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300", icon: CheckCircle, label: "Completed" },
+    site_visit_scheduled: { color: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300", icon: Calendar, label: "Visit Scheduled" },
+    site_visit_done: { color: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900 dark:text-cyan-300", icon: CheckCircle, label: "Visit Done" },
+    quotation_sent: { color: "bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300", icon: FileText, label: "Quotation Sent" },
+    quotation_approved: { color: "bg-lime-100 text-lime-700 dark:bg-lime-900 dark:text-lime-300", icon: CheckCircle, label: "Quotation Approved" },
+    work_in_progress: { color: "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300", icon: Briefcase, label: "Work in Progress" },
+    work_completed: { color: "bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300", icon: CheckCircle, label: "Work Completed" },
+    payment_pending: { color: "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300", icon: DollarSign, label: "Payment Pending" },
+    payment_collected: { color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300", icon: DollarSign, label: "Payment Collected" },
+    closed: { color: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300", icon: CheckCircle, label: "Closed" },
     cancelled: { color: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300", icon: XCircle, label: "Cancelled" },
+  };
+
+  const priorityConfig: Record<string, { color: string; label: string }> = {
+    urgent: { color: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300", label: "Urgent" },
+    high: { color: "bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300", label: "High" },
+    normal: { color: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300", label: "Normal" },
+    low: { color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300", label: "Low" },
   };
 
   const filteredLeads = leads?.filter(lead => {
@@ -122,17 +177,39 @@ export default function AdminLeads() {
       String(lead.id).includes(searchTerm)
     );
     
-    if (statusFilter === "all") return matchesSearch;
-    return matchesSearch && lead.status === statusFilter;
+    const matchesStatus = statusFilter === "all" || lead.status === statusFilter;
+    const matchesPriority = priorityFilter === "all" || lead.priority === priorityFilter;
+    
+    return matchesSearch && matchesStatus && matchesPriority;
   });
 
   const statusCounts = {
     all: leads?.length || 0,
     new: leads?.filter(l => l.status === "new").length || 0,
     assigned: leads?.filter(l => l.status === "assigned").length || 0,
-    in_progress: leads?.filter(l => l.status === "in_progress").length || 0,
-    completed: leads?.filter(l => l.status === "completed").length || 0,
+    in_progress: leads?.filter(l => ["site_visit_scheduled", "site_visit_done", "quotation_sent", "quotation_approved", "work_in_progress", "work_completed", "payment_pending", "payment_collected"].includes(l.status)).length || 0,
+    closed: leads?.filter(l => l.status === "closed").length || 0,
     cancelled: leads?.filter(l => l.status === "cancelled").length || 0,
+  };
+
+  const getActivityTypeLabel = (type: string) => {
+    const labels: Record<string, string> = {
+      status_change: "Status Changed",
+      priority_change: "Priority Changed",
+      reassignment: "Lead Reassigned",
+      site_visit_scheduled: "Site Visit Scheduled",
+      site_visit_completed: "Site Visit Completed",
+      quotation_sent: "Quotation Sent",
+      quotation_approved: "Quotation Approved",
+      work_started: "Work Started",
+      work_completed: "Work Completed",
+      payment_requested: "Payment Requested",
+      payment_collected: "Payment Collected",
+      satisfaction_code_sent: "Satisfaction Code Sent",
+      lead_closed: "Lead Closed",
+      note: "Note Added",
+    };
+    return labels[type] || type;
   };
 
   if (leadsLoading) {
@@ -150,26 +227,73 @@ export default function AdminLeads() {
       <div className="p-6 space-y-6">
         <div>
           <h1 className="text-2xl font-bold" data-testid="text-page-title">Leads Management</h1>
-          <p className="text-muted-foreground">View, assign, and track all customer leads</p>
+          <p className="text-muted-foreground">View, assign, and track all customer leads through their lifecycle</p>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          {Object.entries(statusCounts).map(([status, count]) => (
-            <Card 
-              key={status} 
-              className={`cursor-pointer transition-all ${statusFilter === status ? 'ring-2 ring-primary' : ''}`}
-              onClick={() => setStatusFilter(status)}
-              data-testid={`filter-${status}`}
-            >
-              <CardContent className="p-3 text-center">
-                <p className="text-2xl font-bold">{count}</p>
-                <p className="text-xs text-muted-foreground capitalize">{status === "all" ? "Total" : status.replace("_", " ")}</p>
-              </CardContent>
-            </Card>
-          ))}
+          <Card 
+            className={`cursor-pointer transition-all ${statusFilter === "all" ? 'ring-2 ring-primary' : ''}`}
+            onClick={() => setStatusFilter("all")}
+            data-testid="filter-all"
+          >
+            <CardContent className="p-3 text-center">
+              <p className="text-2xl font-bold">{statusCounts.all}</p>
+              <p className="text-xs text-muted-foreground">Total</p>
+            </CardContent>
+          </Card>
+          <Card 
+            className={`cursor-pointer transition-all ${statusFilter === "new" ? 'ring-2 ring-primary' : ''}`}
+            onClick={() => setStatusFilter("new")}
+            data-testid="filter-new"
+          >
+            <CardContent className="p-3 text-center">
+              <p className="text-2xl font-bold text-blue-600">{statusCounts.new}</p>
+              <p className="text-xs text-muted-foreground">New</p>
+            </CardContent>
+          </Card>
+          <Card 
+            className={`cursor-pointer transition-all ${statusFilter === "assigned" ? 'ring-2 ring-primary' : ''}`}
+            onClick={() => setStatusFilter("assigned")}
+            data-testid="filter-assigned"
+          >
+            <CardContent className="p-3 text-center">
+              <p className="text-2xl font-bold text-yellow-600">{statusCounts.assigned}</p>
+              <p className="text-xs text-muted-foreground">Assigned</p>
+            </CardContent>
+          </Card>
+          <Card 
+            className={`cursor-pointer transition-all border-purple-200 dark:border-purple-800`}
+            onClick={() => setStatusFilter("all")}
+            data-testid="filter-in-progress"
+          >
+            <CardContent className="p-3 text-center">
+              <p className="text-2xl font-bold text-purple-600">{statusCounts.in_progress}</p>
+              <p className="text-xs text-muted-foreground">In Progress</p>
+            </CardContent>
+          </Card>
+          <Card 
+            className={`cursor-pointer transition-all ${statusFilter === "closed" ? 'ring-2 ring-primary' : ''}`}
+            onClick={() => setStatusFilter("closed")}
+            data-testid="filter-closed"
+          >
+            <CardContent className="p-3 text-center">
+              <p className="text-2xl font-bold text-green-600">{statusCounts.closed}</p>
+              <p className="text-xs text-muted-foreground">Closed</p>
+            </CardContent>
+          </Card>
+          <Card 
+            className={`cursor-pointer transition-all ${statusFilter === "cancelled" ? 'ring-2 ring-primary' : ''}`}
+            onClick={() => setStatusFilter("cancelled")}
+            data-testid="filter-cancelled"
+          >
+            <CardContent className="p-3 text-center">
+              <p className="text-2xl font-bold text-red-600">{statusCounts.cancelled}</p>
+              <p className="text-xs text-muted-foreground">Cancelled</p>
+            </CardContent>
+          </Card>
         </div>
 
-        <div className="flex gap-4 flex-wrap">
+        <div className="flex gap-4 flex-wrap items-center">
           <div className="relative flex-1 min-w-[200px] max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -180,12 +304,25 @@ export default function AdminLeads() {
               className="pl-10"
             />
           </div>
+          <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+            <SelectTrigger className="w-[150px]" data-testid="select-priority-filter">
+              <SelectValue placeholder="Priority" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Priorities</SelectItem>
+              <SelectItem value="urgent">Urgent</SelectItem>
+              <SelectItem value="high">High</SelectItem>
+              <SelectItem value="normal">Normal</SelectItem>
+              <SelectItem value="low">Low</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="space-y-4">
           {filteredLeads?.map((lead) => {
             const config = statusConfig[lead.status] || statusConfig.new;
             const StatusIcon = config.icon;
+            const prioConfig = priorityConfig[lead.priority || "normal"] || priorityConfig.normal;
             
             return (
               <Card key={lead.id} data-testid={`card-lead-${lead.id}`}>
@@ -199,6 +336,13 @@ export default function AdminLeads() {
                             <StatusIcon className="w-3 h-3 mr-1" />
                             {config.label}
                           </Badge>
+                          <Badge className={prioConfig.color}>
+                            {lead.priority === "urgent" && <AlertTriangle className="w-3 h-3 mr-1" />}
+                            {prioConfig.label}
+                          </Badge>
+                          {lead.source && lead.source !== "web" && (
+                            <Badge variant="outline">{lead.source}</Badge>
+                          )}
                         </div>
 
                         <p className="text-foreground">{lead.description || "No description provided"}</p>
@@ -249,16 +393,61 @@ export default function AdminLeads() {
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <Clock className="w-3 h-3" />
-                          Created: {lead.createdAt ? format(new Date(lead.createdAt), "PPp") : "Recently"}
+                        {(lead.quotationAmount || lead.siteVisitScheduledAt || lead.paymentAmount) && (
+                          <div className="flex flex-wrap gap-4 pt-2 border-t">
+                            {lead.siteVisitScheduledAt && (
+                              <div className="text-sm">
+                                <span className="text-muted-foreground">Visit: </span>
+                                <span>{format(new Date(lead.siteVisitScheduledAt), "PP")}</span>
+                              </div>
+                            )}
+                            {lead.quotationAmount && (
+                              <div className="text-sm">
+                                <span className="text-muted-foreground">Quote: </span>
+                                <span className="font-medium">₹{Number(lead.quotationAmount).toLocaleString()}</span>
+                              </div>
+                            )}
+                            {lead.paymentAmount && (
+                              <div className="text-sm">
+                                <span className="text-muted-foreground">Payment: </span>
+                                <span className="font-medium">₹{Number(lead.paymentAmount).toLocaleString()}</span>
+                              </div>
+                            )}
+                            {lead.customerRating && (
+                              <div className="text-sm flex items-center gap-1">
+                                <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                                <span>{lead.customerRating}/5</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            Created: {lead.createdAt ? format(new Date(lead.createdAt), "PPp") : "Recently"}
+                          </div>
+                          {lead.updatedAt && lead.updatedAt !== lead.createdAt && (
+                            <div className="flex items-center gap-1">
+                              Updated: {format(new Date(lead.updatedAt), "PPp")}
+                            </div>
+                          )}
                         </div>
                       </div>
 
                       <div className="flex flex-col gap-2 min-w-[200px]">
+                        <Button
+                          variant="outline"
+                          className="w-full"
+                          onClick={() => openDetailsDialog(lead)}
+                          data-testid={`button-view-details-${lead.id}`}
+                        >
+                          <Eye className="w-4 h-4 mr-2" />
+                          View Details
+                        </Button>
+                        
                         {lead.status === "new" && (
                           <div className="space-y-2">
-                            <p className="text-sm font-medium">Assign to Provider</p>
                             <Select
                               value={selectedProvider[lead.id] || ""}
                               onValueChange={(value) => setSelectedProvider({ ...selectedProvider, [lead.id]: value })}
@@ -289,21 +478,20 @@ export default function AdminLeads() {
                           </div>
                         )}
 
-                        {lead.status !== "new" && lead.status !== "completed" && lead.status !== "cancelled" && (
+                        {lead.status !== "new" && lead.status !== "closed" && lead.status !== "cancelled" && (
                           <div className="space-y-2">
-                            <p className="text-sm font-medium">Update Status</p>
                             <Select
-                              value={lead.status}
-                              onValueChange={(value) => updateStatus.mutate({ leadId: lead.id, status: value })}
+                              value={lead.priority || "normal"}
+                              onValueChange={(value) => updatePriority.mutate({ leadId: lead.id, priority: value })}
                             >
-                              <SelectTrigger data-testid={`select-status-${lead.id}`}>
+                              <SelectTrigger data-testid={`select-priority-${lead.id}`}>
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="assigned">Assigned</SelectItem>
-                                <SelectItem value="in_progress">In Progress</SelectItem>
-                                <SelectItem value="completed">Completed</SelectItem>
-                                <SelectItem value="cancelled">Cancelled</SelectItem>
+                                <SelectItem value="urgent">Urgent</SelectItem>
+                                <SelectItem value="high">High</SelectItem>
+                                <SelectItem value="normal">Normal</SelectItem>
+                                <SelectItem value="low">Low</SelectItem>
                               </SelectContent>
                             </Select>
                             <Button
@@ -318,9 +506,9 @@ export default function AdminLeads() {
                           </div>
                         )}
 
-                        {(lead.status === "completed" || lead.status === "cancelled") && (
+                        {(lead.status === "closed" || lead.status === "cancelled") && (
                           <Badge variant="outline" className="justify-center py-2">
-                            {lead.status === "completed" ? "Lead Closed" : "Lead Cancelled"}
+                            {lead.status === "closed" ? "Lead Closed" : "Lead Cancelled"}
                           </Badge>
                         )}
                       </div>
@@ -336,7 +524,7 @@ export default function AdminLeads() {
               <CardContent className="py-12 text-center">
                 <Filter className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">
-                  {searchTerm || statusFilter !== "all" 
+                  {searchTerm || statusFilter !== "all" || priorityFilter !== "all"
                     ? "No leads match your filters" 
                     : "No leads yet"}
                 </p>
@@ -350,6 +538,193 @@ export default function AdminLeads() {
         </div>
       </div>
 
+      {/* Lead Details Dialog */}
+      <Dialog open={detailsDialogOpen} onOpenChange={setDetailsDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Lead #{selectedLead?.id} Details</DialogTitle>
+          </DialogHeader>
+          
+          {selectedLead && (
+            <Tabs defaultValue="overview" className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="workflow">Workflow</TabsTrigger>
+                <TabsTrigger value="activity">Activity</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="overview" className="space-y-4 mt-4">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">Customer Information</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2 text-sm">
+                      <div><span className="text-muted-foreground">Name:</span> {selectedLead.customerName}</div>
+                      <div><span className="text-muted-foreground">Phone:</span> {selectedLead.customerPhone}</div>
+                      <div><span className="text-muted-foreground">City:</span> {selectedLead.customerCity}</div>
+                    </CardContent>
+                  </Card>
+                  
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">Provider Information</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2 text-sm">
+                      <div><span className="text-muted-foreground">Name:</span> {selectedLead.providerName || "Not assigned"}</div>
+                      <div><span className="text-muted-foreground">Phone:</span> {selectedLead.providerPhone || "-"}</div>
+                    </CardContent>
+                  </Card>
+                </div>
+                
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium">Lead Details</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2 text-sm">
+                    <div><span className="text-muted-foreground">Description:</span> {selectedLead.description}</div>
+                    <div><span className="text-muted-foreground">Status:</span> <Badge className={statusConfig[selectedLead.status]?.color}>{statusConfig[selectedLead.status]?.label}</Badge></div>
+                    <div><span className="text-muted-foreground">Priority:</span> <Badge className={priorityConfig[selectedLead.priority || "normal"]?.color}>{priorityConfig[selectedLead.priority || "normal"]?.label}</Badge></div>
+                    <div><span className="text-muted-foreground">Source:</span> {selectedLead.source || "web"}</div>
+                  </CardContent>
+                </Card>
+
+                {(selectedLead.quotationAmount || selectedLead.paymentAmount) && (
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">Financial Details</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2 text-sm">
+                      {selectedLead.quotationAmount && (
+                        <div><span className="text-muted-foreground">Quotation Amount:</span> ₹{Number(selectedLead.quotationAmount).toLocaleString()}</div>
+                      )}
+                      {selectedLead.quotationNotes && (
+                        <div><span className="text-muted-foreground">Quotation Notes:</span> {selectedLead.quotationNotes}</div>
+                      )}
+                      {selectedLead.paymentAmount && (
+                        <div><span className="text-muted-foreground">Payment Amount:</span> ₹{Number(selectedLead.paymentAmount).toLocaleString()}</div>
+                      )}
+                      {selectedLead.paymentMethod && (
+                        <div><span className="text-muted-foreground">Payment Method:</span> {selectedLead.paymentMethod}</div>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+
+                {selectedLead.customerRating && (
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">Customer Feedback</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star 
+                            key={star} 
+                            className={`w-5 h-5 ${star <= selectedLead.customerRating! ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} 
+                          />
+                        ))}
+                      </div>
+                      {selectedLead.customerFeedback && (
+                        <p className="text-sm">{selectedLead.customerFeedback}</p>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+              </TabsContent>
+              
+              <TabsContent value="workflow" className="space-y-4 mt-4">
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium">Update Status</span>
+                        <Select
+                          value={selectedLead.status}
+                          onValueChange={(value) => {
+                            updateStatus.mutate({ leadId: selectedLead.id, status: value });
+                            setSelectedLead({ ...selectedLead, status: value });
+                          }}
+                          disabled={selectedLead.status === "closed" || selectedLead.status === "cancelled"}
+                        >
+                          <SelectTrigger className="w-[200px]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="new">New</SelectItem>
+                            <SelectItem value="assigned">Assigned</SelectItem>
+                            <SelectItem value="site_visit_scheduled">Site Visit Scheduled</SelectItem>
+                            <SelectItem value="site_visit_done">Site Visit Done</SelectItem>
+                            <SelectItem value="quotation_sent">Quotation Sent</SelectItem>
+                            <SelectItem value="quotation_approved">Quotation Approved</SelectItem>
+                            <SelectItem value="work_in_progress">Work in Progress</SelectItem>
+                            <SelectItem value="work_completed">Work Completed</SelectItem>
+                            <SelectItem value="payment_pending">Payment Pending</SelectItem>
+                            <SelectItem value="payment_collected">Payment Collected</SelectItem>
+                            <SelectItem value="closed">Closed</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <div className="text-sm space-y-2 pt-4 border-t">
+                        <p className="font-medium">Workflow Timeline</p>
+                        <div className="space-y-1 text-muted-foreground">
+                          {selectedLead.createdAt && <div>Created: {format(new Date(selectedLead.createdAt), "PPp")}</div>}
+                          {selectedLead.assignedAt && <div>Assigned: {format(new Date(selectedLead.assignedAt), "PPp")}</div>}
+                          {selectedLead.siteVisitScheduledAt && <div>Visit Scheduled: {format(new Date(selectedLead.siteVisitScheduledAt), "PPp")}</div>}
+                          {selectedLead.siteVisitCompletedAt && <div>Visit Completed: {format(new Date(selectedLead.siteVisitCompletedAt), "PPp")}</div>}
+                          {selectedLead.quotationSentAt && <div>Quotation Sent: {format(new Date(selectedLead.quotationSentAt), "PPp")}</div>}
+                          {selectedLead.quotationApprovedAt && <div>Quotation Approved: {format(new Date(selectedLead.quotationApprovedAt), "PPp")}</div>}
+                          {selectedLead.actualCompletionDate && <div>Work Completed: {format(new Date(selectedLead.actualCompletionDate), "PPp")}</div>}
+                          {selectedLead.paymentCollectedAt && <div>Payment Collected: {format(new Date(selectedLead.paymentCollectedAt), "PPp")}</div>}
+                          {selectedLead.closedAt && <div>Closed: {format(new Date(selectedLead.closedAt), "PPp")}</div>}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="activity" className="space-y-4 mt-4">
+                <Card>
+                  <CardContent className="pt-6">
+                    {activities && activities.length > 0 ? (
+                      <div className="space-y-4">
+                        {activities.map((activity) => (
+                          <div key={activity.id} className="flex gap-3 pb-4 border-b last:border-0">
+                            <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                              <MessageSquare className="w-4 h-4" />
+                            </div>
+                            <div className="flex-1">
+                              <p className="text-sm font-medium">{getActivityTypeLabel(activity.activityType)}</p>
+                              {activity.notes && <p className="text-sm text-muted-foreground">{activity.notes}</p>}
+                              {activity.previousValue && activity.newValue && (
+                                <p className="text-xs text-muted-foreground">
+                                  Changed from "{activity.previousValue}" to "{activity.newValue}"
+                                </p>
+                              )}
+                              <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
+                                <span>{activity.userName || "System"}</span>
+                                <span>•</span>
+                                <span>{format(new Date(activity.createdAt), "PPp")}</span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-center text-muted-foreground py-8">No activity recorded yet</p>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Reassign Dialog */}
       <Dialog open={reassignDialogOpen} onOpenChange={setReassignDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
