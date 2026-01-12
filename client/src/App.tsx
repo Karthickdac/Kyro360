@@ -23,6 +23,7 @@ import CustomerNvrIssues from "@/pages/customer/CustomerNvrIssues";
 
 import ProviderDashboard from "@/pages/provider/ProviderDashboard";
 import ProviderLeads from "@/pages/provider/ProviderLeads";
+import ProviderQuotations from "@/pages/provider/ProviderQuotations";
 import ProviderProfile from "@/pages/provider/ProviderProfile";
 import ProviderMessages from "@/pages/provider/ProviderMessages";
 import ProviderProducts from "@/pages/provider/ProviderProducts";
@@ -114,6 +115,9 @@ function Router() {
       </Route>
       <Route path="/provider/leads">
         <ProtectedRoute component={ProviderLeads} allowedRoles={["provider"]} />
+      </Route>
+      <Route path="/provider/quotations">
+        <ProtectedRoute component={ProviderQuotations} allowedRoles={["provider"]} />
       </Route>
       <Route path="/provider/profile">
         <ProtectedRoute component={ProviderProfile} allowedRoles={["provider"]} />

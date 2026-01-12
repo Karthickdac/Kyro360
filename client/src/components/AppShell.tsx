@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check } from "lucide-react";
+import { Home, User, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText } from "lucide-react";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
 import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
 import {
@@ -48,6 +48,7 @@ const customerNav: NavItem[] = [
 const providerNav: NavItem[] = [
   { label: "Dashboard", href: "/provider", icon: <LayoutDashboard className="w-4 h-4" /> },
   { label: "My Leads", href: "/provider/leads", icon: <ShoppingBag className="w-4 h-4" /> },
+  { label: "Quotations", href: "/provider/quotations", icon: <FileText className="w-4 h-4" /> },
   { label: "Products", href: "/provider/products", icon: <Package className="w-4 h-4" /> },
   { label: "My Orders", href: "/provider/orders", icon: <ClipboardList className="w-4 h-4" /> },
   { label: "NVR Management", href: "/provider/nvrs", icon: <HardDrive className="w-4 h-4" /> },
