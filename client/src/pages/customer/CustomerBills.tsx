@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader2, Receipt, Clock, CheckCircle, Send, CreditCard, Eye, FileText } from "lucide-react";
+import { Loader2, Receipt, Clock, CheckCircle, Send, CreditCard, Eye, FileText, Banknote } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -122,7 +122,7 @@ export default function CustomerBills() {
     }
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string, paymentMethod?: string | null) => {
     switch (status) {
       case "pending":
         return <Badge variant="outline"><Clock className="w-3 h-3 mr-1" />Processing</Badge>;
@@ -131,6 +131,9 @@ export default function CustomerBills() {
       case "sent":
         return <Badge className="bg-yellow-100 text-yellow-800"><Send className="w-3 h-3 mr-1" />Payment Due</Badge>;
       case "paid":
+        if (paymentMethod === "cash") {
+          return <Badge className="bg-amber-100 text-amber-800"><Banknote className="w-3 h-3 mr-1" />Paid (Cash)</Badge>;
+        }
         return <Badge className="bg-green-100 text-green-800"><CreditCard className="w-3 h-3 mr-1" />Paid</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
@@ -183,7 +186,7 @@ export default function CustomerBills() {
                       <div className="flex items-center gap-2">
                         <FileText className="w-4 h-4 text-muted-foreground" />
                         <span className="font-medium">Invoice #{bill.id}</span>
-                        {getStatusBadge(bill.status)}
+                        {getStatusBadge(bill.status, bill.paymentMethod)}
                       </div>
                       <p className="text-sm text-muted-foreground">
                         Service from: {bill.providerName || "Service Provider"}
@@ -200,6 +203,7 @@ export default function CustomerBills() {
                       {bill.paidAt && (
                         <p className="text-xs text-green-600">
                           Paid: {format(new Date(bill.paidAt), "dd MMM yyyy, hh:mm a")}
+                          {bill.paymentMethod === "cash" && " (Cash to Provider)"}
                         </p>
                       )}
                     </div>

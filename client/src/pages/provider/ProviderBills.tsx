@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Loader2, FileText, Plus, Receipt, Clock, CheckCircle, Send, CreditCard, Trash2, Eye } from "lucide-react";
+import { Loader2, FileText, Plus, Receipt, Clock, CheckCircle, Send, CreditCard, Trash2, Eye, Banknote, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import type { Lead } from "@shared/schema";
 
@@ -42,10 +42,13 @@ type Bill = {
   partnerAmount: string;
   serviceChargePercent: string | null;
   serviceChargeAmount: string | null;
+  processingFee: string | null;
   totalAmount: string | null;
   description: string | null;
   itemsJson: string | null;
   status: string;
+  paymentMethod: string | null;
+  paidAt: string | null;
   createdAt: string;
   customerName?: string;
   customerPhone?: string;
@@ -94,6 +97,31 @@ export default function ProviderBills() {
     },
   });
 
+  const cashCollectedMutation = useMutation({
+    mutationFn: async (billId: number) => {
+      const response = await apiRequest("PATCH", `/api/bills/${billId}/cash-collected`, {});
+      return response;
+    },
+    onSuccess: () => {
+      toast({ 
+        title: "Cash Collected", 
+        description: "Bill marked as paid. Service charges have been deducted from your wallet."
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/bills"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Failed to process cash collection", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleCashCollected = (bill: Bill) => {
+    const serviceCharges = parseFloat(bill.serviceChargeAmount || "0") + parseFloat(bill.processingFee || "0");
+    if (confirm(`You are about to mark this bill as paid by cash. ₹${serviceCharges.toFixed(2)} will be deducted from your wallet as service charges. Continue?`)) {
+      cashCollectedMutation.mutate(bill.id);
+    }
+  };
+
   const resetForm = () => {
     setSelectedLead("");
     setDescription("");
@@ -141,7 +169,7 @@ export default function ProviderBills() {
     });
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string, paymentMethod?: string | null) => {
     switch (status) {
       case "pending":
         return <Badge variant="outline"><Clock className="w-3 h-3 mr-1" />Pending Review</Badge>;
@@ -150,6 +178,9 @@ export default function ProviderBills() {
       case "sent":
         return <Badge className="bg-purple-100 text-purple-800"><Send className="w-3 h-3 mr-1" />Sent to Customer</Badge>;
       case "paid":
+        if (paymentMethod === "cash") {
+          return <Badge className="bg-amber-100 text-amber-800"><Banknote className="w-3 h-3 mr-1" />Paid (Cash)</Badge>;
+        }
         return <Badge className="bg-green-100 text-green-800"><CreditCard className="w-3 h-3 mr-1" />Paid</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
@@ -337,7 +368,7 @@ export default function ProviderBills() {
                       <div className="flex items-center gap-2">
                         <FileText className="w-4 h-4 text-muted-foreground" />
                         <span className="font-medium">Bill #{bill.id}</span>
-                        {getStatusBadge(bill.status)}
+                        {getStatusBadge(bill.status, bill.paymentMethod)}
                       </div>
                       <p className="text-sm text-muted-foreground">
                         Lead #{bill.leadId} • {bill.customerName || "Customer"} • {bill.customerPhone}
@@ -348,6 +379,12 @@ export default function ProviderBills() {
                       <p className="text-xs text-muted-foreground">
                         Submitted: {format(new Date(bill.createdAt), "dd MMM yyyy")}
                       </p>
+                      {bill.status === "paid" && bill.paymentMethod === "cash" && (
+                        <div className="flex items-center gap-1 text-xs text-amber-600 mt-1">
+                          <AlertTriangle className="w-3 h-3" />
+                          <span>Service charges deducted from wallet</span>
+                        </div>
+                      )}
                     </div>
                     <div className="text-right space-y-2">
                       <p className="text-sm text-muted-foreground">Your Amount</p>
@@ -358,6 +395,26 @@ export default function ProviderBills() {
                         <p className="text-sm text-muted-foreground">
                           Customer Total: ₹{parseFloat(bill.totalAmount).toLocaleString("en-IN")}
                         </p>
+                      )}
+                      {bill.status === "sent" && (
+                        <div className="flex flex-col gap-1">
+                          <Button
+                            size="sm"
+                            onClick={() => handleCashCollected(bill)}
+                            disabled={cashCollectedMutation.isPending}
+                            data-testid={`button-collect-cash-${bill.id}`}
+                          >
+                            {cashCollectedMutation.isPending ? (
+                              <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                            ) : (
+                              <Banknote className="w-3 h-3 mr-1" />
+                            )}
+                            Collect Cash
+                          </Button>
+                          <p className="text-xs text-muted-foreground">
+                            Fee: ₹{(parseFloat(bill.serviceChargeAmount || "0") + parseFloat(bill.processingFee || "0")).toLocaleString("en-IN")}
+                          </p>
+                        </div>
                       )}
                       <Button
                         variant="outline"
@@ -396,7 +453,7 @@ export default function ProviderBills() {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Status</span>
-                  <span>{getStatusBadge(selectedBill.status)}</span>
+                  <span>{getStatusBadge(selectedBill.status, selectedBill.paymentMethod)}</span>
                 </div>
                 
                 {selectedBill.itemsJson && (

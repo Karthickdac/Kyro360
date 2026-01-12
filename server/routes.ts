@@ -3218,7 +3218,78 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // Provider marks bill as cash collected (provider collects from customer)
+  app.patch("/api/bills/:id/cash-collected", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    if (!provider) {
+      return res.status(403).json({ message: "Only providers can mark cash collected" });
+    }
+
+    const billId = parseInt(req.params.id);
+    const bill = await storage.getBill(billId);
+    if (!bill) {
+      return res.status(404).json({ message: "Bill not found" });
+    }
+
+    if (bill.providerId !== provider.id) {
+      return res.status(403).json({ message: "This bill does not belong to you" });
+    }
+
+    if (bill.status !== "sent") {
+      return res.status(400).json({ message: "Bill must be sent to customer first" });
+    }
+
+    try {
+      // Calculate service charges that will be debited from provider wallet
+      const serviceCharges = parseFloat(bill.serviceChargeAmount || "0") + parseFloat(bill.processingFee || "0");
+
+      // Update bill status to paid with cash method
+      const updated = await storage.updateBill(billId, {
+        status: "paid",
+        paidAt: new Date(),
+        paymentMethod: "cash",
+        paymentReference: `Cash collected by provider`,
+      });
+
+      // Debit service charges from provider wallet
+      if (serviceCharges > 0) {
+        const wallet = await storage.getOrCreateWallet(provider.id);
+        const currentBalance = parseFloat(wallet.balance);
+        const newBalance = currentBalance - serviceCharges;
+        
+        await storage.updateWallet(provider.id, {
+          balance: newBalance.toString(),
+        });
+
+        await storage.createWalletTransaction({
+          walletId: wallet.id,
+          billId: bill.id,
+          type: "debit",
+          amount: serviceCharges.toString(),
+          description: `Service charges for Lead #${bill.leadId} (Cash collection)`,
+          balanceAfter: newBalance.toString(),
+        });
+      }
+
+      res.json({ 
+        ...updated, 
+        serviceChargesDeducted: serviceCharges,
+        message: `Cash collected. Service charges of ₹${serviceCharges.toFixed(2)} deducted from your wallet.`
+      });
+    } catch (err: any) {
+      console.error("[BILLS] Cash collected error:", err);
+      res.status(500).json({ message: "Failed to process cash collection" });
+    }
+  });
+
   // Admin marks bill as paid and credits provider wallet
+  // For online/bank payments: Credits provider wallet with partnerAmount
+  // For cash payments: Use the /api/bills/:id/cash-collected endpoint instead (provider-initiated)
   app.patch("/api/bills/:id/mark-paid", async (req, res) => {
     const user = req.user as any;
     if (!user?.claims?.sub) {
@@ -3247,6 +3318,13 @@ _Powered by Kyro 360_`;
       });
       const { paymentMethod, paymentReference } = schema.parse(req.body);
 
+      // For cash payments, use the dedicated cash-collected endpoint
+      if (paymentMethod === "cash") {
+        return res.status(400).json({ 
+          message: "For cash payments, the provider should use the 'Collect Cash' button instead" 
+        });
+      }
+
       // Update bill status to paid
       const updated = await storage.updateBill(billId, {
         status: "paid",
@@ -3255,7 +3333,7 @@ _Powered by Kyro 360_`;
         paymentReference,
       });
 
-      // Credit provider's wallet
+      // ONLINE/BANK PAYMENT: Admin collects full amount, credits provider share
       const wallet = await storage.getOrCreateWallet(bill.providerId);
       const partnerAmount = parseFloat(bill.partnerAmount);
       const newBalance = parseFloat(wallet.balance) + partnerAmount;
@@ -3266,7 +3344,7 @@ _Powered by Kyro 360_`;
         totalEarnings: newTotalEarnings.toString(),
       });
 
-      // Record transaction
+      // Record credit transaction
       await storage.createWalletTransaction({
         walletId: wallet.id,
         billId: bill.id,
