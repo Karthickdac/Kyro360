@@ -11,7 +11,9 @@ import {
   Trash2,
   Calendar,
   User,
-  Phone
+  Phone,
+  AlertTriangle,
+  Lock
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -53,6 +55,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { AppShell } from "@/components/AppShell";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { Nvr, User as UserType } from "@shared/schema";
 
 type NvrWithCustomer = Nvr & { 
@@ -85,9 +88,11 @@ export default function ProviderNvrs() {
     retry: false,
   });
 
-  const subscriptionRequired = customersError && 
-    (customersError.message?.includes("subscription") || 
-     (customersError as any)?.status === 403);
+  const { data: subscriptionStatus } = useQuery<{ hasActiveSubscription: boolean }>({
+    queryKey: ["/api/provider/subscription/status"],
+  });
+
+  const subscriptionRequired = !subscriptionStatus?.hasActiveSubscription;
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
@@ -202,12 +207,22 @@ export default function ProviderNvrs() {
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
-            <Button onClick={() => setShowAddDialog(true)} data-testid="button-add-nvr">
+            <Button onClick={() => setShowAddDialog(true)} disabled={subscriptionRequired} data-testid="button-add-nvr">
               <Plus className="h-4 w-4 mr-2" />
               Register NVR
             </Button>
           </div>
         </div>
+
+        {subscriptionRequired && (
+          <Alert className="mb-6 bg-yellow-50 border-yellow-200 dark:bg-yellow-950/30 dark:border-yellow-900" data-testid="alert-subscription-required">
+            <Lock className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
+            <AlertTitle className="text-yellow-800 dark:text-yellow-400">Subscription Required</AlertTitle>
+            <AlertDescription className="text-yellow-700 dark:text-yellow-500">
+              You need an active subscription to manage NVR installations. Contact admin to activate your subscription.
+            </AlertDescription>
+          </Alert>
+        )}
 
         <Card className="mb-6">
           <CardContent className="pt-4">
@@ -247,10 +262,10 @@ export default function ProviderNvrs() {
                           <p className="text-sm text-muted-foreground">{nvr.brand}{nvr.model ? ` - ${nvr.model}` : ''}</p>
                         </div>
                         <div className="flex gap-1 flex-shrink-0">
-                          <Button size="icon" variant="ghost" onClick={() => handleEdit(nvr)} data-testid={`button-edit-nvr-${nvr.id}`}>
+                          <Button size="icon" variant="ghost" onClick={() => handleEdit(nvr)} disabled={subscriptionRequired} data-testid={`button-edit-nvr-${nvr.id}`}>
                             <Edit className="h-4 w-4" />
                           </Button>
-                          <Button size="icon" variant="ghost" onClick={() => handleDelete(nvr)} data-testid={`button-delete-nvr-${nvr.id}`}>
+                          <Button size="icon" variant="ghost" onClick={() => handleDelete(nvr)} disabled={subscriptionRequired} data-testid={`button-delete-nvr-${nvr.id}`}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
@@ -321,6 +336,7 @@ export default function ProviderNvrs() {
                                 size="icon"
                                 variant="ghost"
                                 onClick={() => handleEdit(nvr)}
+                                disabled={subscriptionRequired}
                                 data-testid={`button-edit-nvr-${nvr.id}`}
                               >
                                 <Edit className="h-4 w-4" />
@@ -329,6 +345,7 @@ export default function ProviderNvrs() {
                                 size="icon"
                                 variant="ghost"
                                 onClick={() => handleDelete(nvr)}
+                                disabled={subscriptionRequired}
                                 data-testid={`button-delete-nvr-${nvr.id}`}
                               >
                                 <Trash2 className="h-4 w-4 text-destructive" />

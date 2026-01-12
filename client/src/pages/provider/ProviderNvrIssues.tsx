@@ -9,7 +9,8 @@ import {
   CheckCircle,
   AlertCircle,
   Eye,
-  Trash2
+  Trash2,
+  Lock
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { AppShell } from "@/components/AppShell";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { NvrIssue } from "@shared/schema";
 
 type IssueWithDetails = NvrIssue & { 
@@ -63,6 +65,12 @@ export default function ProviderNvrIssues() {
   const { data: issues = [], isLoading, refetch } = useQuery<IssueWithDetails[]>({
     queryKey: ["/api/provider/nvr-issues"],
   });
+
+  const { data: subscriptionStatus } = useQuery<{ hasActiveSubscription: boolean }>({
+    queryKey: ["/api/provider/subscription/status"],
+  });
+
+  const subscriptionRequired = !subscriptionStatus?.hasActiveSubscription;
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: Record<string, unknown> }) => {
@@ -145,7 +153,17 @@ export default function ProviderNvrIssues() {
           </Button>
         </div>
 
-        {openCount > 0 && (
+        {subscriptionRequired && (
+          <Alert className="bg-yellow-50 border-yellow-200 dark:bg-yellow-950/30 dark:border-yellow-900" data-testid="alert-subscription-required">
+            <Lock className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
+            <AlertTitle className="text-yellow-800 dark:text-yellow-400">Subscription Required</AlertTitle>
+            <AlertDescription className="text-yellow-700 dark:text-yellow-500">
+              You need an active subscription to manage NVR issues. Contact admin to activate your subscription.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {openCount > 0 && !subscriptionRequired && (
           <Card className="border-orange-200 bg-orange-50 dark:bg-orange-950/20">
             <CardContent className="pt-4">
               <div className="flex items-center gap-3">
@@ -200,10 +218,10 @@ export default function ProviderNvrIssues() {
                             <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
                           </div>
                           <div className="flex gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-                            <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} data-testid={`button-view-issue-${issue.id}`}>
+                            <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} disabled={subscriptionRequired} data-testid={`button-view-issue-${issue.id}`}>
                               <Eye className="h-4 w-4" />
                             </Button>
-                            <Button size="icon" variant="ghost" onClick={() => handleDelete(issue.id)} data-testid={`button-delete-issue-${issue.id}`}>
+                            <Button size="icon" variant="ghost" onClick={() => handleDelete(issue.id)} disabled={subscriptionRequired} data-testid={`button-delete-issue-${issue.id}`}>
                               <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
                           </div>
@@ -258,10 +276,10 @@ export default function ProviderNvrIssues() {
                             <TableCell>{issue.reportedAt ? format(new Date(issue.reportedAt), "MMM d, HH:mm") : "-"}</TableCell>
                             <TableCell>
                               <div className="flex gap-1">
-                                <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} data-testid={`button-view-issue-${issue.id}`}>
+                                <Button size="icon" variant="ghost" onClick={() => openIssue(issue)} disabled={subscriptionRequired} data-testid={`button-view-issue-${issue.id}`}>
                                   <Eye className="h-4 w-4" />
                                 </Button>
-                                <Button size="icon" variant="ghost" onClick={() => handleDelete(issue.id)} data-testid={`button-delete-issue-${issue.id}`}>
+                                <Button size="icon" variant="ghost" onClick={() => handleDelete(issue.id)} disabled={subscriptionRequired} data-testid={`button-delete-issue-${issue.id}`}>
                                   <Trash2 className="h-4 w-4 text-destructive" />
                                 </Button>
                               </div>
