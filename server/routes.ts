@@ -818,9 +818,14 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const data = schema.parse(req.body);
     const leadId = Number(req.params.id);
     
+    // Generate 6-digit satisfaction code
+    const satisfactionCode = Math.floor(100000 + Math.random() * 900000).toString();
+    
     const lead = await storage.updateLead(leadId, {
       actualCompletionDate: new Date(),
       status: "work_completed",
+      satisfactionCode,
+      satisfactionCodeSentAt: new Date(),
       updatedAt: new Date(),
     });
     
@@ -830,6 +835,18 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       activityType: "work_completed",
       notes: data.notes,
     });
+    
+    // Send satisfaction code to customer via WhatsApp
+    try {
+      const customer = await storage.getUser(lead.customerId);
+      if (customer?.phoneNumber) {
+        const message = `*Kyro 360 - Work Completed*\n\nYour CCTV service work has been completed!\n\n*Your Satisfaction Code:* ${satisfactionCode}\n\nPlease share this code with the service provider only after you are fully satisfied with the work. This helps us ensure quality service.\n\nThank you for choosing Kyro 360!`;
+        await sendWhatsAppMessage(customer.phoneNumber, message);
+        console.log(`[Satisfaction Code] Sent to customer ${customer.phoneNumber}`);
+      }
+    } catch (error) {
+      console.error("[Satisfaction Code] Failed to send WhatsApp:", error);
+    }
     
     res.json(lead);
   });
