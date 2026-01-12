@@ -2,7 +2,7 @@ import { db } from "./db";
 import {
   users, providers, services, leads, leadActivities, products, orders, orderItems, providerReviews, conversations, messages,
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
-  quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests, billingSettings, labourers,
+  quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests, billingSettings, labourers, adminRoles, adminUserRoles,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
@@ -15,7 +15,8 @@ import {
   type Bill, type InsertBill, type Wallet, type InsertWallet, type WalletTransaction, type InsertWalletTransaction,
   type PayoutRequest, type InsertPayoutRequest,
   type BillingSetting, type InsertBillingSetting,
-  type Labourer, type InsertLabourer
+  type Labourer, type InsertLabourer,
+  type AdminRole, type InsertAdminRole, type AdminUserRole, type InsertAdminUserRole
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray } from "drizzle-orm";
@@ -193,6 +194,19 @@ export interface IStorage {
   createLabourer(labourer: InsertLabourer): Promise<Labourer>;
   updateLabourer(id: number, updates: Partial<Labourer>): Promise<Labourer>;
   deleteLabourer(id: number): Promise<void>;
+
+  // Admin RBAC
+  getAdminRoles(): Promise<AdminRole[]>;
+  getAdminRole(id: number): Promise<AdminRole | undefined>;
+  getAdminRoleByName(name: string): Promise<AdminRole | undefined>;
+  createAdminRole(role: InsertAdminRole): Promise<AdminRole>;
+  updateAdminRole(id: number, updates: Partial<AdminRole>): Promise<AdminRole>;
+  deleteAdminRole(id: number): Promise<void>;
+  getUserAdminRole(userId: string): Promise<(AdminUserRole & { role: AdminRole }) | undefined>;
+  getAdminUsersWithRoles(): Promise<(User & { adminRole?: AdminRole })[]>;
+  assignAdminRole(userId: string, adminRoleId: number, assignedBy: string): Promise<AdminUserRole>;
+  removeAdminRole(userId: string): Promise<void>;
+  getUserPermissions(userId: string): Promise<string[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1736,6 +1750,90 @@ export class DatabaseStorage implements IStorage {
 
   async deleteLabourer(id: number): Promise<void> {
     await db.delete(labourers).where(eq(labourers.id, id));
+  }
+
+  // Admin RBAC
+  async getAdminRoles(): Promise<AdminRole[]> {
+    return await db.select().from(adminRoles).orderBy(adminRoles.name);
+  }
+
+  async getAdminRole(id: number): Promise<AdminRole | undefined> {
+    const [role] = await db.select().from(adminRoles).where(eq(adminRoles.id, id));
+    return role;
+  }
+
+  async getAdminRoleByName(name: string): Promise<AdminRole | undefined> {
+    const [role] = await db.select().from(adminRoles).where(eq(adminRoles.name, name));
+    return role;
+  }
+
+  async createAdminRole(role: InsertAdminRole): Promise<AdminRole> {
+    const [newRole] = await db.insert(adminRoles).values(role).returning();
+    return newRole;
+  }
+
+  async updateAdminRole(id: number, updates: Partial<AdminRole>): Promise<AdminRole> {
+    const [updated] = await db
+      .update(adminRoles)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(adminRoles.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteAdminRole(id: number): Promise<void> {
+    await db.delete(adminUserRoles).where(eq(adminUserRoles.adminRoleId, id));
+    await db.delete(adminRoles).where(eq(adminRoles.id, id));
+  }
+
+  async getUserAdminRole(userId: string): Promise<(AdminUserRole & { role: AdminRole }) | undefined> {
+    const result = await db
+      .select({
+        userRole: adminUserRoles,
+        role: adminRoles,
+      })
+      .from(adminUserRoles)
+      .innerJoin(adminRoles, eq(adminUserRoles.adminRoleId, adminRoles.id))
+      .where(eq(adminUserRoles.userId, userId));
+
+    if (result.length === 0) return undefined;
+    return {
+      ...result[0].userRole,
+      role: result[0].role,
+    };
+  }
+
+  async getAdminUsersWithRoles(): Promise<(User & { adminRole?: AdminRole })[]> {
+    const adminUsers = await db.select().from(users).where(eq(users.role, "admin"));
+    
+    const result = await Promise.all(adminUsers.map(async (user) => {
+      const userRole = await this.getUserAdminRole(user.id);
+      return {
+        ...user,
+        adminRole: userRole?.role,
+      };
+    }));
+    
+    return result;
+  }
+
+  async assignAdminRole(userId: string, adminRoleId: number, assignedBy: string): Promise<AdminUserRole> {
+    await db.delete(adminUserRoles).where(eq(adminUserRoles.userId, userId));
+    const [newAssignment] = await db
+      .insert(adminUserRoles)
+      .values({ userId, adminRoleId, assignedBy })
+      .returning();
+    return newAssignment;
+  }
+
+  async removeAdminRole(userId: string): Promise<void> {
+    await db.delete(adminUserRoles).where(eq(adminUserRoles.userId, userId));
+  }
+
+  async getUserPermissions(userId: string): Promise<string[]> {
+    const userRole = await this.getUserAdminRole(userId);
+    if (!userRole) return [];
+    return userRole.role.permissions || [];
   }
 }
 
