@@ -299,6 +299,74 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Bills - submitted by provider after work completion
+export const bills = pgTable("bills", {
+  id: serial("id").primaryKey(),
+  leadId: integer("lead_id").references(() => leads.id).notNull(),
+  providerId: integer("provider_id").references(() => providers.id).notNull(),
+  customerId: varchar("customer_id").references(() => users.id).notNull(),
+  partnerAmount: numeric("partner_amount").notNull(), // Amount provider charges
+  serviceChargePercent: numeric("service_charge_percent").default("5"), // Platform fee %
+  serviceChargeAmount: numeric("service_charge_amount"), // Calculated platform fee
+  totalAmount: numeric("total_amount"), // partnerAmount + serviceChargeAmount
+  description: text("description"), // Work description
+  itemsJson: text("items_json"), // JSON array of line items
+  status: text("status").notNull().default("pending"), // pending, approved, sent_to_customer, paid, cancelled
+  approvedBy: varchar("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  sentToCustomerAt: timestamp("sent_to_customer_at"),
+  paidAt: timestamp("paid_at"),
+  paymentMethod: text("payment_method"),
+  paymentReference: text("payment_reference"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Provider Wallets
+export const wallets = pgTable("wallets", {
+  id: serial("id").primaryKey(),
+  providerId: integer("provider_id").references(() => providers.id).notNull().unique(),
+  balance: numeric("balance").default("0").notNull(), // Available balance
+  pendingBalance: numeric("pending_balance").default("0"), // Awaiting clearance
+  totalEarnings: numeric("total_earnings").default("0"), // Lifetime earnings
+  totalWithdrawn: numeric("total_withdrawn").default("0"), // Lifetime withdrawals
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Wallet Transactions
+export const walletTransactions = pgTable("wallet_transactions", {
+  id: serial("id").primaryKey(),
+  walletId: integer("wallet_id").references(() => wallets.id).notNull(),
+  billId: integer("bill_id").references(() => bills.id),
+  payoutRequestId: integer("payout_request_id"),
+  type: text("type").notNull(), // credit, debit
+  amount: numeric("amount").notNull(),
+  description: text("description"),
+  balanceAfter: numeric("balance_after"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Payout Requests
+export const payoutRequests = pgTable("payout_requests", {
+  id: serial("id").primaryKey(),
+  walletId: integer("wallet_id").references(() => wallets.id).notNull(),
+  providerId: integer("provider_id").references(() => providers.id).notNull(),
+  amount: numeric("amount").notNull(),
+  status: text("status").notNull().default("pending"), // pending, approved, processing, completed, rejected
+  bankAccountName: text("bank_account_name"),
+  bankAccountNumber: text("bank_account_number"),
+  bankIfsc: text("bank_ifsc"),
+  upiId: text("upi_id"),
+  paymentMethod: text("payment_method"), // bank_transfer, upi
+  processedBy: varchar("processed_by").references(() => users.id),
+  processedAt: timestamp("processed_at"),
+  transactionReference: text("transaction_reference"),
+  rejectionReason: text("rejection_reason"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   providerProfile: one(providers, {
@@ -487,6 +555,10 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions).omit({ id: true, createdAt: true });
 export const insertQuotationSchema = createInsertSchema(quotations).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertQuotationItemSchema = createInsertSchema(quotationItems).omit({ id: true });
+export const insertBillSchema = createInsertSchema(bills).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({ id: true, createdAt: true });
+export const insertPayoutRequestSchema = createInsertSchema(payoutRequests).omit({ id: true, createdAt: true, updatedAt: true });
 
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -531,3 +603,11 @@ export type Quotation = typeof quotations.$inferSelect;
 export type InsertQuotation = z.infer<typeof insertQuotationSchema>;
 export type QuotationItem = typeof quotationItems.$inferSelect;
 export type InsertQuotationItem = z.infer<typeof insertQuotationItemSchema>;
+export type Bill = typeof bills.$inferSelect;
+export type InsertBill = z.infer<typeof insertBillSchema>;
+export type Wallet = typeof wallets.$inferSelect;
+export type InsertWallet = z.infer<typeof insertWalletSchema>;
+export type WalletTransaction = typeof walletTransactions.$inferSelect;
+export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSchema>;
+export type PayoutRequest = typeof payoutRequests.$inferSelect;
+export type InsertPayoutRequest = z.infer<typeof insertPayoutRequestSchema>;
