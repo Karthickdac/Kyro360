@@ -20,6 +20,7 @@ import CustomerProducts from "@/pages/customer/CustomerProducts";
 import CustomerOrders from "@/pages/customer/CustomerOrders";
 import CustomerNvrs from "@/pages/customer/CustomerNvrs";
 import CustomerNvrIssues from "@/pages/customer/CustomerNvrIssues";
+import CustomerBills from "@/pages/customer/CustomerBills";
 
 import ProviderDashboard from "@/pages/provider/ProviderDashboard";
 import ProviderLeads from "@/pages/provider/ProviderLeads";
@@ -104,6 +105,9 @@ function Router() {
       </Route>
       <Route path="/customer/orders">
         <ProtectedRoute component={CustomerOrders} allowedRoles={["customer"]} />
+      </Route>
+      <Route path="/customer/bills">
+        <ProtectedRoute component={CustomerBills} allowedRoles={["customer"]} />
       </Route>
       <Route path="/customer/nvrs">
         <ProtectedRoute component={CustomerNvrs} allowedRoles={["customer"]} />

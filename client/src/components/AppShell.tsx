@@ -39,6 +39,7 @@ const customerNav: NavItem[] = [
   { label: "Products", href: "/customer/products", icon: <Package className="w-4 h-4" /> },
   { label: "My Orders", href: "/customer/orders", icon: <ClipboardList className="w-4 h-4" /> },
   { label: "My Requests", href: "/customer/requests", icon: <ShoppingBag className="w-4 h-4" /> },
+  { label: "My Bills", href: "/customer/bills", icon: <Receipt className="w-4 h-4" /> },
   { label: "My NVRs", href: "/customer/nvrs", icon: <HardDrive className="w-4 h-4" /> },
   { label: "NVR Issues", href: "/customer/nvr-issues", icon: <AlertTriangle className="w-4 h-4" /> },
   { label: "Messages", href: "/customer/messages", icon: <MessageCircle className="w-4 h-4" /> },

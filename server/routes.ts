@@ -3273,6 +3273,11 @@ _Powered by Kyro 360_`;
       const payoutAmount = parseFloat(payout.amount);
 
       if (action === "approve") {
+        // Require transaction reference for approval
+        if (!transactionReference || transactionReference.trim() === "") {
+          return res.status(400).json({ message: "Transaction reference is required for approval" });
+        }
+
         // Complete the payout
         await storage.updatePayoutRequest(payoutId, {
           status: "completed",
