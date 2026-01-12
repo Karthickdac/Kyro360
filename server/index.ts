@@ -2,6 +2,28 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { storage } from "./storage";
+
+async function ensureAdminPhones() {
+  const adminPhones = process.env.ADMIN_PHONES?.split(",").map(p => p.trim()).filter(Boolean) || [];
+  
+  for (const phone of adminPhones) {
+    const existingUser = await storage.getUserByPhone(phone);
+    if (existingUser) {
+      if (existingUser.role !== "admin") {
+        await storage.updateUser(existingUser.id, { role: "admin" });
+        console.log(`[admin-bootstrap] Promoted ${phone} to admin`);
+      }
+    } else {
+      await storage.createUser({
+        phoneNumber: phone,
+        role: "admin",
+        fullName: "Admin",
+      });
+      console.log(`[admin-bootstrap] Created admin user for ${phone}`);
+    }
+  }
+}
 
 const app = express();
 const httpServer = createServer(app);
@@ -62,6 +84,8 @@ app.use((req, res, next) => {
 
 (async () => {
   await registerRoutes(httpServer, app);
+  
+  await ensureAdminPhones();
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
