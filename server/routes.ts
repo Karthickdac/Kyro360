@@ -6,6 +6,8 @@ import session from "express-session";
 import connectPg from "connect-pg-simple";
 import passport from "passport";
 import { runEmailIngestion, startEmailIngestionScheduler, startEmailCleanupScheduler } from "./services/emailIngestion";
+import { generateQuotationPdf } from "./services/quotationPdf";
+import { sendWhatsAppMessage } from "./services/whatsapp";
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<void> {
   // Trust proxy for secure cookies in production (behind Replit's proxy)
@@ -2657,6 +2659,124 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
     await storage.deleteQuotation(quotationId);
     res.json({ success: true });
+  });
+
+  // Download quotation as PDF
+  app.get("/api/quotations/:id/pdf", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const quotationId = Number(req.params.id);
+    const quotation = await storage.getQuotation(quotationId);
+    if (!quotation) return res.status(404).json({ message: "Quotation not found" });
+
+    const user = await storage.getUser(userId);
+    const provider = await storage.getProviderByUserId(userId);
+    
+    if (user?.role !== "admin" && (!provider || provider.id !== quotation.providerId)) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
+    try {
+      const providerData = await storage.getProvider(quotation.providerId);
+      
+      const pdfBuffer = await generateQuotationPdf({
+        quotationNumber: quotation.quotationNumber,
+        customerName: quotation.customerName,
+        customerPhone: quotation.customerPhone,
+        customerEmail: quotation.customerEmail,
+        customerAddress: quotation.customerAddress,
+        projectDescription: quotation.projectDescription,
+        subtotal: quotation.subtotal,
+        taxRate: quotation.taxRate,
+        taxAmount: quotation.taxAmount,
+        discountAmount: quotation.discountAmount,
+        totalAmount: quotation.totalAmount,
+        validUntil: quotation.validUntil,
+        notes: quotation.notes,
+        termsAndConditions: quotation.termsAndConditions,
+        createdAt: quotation.createdAt,
+        items: quotation.items || [],
+        provider: {
+          shopName: providerData?.shopName || null,
+          ownerName: providerData?.ownerName || null,
+          shopAddress: providerData?.shopAddress || null,
+          shopContact: providerData?.shopContact || null,
+        },
+      });
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="Quotation-${quotation.quotationNumber}.pdf"`);
+      res.send(pdfBuffer);
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      res.status(500).json({ message: "Failed to generate PDF" });
+    }
+  });
+
+  // Send quotation via WhatsApp
+  app.post("/api/quotations/:id/send-whatsapp", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const quotationId = Number(req.params.id);
+    const quotation = await storage.getQuotation(quotationId);
+    if (!quotation) return res.status(404).json({ message: "Quotation not found" });
+
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider || provider.id !== quotation.providerId) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
+    if (!quotation.customerPhone) {
+      return res.status(400).json({ message: "Customer phone number is required to send WhatsApp message" });
+    }
+
+    try {
+      const providerData = await storage.getProvider(quotation.providerId);
+      const validUntilStr = quotation.validUntil 
+        ? new Date(quotation.validUntil).toLocaleDateString("en-IN") 
+        : "Not specified";
+      
+      const message = `*Quotation from ${providerData?.shopName || "Kyro 360 Partner"}*
+
+Dear ${quotation.customerName},
+
+Please find below your quotation details:
+
+*Quotation No:* ${quotation.quotationNumber}
+*Total Amount:* ₹${parseFloat(quotation.totalAmount).toLocaleString("en-IN")}
+*Valid Until:* ${validUntilStr}
+
+${quotation.projectDescription ? `*Project:* ${quotation.projectDescription}\n` : ""}
+Thank you for choosing our services!
+
+For any queries, please contact us.
+
+_Powered by Kyro 360_`;
+
+      const sent = await sendWhatsAppMessage(quotation.customerPhone, message);
+      
+      if (sent) {
+        // Update quotation status to sent if it's still draft
+        if (quotation.status === "draft") {
+          await storage.updateQuotation(quotationId, {
+            status: "sent",
+            sentAt: new Date(),
+          });
+        }
+        res.json({ success: true, message: "Quotation sent via WhatsApp" });
+      } else {
+        res.status(500).json({ message: "Failed to send WhatsApp message" });
+      }
+    } catch (error) {
+      console.error("Error sending WhatsApp:", error);
+      res.status(500).json({ message: "Failed to send WhatsApp message" });
+    }
   });
 
   // Start email ingestion scheduler (auto-sync every 15 minutes)

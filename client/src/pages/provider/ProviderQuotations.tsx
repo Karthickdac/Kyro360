@@ -46,6 +46,8 @@ import {
   Mail,
   MapPin,
   Calendar,
+  Download,
+  MessageCircle,
 } from "lucide-react";
 import { format } from "date-fns";
 import { useState } from "react";
@@ -138,6 +140,40 @@ export default function ProviderQuotations() {
       toast({ variant: "destructive", description: "Failed to delete quotation" });
     },
   });
+
+  const sendWhatsApp = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest("POST", `/api/quotations/${id}/send-whatsapp`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/quotations"] });
+      toast({ title: "Quotation sent via WhatsApp" });
+    },
+    onError: () => {
+      toast({ variant: "destructive", description: "Failed to send WhatsApp message" });
+    },
+  });
+
+  const downloadPdf = async (id: number, quotationNumber: string) => {
+    try {
+      const response = await fetch(`/api/quotations/${id}/pdf`, {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to download PDF");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Quotation-${quotationNumber}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast({ title: "PDF downloaded" });
+    } catch (error) {
+      toast({ variant: "destructive", description: "Failed to download PDF" });
+    }
+  };
 
   const resetForm = () => {
     setCustomerType("external");
@@ -358,7 +394,7 @@ export default function ProviderQuotations() {
                       
                       <div className="text-right space-y-2">
                         <p className="text-2xl font-bold">₹{Number(quotation.totalAmount).toLocaleString("en-IN")}</p>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <Button
                             size="sm"
                             variant="outline"
@@ -370,6 +406,25 @@ export default function ProviderQuotations() {
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => downloadPdf(quotation.id, quotation.quotationNumber)}
+                            data-testid={`button-download-pdf-${quotation.id}`}
+                          >
+                            <Download className="w-4 h-4" />
+                          </Button>
+                          {quotation.customerPhone && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => sendWhatsApp.mutate(quotation.id)}
+                              disabled={sendWhatsApp.isPending}
+                              data-testid={`button-whatsapp-${quotation.id}`}
+                            >
+                              <MessageCircle className="w-4 h-4" />
+                            </Button>
+                          )}
                           {quotation.status === "draft" && (
                             <>
                               <Button
