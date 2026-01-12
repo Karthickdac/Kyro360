@@ -62,9 +62,34 @@ export default function CustomerRequests() {
   const statusColors: Record<string, string> = {
     new: "bg-blue-100 text-blue-700",
     assigned: "bg-yellow-100 text-yellow-700",
-    in_progress: "bg-purple-100 text-purple-700",
-    completed: "bg-green-100 text-green-700",
+    site_visit_scheduled: "bg-orange-100 text-orange-700",
+    site_visit_done: "bg-indigo-100 text-indigo-700",
+    quotation_sent: "bg-purple-100 text-purple-700",
+    quotation_approved: "bg-teal-100 text-teal-700",
+    work_in_progress: "bg-amber-100 text-amber-700",
+    work_completed: "bg-emerald-100 text-emerald-700",
+    payment_pending: "bg-rose-100 text-rose-700",
+    payment_collected: "bg-lime-100 text-lime-700",
+    closed: "bg-green-100 text-green-700",
+    cancelled: "bg-gray-100 text-gray-700",
   };
+
+  const customerStatusLabels: Record<string, string> = {
+    new: "Submitted",
+    assigned: "Provider Assigned",
+    site_visit_scheduled: "Site Visit Scheduled",
+    site_visit_done: "Site Visit Completed",
+    quotation_sent: "Quotation Received",
+    quotation_approved: "Quotation Approved",
+    work_in_progress: "Work In Progress",
+    work_completed: "Work Completed",
+    payment_pending: "Payment Pending",
+    payment_collected: "Payment Received",
+    closed: "Completed",
+    cancelled: "Cancelled",
+  };
+
+  const getStatusLabel = (status: string) => customerStatusLabels[status] || status.replace(/_/g, " ");
 
   return (
     <AppShell>
@@ -132,7 +157,7 @@ export default function CustomerRequests() {
                       </div>
                     </div>
                     <Badge className={statusColors[lead.status] || ""}>
-                      {lead.status.replace("_", " ")}
+                      {getStatusLabel(lead.status)}
                     </Badge>
                   </div>
                 </CardContent>
@@ -156,7 +181,7 @@ export default function CustomerRequests() {
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Status</span>
                   <Badge className={statusColors[selectedLead.status] || ""}>
-                    {selectedLead.status.replace(/_/g, " ")}
+                    {getStatusLabel(selectedLead.status)}
                   </Badge>
                 </div>
 
