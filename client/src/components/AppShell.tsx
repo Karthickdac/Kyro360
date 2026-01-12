@@ -20,6 +20,7 @@ interface NavItem {
   label: string;
   href: string;
   icon: ReactNode;
+  permission?: string;
 }
 
 interface Notification {
@@ -62,18 +63,19 @@ const providerNav: NavItem[] = [
 ];
 
 const adminNav: NavItem[] = [
-  { label: "Dashboard", href: "/admin", icon: <LayoutDashboard className="w-4 h-4" /> },
-  { label: "Customers", href: "/admin/customers", icon: <User className="w-4 h-4" /> },
-  { label: "Partners", href: "/admin/partners", icon: <User className="w-4 h-4" /> },
-  { label: "Products", href: "/admin/products", icon: <Package className="w-4 h-4" /> },
-  { label: "Orders", href: "/admin/orders", icon: <ClipboardList className="w-4 h-4" /> },
-  { label: "Leads", href: "/admin/leads", icon: <ShoppingBag className="w-4 h-4" /> },
-  { label: "Billing", href: "/admin/billing", icon: <Receipt className="w-4 h-4" /> },
-  { label: "NVRs", href: "/admin/nvrs", icon: <HardDrive className="w-4 h-4" /> },
-  { label: "NVR Issues", href: "/admin/nvr-issues", icon: <AlertTriangle className="w-4 h-4" /> },
-  { label: "Worker Approvals", href: "/admin/labour-approvals", icon: <Users className="w-4 h-4" /> },
-  { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" /> },
-  { label: "Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" /> },
+  { label: "Dashboard", href: "/admin", icon: <LayoutDashboard className="w-4 h-4" />, permission: "dashboard:view" },
+  { label: "Customers", href: "/admin/customers", icon: <User className="w-4 h-4" />, permission: "customers:view" },
+  { label: "Partners", href: "/admin/partners", icon: <User className="w-4 h-4" />, permission: "partners:view" },
+  { label: "Products", href: "/admin/products", icon: <Package className="w-4 h-4" />, permission: "products:view" },
+  { label: "Orders", href: "/admin/orders", icon: <ClipboardList className="w-4 h-4" />, permission: "orders:view" },
+  { label: "Leads", href: "/admin/leads", icon: <ShoppingBag className="w-4 h-4" />, permission: "leads:view" },
+  { label: "Billing", href: "/admin/billing", icon: <Receipt className="w-4 h-4" />, permission: "billing:view" },
+  { label: "NVRs", href: "/admin/nvrs", icon: <HardDrive className="w-4 h-4" />, permission: "nvrs:view" },
+  { label: "NVR Issues", href: "/admin/nvr-issues", icon: <AlertTriangle className="w-4 h-4" />, permission: "nvr_issues:view" },
+  { label: "Worker Approvals", href: "/admin/labour-approvals", icon: <Users className="w-4 h-4" />, permission: "workers:view" },
+  { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" />, permission: "plans:view" },
+  { label: "Roles", href: "/admin/roles", icon: <Settings className="w-4 h-4" />, permission: "roles:view" },
+  { label: "Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" />, permission: "settings:view" },
 ];
 
 function NotificationBell({ unreadCount, isMobile = false }: { unreadCount: number; isMobile?: boolean }) {
@@ -190,6 +192,12 @@ function NotificationBell({ unreadCount, isMobile = false }: { unreadCount: numb
   );
 }
 
+interface AdminPermissions {
+  role: { name: string; displayName: string } | null;
+  permissions: string[];
+  isSuperAdmin: boolean;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { mutate: logout } = useLogout();
@@ -202,9 +210,22 @@ export function AppShell({ children }: { children: ReactNode }) {
     refetchInterval: 30000,
   });
 
+  const { data: adminPermissions } = useQuery<AdminPermissions>({
+    queryKey: ["/api/admin/me/permissions"],
+    enabled: user?.role === "admin",
+  });
+
   const unreadCount = notificationCount?.count ?? 0;
 
-  const nav = user?.role === "admin" ? adminNav : user?.role === "provider" ? providerNav : customerNav;
+  const getFilteredAdminNav = (): NavItem[] => {
+    if (!adminPermissions) return [];
+    if (adminPermissions.isSuperAdmin) return adminNav;
+    return adminNav.filter(item => 
+      !item.permission || adminPermissions.permissions.includes(item.permission)
+    );
+  };
+
+  const nav = user?.role === "admin" ? getFilteredAdminNav() : user?.role === "provider" ? providerNav : customerNav;
 
   return (
     <div className="min-h-screen bg-background flex">
