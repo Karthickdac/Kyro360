@@ -502,7 +502,7 @@ export default function ProviderQuotations() {
           </DialogHeader>
           
           <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Customer Type</Label>
                 <Select value={customerType} onValueChange={(v: "internal" | "external") => setCustomerType(v)}>
@@ -535,7 +535,7 @@ export default function ProviderQuotations() {
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Customer Name *</Label>
                 <Input
@@ -556,7 +556,7 @@ export default function ProviderQuotations() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Email</Label>
                 <Input
@@ -601,7 +601,7 @@ export default function ProviderQuotations() {
             </div>
 
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <Label className="text-lg font-semibold">Items</Label>
                 <Button type="button" size="sm" variant="outline" onClick={addItem} data-testid="button-add-item">
                   <Plus className="w-4 h-4 mr-1" />
@@ -609,67 +609,12 @@ export default function ProviderQuotations() {
                 </Button>
               </div>
               
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[40%]">Description</TableHead>
-                    <TableHead>Qty</TableHead>
-                    <TableHead>Unit</TableHead>
-                    <TableHead>Unit Price</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead className="w-[50px]"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.map((item, index) => (
-                    <TableRow key={index}>
-                      <TableCell>
-                        <Input
-                          value={item.description}
-                          onChange={(e) => updateItem(index, "description", e.target.value)}
-                          placeholder="Item description"
-                          data-testid={`input-item-description-${index}`}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Input
-                          type="number"
-                          min="1"
-                          value={item.quantity}
-                          onChange={(e) => updateItem(index, "quantity", Number(e.target.value))}
-                          className="w-20"
-                          data-testid={`input-item-qty-${index}`}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Select value={item.unit} onValueChange={(v) => updateItem(index, "unit", v)}>
-                          <SelectTrigger className="w-24" data-testid={`select-item-unit-${index}`}>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="nos">Nos</SelectItem>
-                            <SelectItem value="meters">Meters</SelectItem>
-                            <SelectItem value="sq.ft">Sq.ft</SelectItem>
-                            <SelectItem value="set">Set</SelectItem>
-                            <SelectItem value="lot">Lot</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </TableCell>
-                      <TableCell>
-                        <Input
-                          type="number"
-                          min="0"
-                          value={item.unitPrice}
-                          onChange={(e) => updateItem(index, "unitPrice", e.target.value)}
-                          placeholder="0.00"
-                          className="w-28"
-                          data-testid={`input-item-price-${index}`}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-medium">₹{Number(item.amount || 0).toLocaleString("en-IN")}</span>
-                      </TableCell>
-                      <TableCell>
+              <div className="space-y-4">
+                {items.map((item, index) => (
+                  <Card key={index} className="p-4">
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <Label className="text-sm font-medium">Item {index + 1}</Label>
                         <Button
                           type="button"
                           size="icon"
@@ -680,16 +625,71 @@ export default function ProviderQuotations() {
                         >
                           <Trash2 className="w-4 h-4 text-red-500" />
                         </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label className="text-xs text-muted-foreground">Description</Label>
+                        <Input
+                          value={item.description}
+                          onChange={(e) => updateItem(index, "description", e.target.value)}
+                          placeholder="Item description"
+                          data-testid={`input-item-description-${index}`}
+                        />
+                      </div>
+                      
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div className="space-y-1">
+                          <Label className="text-xs text-muted-foreground">Qty</Label>
+                          <Input
+                            type="number"
+                            min="1"
+                            value={item.quantity}
+                            onChange={(e) => updateItem(index, "quantity", Number(e.target.value))}
+                            data-testid={`input-item-qty-${index}`}
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs text-muted-foreground">Unit</Label>
+                          <Select value={item.unit} onValueChange={(v) => updateItem(index, "unit", v)}>
+                            <SelectTrigger data-testid={`select-item-unit-${index}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="nos">Nos</SelectItem>
+                              <SelectItem value="meters">Meters</SelectItem>
+                              <SelectItem value="sq.ft">Sq.ft</SelectItem>
+                              <SelectItem value="set">Set</SelectItem>
+                              <SelectItem value="lot">Lot</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs text-muted-foreground">Unit Price</Label>
+                          <Input
+                            type="number"
+                            min="0"
+                            value={item.unitPrice}
+                            onChange={(e) => updateItem(index, "unitPrice", e.target.value)}
+                            placeholder="0.00"
+                            data-testid={`input-item-price-${index}`}
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-xs text-muted-foreground">Amount</Label>
+                          <div className="h-9 flex items-center px-3 bg-muted rounded-md font-medium">
+                            ₹{Number(item.amount || 0).toLocaleString("en-IN")}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
             </div>
 
             <div className="flex justify-end">
-              <div className="w-72 space-y-2">
-                <div className="flex justify-between">
+              <div className="w-full md:w-72 space-y-2">
+                <div className="flex justify-between gap-2">
                   <span>Subtotal:</span>
                   <span className="font-medium">₹{calculateSubtotal().toLocaleString("en-IN")}</span>
                 </div>
@@ -705,7 +705,7 @@ export default function ProviderQuotations() {
                     data-testid="input-tax-rate"
                   />
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <span>Tax Amount:</span>
                   <span className="font-medium">₹{calculateTax().toLocaleString("en-IN")}</span>
                 </div>
@@ -720,7 +720,7 @@ export default function ProviderQuotations() {
                     data-testid="input-discount"
                   />
                 </div>
-                <div className="flex justify-between pt-2 border-t text-lg font-bold">
+                <div className="flex justify-between gap-2 pt-2 border-t text-lg font-bold">
                   <span>Total:</span>
                   <span>₹{calculateTotal().toLocaleString("en-IN")}</span>
                 </div>
@@ -749,14 +749,15 @@ export default function ProviderQuotations() {
             </div>
           </div>
 
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={closeCreateDialog}>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button variant="outline" onClick={closeCreateDialog} className="w-full sm:w-auto">
               Cancel
             </Button>
             <Button
               onClick={handleSubmit}
               disabled={createQuotation.isPending}
               data-testid="button-save-quotation"
+              className="w-full sm:w-auto"
             >
               {createQuotation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Create Quotation
@@ -783,7 +784,7 @@ export default function ProviderQuotations() {
                 </Badge>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 p-4 bg-muted/50 rounded-lg">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-muted/50 rounded-lg">
                 <div>
                   <p className="text-sm text-muted-foreground">Customer</p>
                   <p className="font-medium">{selectedQuotation.customerName}</p>
@@ -791,7 +792,7 @@ export default function ProviderQuotations() {
                   {selectedQuotation.customerEmail && <p className="text-sm">{selectedQuotation.customerEmail}</p>}
                   {selectedQuotation.customerAddress && <p className="text-sm">{selectedQuotation.customerAddress}</p>}
                 </div>
-                <div className="text-right">
+                <div className="md:text-right">
                   <p className="text-sm text-muted-foreground">Date</p>
                   <p className="font-medium">{format(new Date(selectedQuotation.createdAt!), "dd MMM yyyy")}</p>
                   {selectedQuotation.validUntil && (
@@ -810,46 +811,50 @@ export default function ProviderQuotations() {
                 </div>
               )}
 
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Description</TableHead>
-                    <TableHead className="text-center">Qty</TableHead>
-                    <TableHead className="text-center">Unit</TableHead>
-                    <TableHead className="text-right">Unit Price</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {selectedQuotation.items.map((item, index) => (
-                    <TableRow key={index}>
-                      <TableCell>{item.description}</TableCell>
-                      <TableCell className="text-center">{item.quantity}</TableCell>
-                      <TableCell className="text-center">{item.unit}</TableCell>
-                      <TableCell className="text-right">₹{Number(item.unitPrice).toLocaleString("en-IN")}</TableCell>
-                      <TableCell className="text-right">₹{Number(item.amount).toLocaleString("en-IN")}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <div className="overflow-x-auto -mx-4 md:mx-0">
+                <div className="min-w-[500px] px-4 md:px-0">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Description</TableHead>
+                        <TableHead className="text-center">Qty</TableHead>
+                        <TableHead className="text-center">Unit</TableHead>
+                        <TableHead className="text-right">Unit Price</TableHead>
+                        <TableHead className="text-right">Amount</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {selectedQuotation.items.map((item, index) => (
+                        <TableRow key={index}>
+                          <TableCell>{item.description}</TableCell>
+                          <TableCell className="text-center">{item.quantity}</TableCell>
+                          <TableCell className="text-center">{item.unit}</TableCell>
+                          <TableCell className="text-right">₹{Number(item.unitPrice).toLocaleString("en-IN")}</TableCell>
+                          <TableCell className="text-right">₹{Number(item.amount).toLocaleString("en-IN")}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
 
               <div className="flex justify-end">
-                <div className="w-64 space-y-2">
-                  <div className="flex justify-between">
+                <div className="w-full md:w-64 space-y-2">
+                  <div className="flex justify-between gap-2">
                     <span>Subtotal:</span>
                     <span>₹{Number(selectedQuotation.subtotal).toLocaleString("en-IN")}</span>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <span>Tax ({selectedQuotation.taxRate}%):</span>
                     <span>₹{Number(selectedQuotation.taxAmount).toLocaleString("en-IN")}</span>
                   </div>
                   {Number(selectedQuotation.discountAmount) > 0 && (
-                    <div className="flex justify-between text-green-600">
+                    <div className="flex justify-between gap-2 text-green-600">
                       <span>Discount:</span>
                       <span>-₹{Number(selectedQuotation.discountAmount).toLocaleString("en-IN")}</span>
                     </div>
                   )}
-                  <div className="flex justify-between pt-2 border-t text-lg font-bold">
+                  <div className="flex justify-between gap-2 pt-2 border-t text-lg font-bold">
                     <span>Total:</span>
                     <span>₹{Number(selectedQuotation.totalAmount).toLocaleString("en-IN")}</span>
                   </div>
