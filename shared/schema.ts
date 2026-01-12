@@ -597,6 +597,30 @@ export const insertPayoutRequestSchema = createInsertSchema(payoutRequests).omit
 export const insertBillingSettingSchema = createInsertSchema(billingSettings).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertLabourerSchema = createInsertSchema(labourers).omit({ id: true, createdAt: true, updatedAt: true, submittedAt: true, reviewedAt: true, reviewedBy: true, status: true });
 
+// Admin RBAC - Roles and Permissions
+export const adminRoles = pgTable("admin_roles", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 50 }).notNull().unique(),
+  displayName: varchar("display_name", { length: 100 }).notNull(),
+  description: text("description"),
+  permissions: text("permissions").array().notNull().default([]),
+  isSystem: boolean("is_system").default(false), // system roles can't be deleted
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Link admin users to roles (users with role='admin' can have admin_roles)
+export const adminUserRoles = pgTable("admin_user_roles", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  adminRoleId: integer("admin_role_id").references(() => adminRoles.id).notNull(),
+  assignedAt: timestamp("assigned_at").defaultNow(),
+  assignedBy: varchar("assigned_by").references(() => users.id),
+});
+
+export const insertAdminRoleSchema = createInsertSchema(adminRoles).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertAdminUserRoleSchema = createInsertSchema(adminUserRoles).omit({ id: true, assignedAt: true });
+
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
 export type Service = typeof services.$inferSelect;
@@ -652,3 +676,64 @@ export type BillingSetting = typeof billingSettings.$inferSelect;
 export type InsertBillingSetting = z.infer<typeof insertBillingSettingSchema>;
 export type Labourer = typeof labourers.$inferSelect;
 export type InsertLabourer = z.infer<typeof insertLabourerSchema>;
+export type AdminRole = typeof adminRoles.$inferSelect;
+export type InsertAdminRole = z.infer<typeof insertAdminRoleSchema>;
+export type AdminUserRole = typeof adminUserRoles.$inferSelect;
+export type InsertAdminUserRole = z.infer<typeof insertAdminUserRoleSchema>;
+
+// Available admin permissions
+export const ADMIN_PERMISSIONS = {
+  // Dashboard
+  DASHBOARD_VIEW: "dashboard:view",
+  
+  // Customers
+  CUSTOMERS_VIEW: "customers:view",
+  CUSTOMERS_MANAGE: "customers:manage",
+  
+  // Partners/Providers
+  PARTNERS_VIEW: "partners:view",
+  PARTNERS_MANAGE: "partners:manage",
+  
+  // Products
+  PRODUCTS_VIEW: "products:view",
+  PRODUCTS_MANAGE: "products:manage",
+  
+  // Orders
+  ORDERS_VIEW: "orders:view",
+  ORDERS_MANAGE: "orders:manage",
+  
+  // Leads
+  LEADS_VIEW: "leads:view",
+  LEADS_MANAGE: "leads:manage",
+  LEADS_ASSIGN: "leads:assign",
+  
+  // Billing
+  BILLING_VIEW: "billing:view",
+  BILLING_MANAGE: "billing:manage",
+  
+  // NVRs
+  NVRS_VIEW: "nvrs:view",
+  NVRS_MANAGE: "nvrs:manage",
+  
+  // NVR Issues
+  NVR_ISSUES_VIEW: "nvr_issues:view",
+  NVR_ISSUES_MANAGE: "nvr_issues:manage",
+  
+  // Workers/Labourers
+  WORKERS_VIEW: "workers:view",
+  WORKERS_MANAGE: "workers:manage",
+  
+  // Plans
+  PLANS_VIEW: "plans:view",
+  PLANS_MANAGE: "plans:manage",
+  
+  // Settings
+  SETTINGS_VIEW: "settings:view",
+  SETTINGS_MANAGE: "settings:manage",
+  
+  // Admin Roles (Super Admin only)
+  ROLES_VIEW: "roles:view",
+  ROLES_MANAGE: "roles:manage",
+} as const;
+
+export type AdminPermission = typeof ADMIN_PERMISSIONS[keyof typeof ADMIN_PERMISSIONS];
