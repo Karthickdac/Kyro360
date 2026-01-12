@@ -2085,9 +2085,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       
       // Get customers from leads assigned to this provider (uses same subscription-gated logic)
       const leads = await storage.getLeads("provider", userId);
-      const leadCustomerIds = [...new Set(
+      const leadCustomerIds = Array.from(new Set(
         leads.filter(lead => lead.customerId).map(lead => lead.customerId)
-      )];
+      ));
       
       // Batch fetch lead customers
       const leadCustomers = await storage.getUsersByIds(leadCustomerIds);
@@ -3037,8 +3037,10 @@ _Powered by Kyro 360_`;
       if (lead.providerId !== provider.id) {
         return res.status(403).json({ message: "Lead is not assigned to you" });
       }
-      if (lead.status !== "completed") {
-        return res.status(400).json({ message: "Only completed leads can have bills" });
+      // Allow billing for work_completed or later statuses
+      const billableStatuses = ["work_completed", "payment_pending", "payment_received", "completed"];
+      if (!billableStatuses.includes(lead.status)) {
+        return res.status(400).json({ message: "Work must be completed before creating a bill" });
       }
 
       // Check if bill already exists for this lead

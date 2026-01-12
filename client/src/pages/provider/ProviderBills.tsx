@@ -58,9 +58,11 @@ export default function ProviderBills() {
     queryKey: ["/api/leads/provider"],
   });
 
+  // Leads eligible for billing: work_completed or later, without existing bill
+  const billableStatuses = ["work_completed", "payment_pending", "payment_received", "completed"];
   const completedLeadsWithoutBill = leads?.filter(
     (lead) =>
-      lead.status === "completed" &&
+      billableStatuses.includes(lead.status) &&
       !bills?.some((bill) => bill.leadId === lead.id)
   );
 
