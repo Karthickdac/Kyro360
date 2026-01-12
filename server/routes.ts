@@ -2556,6 +2556,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const provider = await storage.getProviderByUserId(userId);
     if (!provider) return res.status(404).json({ message: "Provider profile not found" });
 
+    if (!provider.subscriptionActive) {
+      return res.status(403).json({ 
+        message: "Active subscription required to create quotations",
+        subscriptionRequired: true 
+      });
+    }
+
     try {
       const { items, ...quotationData } = z.object({
         leadId: z.number().optional().nullable(),
@@ -2653,6 +2660,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       return res.status(403).json({ message: "Forbidden" });
     }
 
+    if (!provider.subscriptionActive) {
+      return res.status(403).json({ 
+        message: "Active subscription required to update quotations",
+        subscriptionRequired: true 
+      });
+    }
+
     try {
       const { items, ...updates } = z.object({
         customerName: z.string().optional(),
@@ -2725,6 +2739,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const provider = await storage.getProviderByUserId(userId);
     if (!provider || provider.id !== quotation.providerId) {
       return res.status(403).json({ message: "Forbidden" });
+    }
+
+    if (!provider.subscriptionActive) {
+      return res.status(403).json({ 
+        message: "Active subscription required",
+        subscriptionRequired: true 
+      });
     }
 
     await storage.deleteQuotation(quotationId);
@@ -2804,6 +2825,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       return res.status(403).json({ message: "Forbidden" });
     }
 
+    if (!provider.subscriptionActive) {
+      return res.status(403).json({ 
+        message: "Active subscription required to send quotations",
+        subscriptionRequired: true 
+      });
+    }
+
     if (!quotation.customerPhone) {
       return res.status(400).json({ message: "Customer phone number is required to send WhatsApp message" });
     }
@@ -2863,6 +2891,13 @@ _Powered by Kyro 360_`;
     const provider = await storage.getProviderByUserId(user.claims.sub);
     if (!provider) {
       return res.status(403).json({ message: "Only providers can create bills" });
+    }
+
+    if (!provider.subscriptionActive) {
+      return res.status(403).json({ 
+        message: "Active subscription required to create bills",
+        subscriptionRequired: true 
+      });
     }
 
     try {
@@ -3136,6 +3171,13 @@ _Powered by Kyro 360_`;
       return res.status(403).json({ message: "Only providers have wallets" });
     }
 
+    if (!provider.subscriptionActive) {
+      return res.status(403).json({ 
+        message: "Active subscription required to access wallet",
+        subscriptionRequired: true 
+      });
+    }
+
     try {
       const wallet = await storage.getOrCreateWallet(provider.id);
       const transactions = await storage.getWalletTransactions(wallet.id);
@@ -3156,6 +3198,13 @@ _Powered by Kyro 360_`;
     const provider = await storage.getProviderByUserId(user.claims.sub);
     if (!provider) {
       return res.status(403).json({ message: "Only providers can request payouts" });
+    }
+
+    if (!provider.subscriptionActive) {
+      return res.status(403).json({ 
+        message: "Active subscription required to request payouts",
+        subscriptionRequired: true 
+      });
     }
 
     try {
