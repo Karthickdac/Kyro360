@@ -15,8 +15,15 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Loader2, Receipt, Clock, CheckCircle, Send, CreditCard, XCircle, ArrowRight, Wallet, Settings } from "lucide-react";
+import { Loader2, Receipt, Clock, CheckCircle, Send, CreditCard, XCircle, ArrowRight, Wallet, Settings, Eye, FileText } from "lucide-react";
 import { format } from "date-fns";
+
+type LineItem = {
+  name: string;
+  quantity: number;
+  rate: number;
+  amount: number;
+};
 
 type Bill = {
   id: number;
@@ -26,8 +33,10 @@ type Bill = {
   partnerAmount: string;
   serviceChargePercent: string | null;
   serviceChargeAmount: string | null;
+  processingFee: string | null;
   totalAmount: string | null;
   description: string | null;
+  itemsJson: string | null;
   status: string;
   createdAt: string;
   providerName?: string;
@@ -64,6 +73,7 @@ type BillingSetting = {
 export default function AdminBilling() {
   const { toast } = useToast();
   const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
+  const [viewingBill, setViewingBill] = useState<Bill | null>(null);
   const [selectedPayout, setSelectedPayout] = useState<PayoutRequest | null>(null);
   const [paymentInfo, setPaymentInfo] = useState({ method: "", reference: "" });
   const [payoutAction, setPayoutAction] = useState<{ action: string; reference: string; reason: string }>({
@@ -72,6 +82,15 @@ export default function AdminBilling() {
     reason: "",
   });
   const [editingSetting, setEditingSetting] = useState<{ key: string; value: string } | null>(null);
+
+  const parseLineItems = (itemsJson: string | null): LineItem[] => {
+    if (!itemsJson) return [];
+    try {
+      return JSON.parse(itemsJson);
+    } catch {
+      return [];
+    }
+  };
 
   const { data: bills, isLoading: billsLoading } = useQuery<Bill[]>({
     queryKey: ["/api/bills"],
@@ -271,6 +290,15 @@ export default function AdminBilling() {
                             </div>
                           )}
                           <div className="flex flex-wrap gap-2 justify-end">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setViewingBill(bill)}
+                              data-testid={`button-view-${bill.id}`}
+                            >
+                              <Eye className="w-3 h-3 mr-1" />
+                              Details
+                            </Button>
                             {bill.status === "pending" && (
                               <Button
                                 size="sm"
@@ -655,6 +683,131 @@ export default function AdminBilling() {
                 </div>
               )}
             </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!viewingBill} onOpenChange={() => setViewingBill(null)}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <FileText className="w-5 h-5" />
+                Bill #{viewingBill?.id} Details
+              </DialogTitle>
+            </DialogHeader>
+            {viewingBill && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Provider</p>
+                    <p className="font-medium">{viewingBill.providerName || "Unknown"}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Customer</p>
+                    <p className="font-medium">{viewingBill.customerName} ({viewingBill.customerPhone})</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Lead</p>
+                    <p className="font-medium">#{viewingBill.leadId}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Status</p>
+                    <p>{getStatusBadge(viewingBill.status)}</p>
+                  </div>
+                </div>
+
+                {viewingBill.itemsJson && parseLineItems(viewingBill.itemsJson).length > 0 ? (
+                  <div className="border rounded-lg overflow-hidden">
+                    <div className="grid grid-cols-12 gap-2 p-2 bg-muted text-sm font-medium">
+                      <div className="col-span-5">Item</div>
+                      <div className="col-span-2 text-center">Qty</div>
+                      <div className="col-span-2 text-right">Rate</div>
+                      <div className="col-span-3 text-right">Amount</div>
+                    </div>
+                    {parseLineItems(viewingBill.itemsJson).map((item, idx) => (
+                      <div key={idx} className="grid grid-cols-12 gap-2 p-2 border-t text-sm">
+                        <div className="col-span-5">{item.name}</div>
+                        <div className="col-span-2 text-center">{item.quantity}</div>
+                        <div className="col-span-2 text-right">₹{item.rate.toLocaleString("en-IN")}</div>
+                        <div className="col-span-3 text-right">₹{item.amount.toLocaleString("en-IN")}</div>
+                      </div>
+                    ))}
+                  </div>
+                ) : viewingBill.description ? (
+                  <div className="border rounded-lg p-3">
+                    <p className="text-sm font-medium">Description</p>
+                    <p className="text-sm text-muted-foreground">{viewingBill.description}</p>
+                  </div>
+                ) : null}
+
+                <div className="border-t pt-3 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Partner Amount (Subtotal)</span>
+                    <span>₹{parseFloat(viewingBill.partnerAmount).toLocaleString("en-IN")}</span>
+                  </div>
+                  {viewingBill.serviceChargeAmount && parseFloat(viewingBill.serviceChargeAmount) > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">
+                        Service Charge ({viewingBill.serviceChargePercent || "0"}%)
+                      </span>
+                      <span>₹{parseFloat(viewingBill.serviceChargeAmount).toLocaleString("en-IN")}</span>
+                    </div>
+                  )}
+                  {viewingBill.processingFee && parseFloat(viewingBill.processingFee) > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Processing Fee</span>
+                      <span>₹{parseFloat(viewingBill.processingFee).toLocaleString("en-IN")}</span>
+                    </div>
+                  )}
+                  {viewingBill.totalAmount && (
+                    <div className="flex justify-between font-bold text-lg border-t pt-2">
+                      <span>Customer Total</span>
+                      <span>₹{parseFloat(viewingBill.totalAmount).toLocaleString("en-IN")}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex gap-2 pt-2">
+                  {viewingBill.status === "pending" && (
+                    <Button
+                      className="flex-1"
+                      onClick={() => {
+                        approveBillMutation.mutate(viewingBill.id);
+                        setViewingBill(null);
+                      }}
+                      disabled={approveBillMutation.isPending}
+                    >
+                      <CheckCircle className="w-4 h-4 mr-1" />
+                      Approve Bill
+                    </Button>
+                  )}
+                  {viewingBill.status === "approved" && (
+                    <Button
+                      className="flex-1"
+                      onClick={() => {
+                        sendBillMutation.mutate(viewingBill.id);
+                        setViewingBill(null);
+                      }}
+                      disabled={sendBillMutation.isPending}
+                    >
+                      <Send className="w-4 h-4 mr-1" />
+                      Send to Customer
+                    </Button>
+                  )}
+                  {viewingBill.status === "sent" && (
+                    <Button
+                      className="flex-1"
+                      onClick={() => {
+                        setSelectedBill(viewingBill);
+                        setViewingBill(null);
+                      }}
+                    >
+                      <CreditCard className="w-4 h-4 mr-1" />
+                      Mark as Paid
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
           </DialogContent>
         </Dialog>
       </div>

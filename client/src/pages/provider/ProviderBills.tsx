@@ -23,9 +23,16 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Loader2, FileText, Plus, Receipt, Clock, CheckCircle, Send, CreditCard } from "lucide-react";
+import { Loader2, FileText, Plus, Receipt, Clock, CheckCircle, Send, CreditCard, Trash2, Eye } from "lucide-react";
 import { format } from "date-fns";
 import type { Lead } from "@shared/schema";
+
+type LineItem = {
+  name: string;
+  quantity: number;
+  rate: number;
+  amount: number;
+};
 
 type Bill = {
   id: number;
@@ -37,6 +44,7 @@ type Bill = {
   serviceChargeAmount: string | null;
   totalAmount: string | null;
   description: string | null;
+  itemsJson: string | null;
   status: string;
   createdAt: string;
   customerName?: string;
@@ -46,9 +54,13 @@ type Bill = {
 export default function ProviderBills() {
   const { toast } = useToast();
   const [createOpen, setCreateOpen] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
+  const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
   const [selectedLead, setSelectedLead] = useState<string>("");
-  const [partnerAmount, setPartnerAmount] = useState("");
   const [description, setDescription] = useState("");
+  const [lineItems, setLineItems] = useState<LineItem[]>([
+    { name: "", quantity: 1, rate: 0, amount: 0 }
+  ]);
 
   const { data: bills, isLoading } = useQuery<Bill[]>({
     queryKey: ["/api/bills"],
@@ -58,7 +70,6 @@ export default function ProviderBills() {
     queryKey: ["/api/leads/provider"],
   });
 
-  // Leads eligible for billing: work_completed or later, without existing bill
   const billableStatuses = ["work_completed", "payment_pending", "payment_received", "completed"];
   const completedLeadsWithoutBill = leads?.filter(
     (lead) =>
@@ -73,9 +84,7 @@ export default function ProviderBills() {
     onSuccess: () => {
       toast({ title: "Bill submitted successfully" });
       setCreateOpen(false);
-      setSelectedLead("");
-      setPartnerAmount("");
-      setDescription("");
+      resetForm();
       queryClient.invalidateQueries({ queryKey: ["/api/bills"] });
     },
     onError: (error: any) => {
@@ -83,16 +92,50 @@ export default function ProviderBills() {
     },
   });
 
+  const resetForm = () => {
+    setSelectedLead("");
+    setDescription("");
+    setLineItems([{ name: "", quantity: 1, rate: 0, amount: 0 }]);
+  };
+
+  const addLineItem = () => {
+    setLineItems([...lineItems, { name: "", quantity: 1, rate: 0, amount: 0 }]);
+  };
+
+  const removeLineItem = (index: number) => {
+    if (lineItems.length > 1) {
+      setLineItems(lineItems.filter((_, i) => i !== index));
+    }
+  };
+
+  const updateLineItem = (index: number, field: keyof LineItem, value: string | number) => {
+    const updated = [...lineItems];
+    if (field === "name") {
+      updated[index].name = value as string;
+    } else if (field === "quantity") {
+      updated[index].quantity = Number(value) || 0;
+      updated[index].amount = updated[index].quantity * updated[index].rate;
+    } else if (field === "rate") {
+      updated[index].rate = Number(value) || 0;
+      updated[index].amount = updated[index].quantity * updated[index].rate;
+    }
+    setLineItems(updated);
+  };
+
+  const totalAmount = lineItems.reduce((sum, item) => sum + item.amount, 0);
+
   const handleCreateBill = () => {
-    if (!selectedLead || !partnerAmount) {
-      toast({ title: "Please fill all required fields", variant: "destructive" });
+    const validItems = lineItems.filter(item => item.name && item.amount > 0);
+    if (!selectedLead || validItems.length === 0) {
+      toast({ title: "Please add at least one line item", variant: "destructive" });
       return;
     }
 
     createMutation.mutate({
       leadId: parseInt(selectedLead),
-      partnerAmount,
+      partnerAmount: totalAmount.toString(),
       description: description || undefined,
+      itemsJson: JSON.stringify(validItems),
     });
   };
 
@@ -108,6 +151,15 @@ export default function ProviderBills() {
         return <Badge className="bg-green-100 text-green-800"><CreditCard className="w-3 h-3 mr-1" />Paid</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
+    }
+  };
+
+  const parseLineItems = (itemsJson: string | null): LineItem[] => {
+    if (!itemsJson) return [];
+    try {
+      return JSON.parse(itemsJson);
+    } catch {
+      return [];
     }
   };
 
@@ -129,16 +181,19 @@ export default function ProviderBills() {
             <h1 className="text-2xl font-bold">My Bills</h1>
             <p className="text-muted-foreground">Submit bills for completed jobs</p>
           </div>
-          <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+          <Dialog open={createOpen} onOpenChange={(open) => {
+            setCreateOpen(open);
+            if (!open) resetForm();
+          }}>
             <DialogTrigger asChild>
               <Button data-testid="button-create-bill" disabled={!completedLeadsWithoutBill?.length}>
                 <Plus className="w-4 h-4 mr-2" />
                 Create Bill
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Submit Bill for Completed Job</DialogTitle>
+                <DialogTitle>Create Invoice</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div>
@@ -155,44 +210,105 @@ export default function ProviderBills() {
                       ))}
                     </SelectContent>
                   </Select>
-                  {!completedLeadsWithoutBill?.length && (
-                    <p className="text-sm text-muted-foreground mt-1">
-                      No completed leads available for billing
-                    </p>
-                  )}
                 </div>
-                <div>
-                  <Label htmlFor="partnerAmount">Your Service Amount (₹)</Label>
-                  <Input
-                    id="partnerAmount"
-                    type="number"
-                    placeholder="Enter amount you charge"
-                    value={partnerAmount}
-                    onChange={(e) => setPartnerAmount(e.target.value)}
-                    data-testid="input-partner-amount"
-                  />
-                  <p className="text-sm text-muted-foreground mt-1">
-                    5% service charge will be added by admin
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-base font-semibold">Line Items</Label>
+                    <Button type="button" variant="outline" size="sm" onClick={addLineItem}>
+                      <Plus className="w-3 h-3 mr-1" />
+                      Add Item
+                    </Button>
+                  </div>
+                  
+                  <div className="border rounded-lg overflow-hidden">
+                    <div className="grid grid-cols-12 gap-2 p-2 bg-muted text-sm font-medium">
+                      <div className="col-span-5">Item/Service</div>
+                      <div className="col-span-2 text-center">Qty</div>
+                      <div className="col-span-2 text-center">Rate</div>
+                      <div className="col-span-2 text-right">Amount</div>
+                      <div className="col-span-1"></div>
+                    </div>
+                    {lineItems.map((item, index) => (
+                      <div key={index} className="grid grid-cols-12 gap-2 p-2 border-t items-center">
+                        <div className="col-span-5">
+                          <Input
+                            placeholder="Item name"
+                            value={item.name}
+                            onChange={(e) => updateLineItem(index, "name", e.target.value)}
+                            data-testid={`input-item-name-${index}`}
+                          />
+                        </div>
+                        <div className="col-span-2">
+                          <Input
+                            type="number"
+                            min="1"
+                            value={item.quantity}
+                            onChange={(e) => updateLineItem(index, "quantity", e.target.value)}
+                            className="text-center"
+                            data-testid={`input-item-qty-${index}`}
+                          />
+                        </div>
+                        <div className="col-span-2">
+                          <Input
+                            type="number"
+                            min="0"
+                            value={item.rate || ""}
+                            onChange={(e) => updateLineItem(index, "rate", e.target.value)}
+                            className="text-center"
+                            placeholder="0"
+                            data-testid={`input-item-rate-${index}`}
+                          />
+                        </div>
+                        <div className="col-span-2 text-right font-medium">
+                          ₹{item.amount.toLocaleString("en-IN")}
+                        </div>
+                        <div className="col-span-1 text-center">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => removeLineItem(index)}
+                            disabled={lineItems.length === 1}
+                            data-testid={`button-remove-item-${index}`}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                    <div className="grid grid-cols-12 gap-2 p-3 bg-muted border-t">
+                      <div className="col-span-9 text-right font-semibold">Subtotal:</div>
+                      <div className="col-span-2 text-right font-bold text-lg">
+                        ₹{totalAmount.toLocaleString("en-IN")}
+                      </div>
+                      <div className="col-span-1"></div>
+                    </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Service charges will be added by admin before sending to customer
                   </p>
                 </div>
+
                 <div>
-                  <Label htmlFor="description">Description (Optional)</Label>
+                  <Label htmlFor="description">Notes (Optional)</Label>
                   <Textarea
                     id="description"
-                    placeholder="Details of work done..."
+                    placeholder="Additional notes about the work..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     data-testid="input-description"
                   />
                 </div>
+
                 <Button
                   onClick={handleCreateBill}
-                  disabled={createMutation.isPending || !selectedLead || !partnerAmount}
+                  disabled={createMutation.isPending || !selectedLead || totalAmount === 0}
                   className="w-full"
                   data-testid="button-submit-bill"
                 >
                   {createMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                  Submit Bill
+                  Submit Bill (₹{totalAmount.toLocaleString("en-IN")})
                 </Button>
               </div>
             </DialogContent>
@@ -231,7 +347,7 @@ export default function ProviderBills() {
                         Submitted: {format(new Date(bill.createdAt), "dd MMM yyyy")}
                       </p>
                     </div>
-                    <div className="text-right space-y-1">
+                    <div className="text-right space-y-2">
                       <p className="text-sm text-muted-foreground">Your Amount</p>
                       <p className="text-xl font-bold">
                         ₹{parseFloat(bill.partnerAmount).toLocaleString("en-IN")}
@@ -241,6 +357,18 @@ export default function ProviderBills() {
                           Customer Total: ₹{parseFloat(bill.totalAmount).toLocaleString("en-IN")}
                         </p>
                       )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedBill(bill);
+                          setViewOpen(true);
+                        }}
+                        data-testid={`button-view-bill-${bill.id}`}
+                      >
+                        <Eye className="w-3 h-3 mr-1" />
+                        View Details
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
@@ -248,6 +376,61 @@ export default function ProviderBills() {
             ))}
           </div>
         )}
+
+        <Dialog open={viewOpen} onOpenChange={setViewOpen}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Bill #{selectedBill?.id} Details</DialogTitle>
+            </DialogHeader>
+            {selectedBill && (
+              <div className="space-y-4">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Lead</span>
+                  <span>#{selectedBill.leadId}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Customer</span>
+                  <span>{selectedBill.customerName} ({selectedBill.customerPhone})</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Status</span>
+                  <span>{getStatusBadge(selectedBill.status)}</span>
+                </div>
+                
+                {selectedBill.itemsJson && (
+                  <div className="border rounded-lg overflow-hidden">
+                    <div className="p-2 bg-muted font-medium text-sm">Line Items</div>
+                    {parseLineItems(selectedBill.itemsJson).map((item, idx) => (
+                      <div key={idx} className="flex justify-between p-2 border-t text-sm">
+                        <span>{item.name} x {item.quantity}</span>
+                        <span>₹{item.amount.toLocaleString("en-IN")}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="border-t pt-3 space-y-2">
+                  <div className="flex justify-between">
+                    <span>Your Amount</span>
+                    <span className="font-medium">₹{parseFloat(selectedBill.partnerAmount).toLocaleString("en-IN")}</span>
+                  </div>
+                  {selectedBill.serviceChargeAmount && (
+                    <div className="flex justify-between text-sm text-muted-foreground">
+                      <span>Service Charge ({selectedBill.serviceChargePercent}%)</span>
+                      <span>₹{parseFloat(selectedBill.serviceChargeAmount).toLocaleString("en-IN")}</span>
+                    </div>
+                  )}
+                  {selectedBill.totalAmount && (
+                    <div className="flex justify-between font-bold text-lg border-t pt-2">
+                      <span>Customer Total</span>
+                      <span>₹{parseFloat(selectedBill.totalAmount).toLocaleString("en-IN")}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </AppShell>
   );
