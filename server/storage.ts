@@ -2,6 +2,7 @@ import { db } from "./db";
 import {
   users, providers, services, leads, leadActivities, products, orders, orderItems, providerReviews, conversations, messages,
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
+  quotations, quotationItems,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
@@ -9,7 +10,8 @@ import {
   type SubscriptionPlan, type InsertSubscriptionPlan, type PartnerSubscription, type InsertPartnerSubscription,
   type Nvr, type InsertNvr, type NvrIssue, type InsertNvrIssue, type Notification, type InsertNotification,
   type PushSubscription, type InsertPushSubscription,
-  type LeadActivity, type InsertLeadActivity
+  type LeadActivity, type InsertLeadActivity,
+  type Quotation, type InsertQuotation, type QuotationItem, type InsertQuotationItem
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray } from "drizzle-orm";
@@ -145,6 +147,14 @@ export interface IStorage {
   getAllPushSubscriptionsForUsers(userIds: string[]): Promise<PushSubscription[]>;
   createPushSubscription(subscription: InsertPushSubscription): Promise<PushSubscription>;
   deletePushSubscription(endpoint: string): Promise<void>;
+
+  // Quotations
+  getQuotationsByProvider(providerId: number): Promise<(Quotation & { items: QuotationItem[]; providerName: string })[]>;
+  getQuotation(id: number): Promise<(Quotation & { items: QuotationItem[]; providerName: string }) | undefined>;
+  createQuotation(quotation: InsertQuotation, items: InsertQuotationItem[]): Promise<Quotation & { items: QuotationItem[] }>;
+  updateQuotation(id: number, updates: Partial<Quotation>, items?: InsertQuotationItem[]): Promise<Quotation & { items: QuotationItem[] }>;
+  deleteQuotation(id: number): Promise<void>;
+  generateQuotationNumber(providerId: number): Promise<string>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1341,6 +1351,115 @@ export class DatabaseStorage implements IStorage {
 
   async deletePushSubscription(endpoint: string): Promise<void> {
     await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint));
+  }
+
+  // Quotations
+  async getQuotationsByProvider(providerId: number): Promise<(Quotation & { items: QuotationItem[]; providerName: string })[]> {
+    const quots = await db
+      .select({
+        quotation: quotations,
+        providerName: providers.shopName,
+      })
+      .from(quotations)
+      .innerJoin(providers, eq(quotations.providerId, providers.id))
+      .where(eq(quotations.providerId, providerId))
+      .orderBy(desc(quotations.createdAt));
+    
+    const result = await Promise.all(
+      quots.map(async (q) => {
+        const items = await db
+          .select()
+          .from(quotationItems)
+          .where(eq(quotationItems.quotationId, q.quotation.id))
+          .orderBy(quotationItems.sortOrder);
+        return {
+          ...q.quotation,
+          items,
+          providerName: q.providerName || "Unknown",
+        };
+      })
+    );
+    return result;
+  }
+
+  async getQuotation(id: number): Promise<(Quotation & { items: QuotationItem[]; providerName: string }) | undefined> {
+    const [result] = await db
+      .select({
+        quotation: quotations,
+        providerName: providers.shopName,
+      })
+      .from(quotations)
+      .innerJoin(providers, eq(quotations.providerId, providers.id))
+      .where(eq(quotations.id, id));
+    
+    if (!result) return undefined;
+    
+    const items = await db
+      .select()
+      .from(quotationItems)
+      .where(eq(quotationItems.quotationId, id))
+      .orderBy(quotationItems.sortOrder);
+    
+    return {
+      ...result.quotation,
+      items,
+      providerName: result.providerName || "Unknown",
+    };
+  }
+
+  async createQuotation(quotation: InsertQuotation, items: InsertQuotationItem[]): Promise<Quotation & { items: QuotationItem[] }> {
+    const [newQuotation] = await db.insert(quotations).values(quotation).returning();
+    
+    const createdItems: QuotationItem[] = [];
+    for (let i = 0; i < items.length; i++) {
+      const [item] = await db
+        .insert(quotationItems)
+        .values({ ...items[i], quotationId: newQuotation.id, sortOrder: i })
+        .returning();
+      createdItems.push(item);
+    }
+    
+    return { ...newQuotation, items: createdItems };
+  }
+
+  async updateQuotation(id: number, updates: Partial<Quotation>, items?: InsertQuotationItem[]): Promise<Quotation & { items: QuotationItem[] }> {
+    const [updated] = await db
+      .update(quotations)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(quotations.id, id))
+      .returning();
+    
+    if (items !== undefined) {
+      await db.delete(quotationItems).where(eq(quotationItems.quotationId, id));
+      for (let i = 0; i < items.length; i++) {
+        await db
+          .insert(quotationItems)
+          .values({ ...items[i], quotationId: id, sortOrder: i });
+      }
+    }
+    
+    const finalItems = await db
+      .select()
+      .from(quotationItems)
+      .where(eq(quotationItems.quotationId, id))
+      .orderBy(quotationItems.sortOrder);
+    
+    return { ...updated, items: finalItems };
+  }
+
+  async deleteQuotation(id: number): Promise<void> {
+    await db.delete(quotationItems).where(eq(quotationItems.quotationId, id));
+    await db.delete(quotations).where(eq(quotations.id, id));
+  }
+
+  async generateQuotationNumber(providerId: number): Promise<string> {
+    const [countResult] = await db
+      .select({ count: count() })
+      .from(quotations)
+      .where(eq(quotations.providerId, providerId));
+    const num = (Number(countResult?.count) || 0) + 1;
+    const year = new Date().getFullYear().toString().slice(-2);
+    return `QT${year}${String(providerId).padStart(3, "0")}${String(num).padStart(4, "0")}`;
   }
 }
 

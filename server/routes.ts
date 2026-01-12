@@ -2431,6 +2431,218 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  // ========== QUOTATIONS ==========
+  app.get("/api/quotations", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "provider") {
+      return res.status(403).json({ message: "Provider access required" });
+    }
+
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider) return res.status(404).json({ message: "Provider profile not found" });
+
+    const quotationsList = await storage.getQuotationsByProvider(provider.id);
+    res.json(quotationsList);
+  });
+
+  app.get("/api/quotations/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const quotationId = Number(req.params.id);
+    const quotation = await storage.getQuotation(quotationId);
+    if (!quotation) return res.status(404).json({ message: "Quotation not found" });
+
+    const user = await storage.getUser(userId);
+    const provider = await storage.getProviderByUserId(userId);
+    
+    if (user?.role !== "admin" && (!provider || provider.id !== quotation.providerId)) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
+    res.json(quotation);
+  });
+
+  app.post("/api/quotations", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "provider") {
+      return res.status(403).json({ message: "Provider access required" });
+    }
+
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider) return res.status(404).json({ message: "Provider profile not found" });
+
+    try {
+      const { items, ...quotationData } = z.object({
+        leadId: z.number().optional().nullable(),
+        customerType: z.enum(["internal", "external"]),
+        customerName: z.string().min(1),
+        customerPhone: z.string().optional().nullable(),
+        customerEmail: z.string().email().optional().nullable(),
+        customerAddress: z.string().optional().nullable(),
+        projectDescription: z.string().optional().nullable(),
+        subtotal: z.string(),
+        taxRate: z.string().optional(),
+        taxAmount: z.string().optional(),
+        discountAmount: z.string().optional(),
+        totalAmount: z.string(),
+        validUntil: z.string().optional().nullable(),
+        notes: z.string().optional().nullable(),
+        termsAndConditions: z.string().optional().nullable(),
+        items: z.array(z.object({
+          description: z.string().min(1),
+          quantity: z.number().min(1),
+          unit: z.string().optional(),
+          unitPrice: z.string(),
+          amount: z.string(),
+        })),
+      }).parse(req.body);
+
+      const quotationNumber = await storage.generateQuotationNumber(provider.id);
+      
+      const quotation = await storage.createQuotation(
+        {
+          providerId: provider.id,
+          quotationNumber,
+          leadId: quotationData.leadId,
+          customerType: quotationData.customerType,
+          customerName: quotationData.customerName,
+          customerPhone: quotationData.customerPhone,
+          customerEmail: quotationData.customerEmail,
+          customerAddress: quotationData.customerAddress,
+          projectDescription: quotationData.projectDescription,
+          subtotal: quotationData.subtotal,
+          taxRate: quotationData.taxRate || "18",
+          taxAmount: quotationData.taxAmount || "0",
+          discountAmount: quotationData.discountAmount || "0",
+          totalAmount: quotationData.totalAmount,
+          validUntil: quotationData.validUntil ? new Date(quotationData.validUntil) : null,
+          notes: quotationData.notes,
+          termsAndConditions: quotationData.termsAndConditions,
+          status: "draft",
+        },
+        items.map(item => ({
+          quotationId: 0,
+          description: item.description,
+          quantity: item.quantity,
+          unit: item.unit || "nos",
+          unitPrice: item.unitPrice,
+          amount: item.amount,
+        }))
+      );
+
+      res.status(201).json(quotation);
+    } catch (err) {
+      console.error("Error creating quotation:", err);
+      res.status(400).json({ message: "Invalid quotation data" });
+    }
+  });
+
+  app.patch("/api/quotations/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const quotationId = Number(req.params.id);
+    const quotation = await storage.getQuotation(quotationId);
+    if (!quotation) return res.status(404).json({ message: "Quotation not found" });
+
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider || provider.id !== quotation.providerId) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
+    try {
+      const { items, ...updates } = z.object({
+        customerName: z.string().optional(),
+        customerPhone: z.string().optional().nullable(),
+        customerEmail: z.string().email().optional().nullable(),
+        customerAddress: z.string().optional().nullable(),
+        projectDescription: z.string().optional().nullable(),
+        subtotal: z.string().optional(),
+        taxRate: z.string().optional(),
+        taxAmount: z.string().optional(),
+        discountAmount: z.string().optional(),
+        totalAmount: z.string().optional(),
+        validUntil: z.string().optional().nullable(),
+        notes: z.string().optional().nullable(),
+        termsAndConditions: z.string().optional().nullable(),
+        status: z.enum(["draft", "sent", "approved", "rejected", "expired"]).optional(),
+        items: z.array(z.object({
+          description: z.string().min(1),
+          quantity: z.number().min(1),
+          unit: z.string().optional(),
+          unitPrice: z.string(),
+          amount: z.string(),
+        })).optional(),
+      }).parse(req.body);
+
+      const updatedData: any = { ...updates };
+      if (updates.validUntil) {
+        updatedData.validUntil = new Date(updates.validUntil);
+      }
+      if (updates.status === "sent" && !quotation.sentAt) {
+        updatedData.sentAt = new Date();
+      }
+      if (updates.status === "approved" && !quotation.approvedAt) {
+        updatedData.approvedAt = new Date();
+      }
+      if (updates.status === "rejected" && !quotation.rejectedAt) {
+        updatedData.rejectedAt = new Date();
+      }
+
+      const updatedQuotation = await storage.updateQuotation(
+        quotationId,
+        updatedData,
+        items?.map(item => ({
+          quotationId: quotationId,
+          description: item.description,
+          quantity: item.quantity,
+          unit: item.unit || "nos",
+          unitPrice: item.unitPrice,
+          amount: item.amount,
+        }))
+      );
+
+      res.json(updatedQuotation);
+    } catch (err) {
+      console.error("Error updating quotation:", err);
+      res.status(400).json({ message: "Invalid quotation data" });
+    }
+  });
+
+  app.delete("/api/quotations/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    if (!userId) return res.sendStatus(401);
+
+    const quotationId = Number(req.params.id);
+    const quotation = await storage.getQuotation(quotationId);
+    if (!quotation) return res.status(404).json({ message: "Quotation not found" });
+
+    const provider = await storage.getProviderByUserId(userId);
+    if (!provider || provider.id !== quotation.providerId) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
+    await storage.deleteQuotation(quotationId);
+    res.json({ success: true });
+  });
+
   // Start email ingestion scheduler (auto-sync every 15 minutes)
   startEmailIngestionScheduler();
 
