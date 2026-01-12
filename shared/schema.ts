@@ -385,6 +385,23 @@ export const billingSettings = pgTable("billing_settings", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Labourers - Partner's workers for insurance
+export const labourers = pgTable("labourers", {
+  id: serial("id").primaryKey(),
+  providerId: integer("provider_id").references(() => providers.id).notNull(),
+  fullName: varchar("full_name", { length: 255 }).notNull(),
+  aadhaarNumber: varchar("aadhaar_number", { length: 12 }),
+  aadhaarFileUrl: text("aadhaar_file_url"),
+  aadhaarFileName: varchar("aadhaar_file_name", { length: 255 }),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  adminNotes: text("admin_notes"),
+  reviewedBy: varchar("reviewed_by").references(() => users.id),
+  reviewedAt: timestamp("reviewed_at"),
+  submittedAt: timestamp("submitted_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   providerProfile: one(providers, {
@@ -578,6 +595,7 @@ export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, c
 export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({ id: true, createdAt: true });
 export const insertPayoutRequestSchema = createInsertSchema(payoutRequests).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertBillingSettingSchema = createInsertSchema(billingSettings).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertLabourerSchema = createInsertSchema(labourers).omit({ id: true, createdAt: true, updatedAt: true, submittedAt: true, reviewedAt: true, reviewedBy: true, status: true });
 
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -632,3 +650,5 @@ export type PayoutRequest = typeof payoutRequests.$inferSelect;
 export type InsertPayoutRequest = z.infer<typeof insertPayoutRequestSchema>;
 export type BillingSetting = typeof billingSettings.$inferSelect;
 export type InsertBillingSetting = z.infer<typeof insertBillingSettingSchema>;
+export type Labourer = typeof labourers.$inferSelect;
+export type InsertLabourer = z.infer<typeof insertLabourerSchema>;
