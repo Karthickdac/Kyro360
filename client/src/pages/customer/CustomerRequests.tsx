@@ -12,13 +12,15 @@ import { useState } from "react";
 import { format } from "date-fns";
 import type { Lead } from "@shared/schema";
 
+type LeadWithProvider = Lead & { providerName?: string | null; providerPhone?: string | null };
+
 export default function CustomerRequests() {
   const [description, setDescription] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+  const [selectedLead, setSelectedLead] = useState<LeadWithProvider | null>(null);
   const { toast } = useToast();
 
-  const { data: leads, isLoading } = useQuery<Lead[]>({
+  const { data: leads, isLoading } = useQuery<LeadWithProvider[]>({
     queryKey: ["/api/leads/my"],
   });
 
@@ -144,6 +146,22 @@ export default function CustomerRequests() {
                   <Clock className="w-4 h-4 text-muted-foreground" />
                   <span>Submitted: {selectedLead.createdAt ? format(new Date(selectedLead.createdAt), "PPp") : "-"}</span>
                 </div>
+
+                {selectedLead.providerName && (
+                  <div className="border rounded-md p-3 space-y-2">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <User className="w-4 h-4" />
+                      Assigned Provider
+                    </h4>
+                    <p className="text-sm font-medium">{selectedLead.providerName}</p>
+                    {selectedLead.providerPhone && (
+                      <p className="text-sm text-muted-foreground flex items-center gap-1">
+                        <Phone className="w-3 h-3" />
+                        {selectedLead.providerPhone}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {selectedLead.siteVisitScheduledAt && (
                   <div className="border rounded-md p-3 space-y-2">

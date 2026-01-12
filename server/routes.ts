@@ -427,7 +427,22 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const sessionUser = req.user as any;
     const userId = sessionUser?.claims?.sub;
     const leads = await storage.getLeads("customer", userId);
-    res.json(leads);
+    
+    const leadsWithProvider = await Promise.all(leads.map(async (lead) => {
+      if (lead.providerId) {
+        const provider = await storage.getProvider(lead.providerId);
+        if (provider) {
+          return {
+            ...lead,
+            providerName: provider.businessName || provider.user?.fullName || "Service Provider",
+            providerPhone: provider.user?.phoneNumber || null,
+          };
+        }
+      }
+      return { ...lead, providerName: null, providerPhone: null };
+    }));
+    
+    res.json(leadsWithProvider);
   });
 
   app.get("/api/leads/provider", async (req, res) => {
