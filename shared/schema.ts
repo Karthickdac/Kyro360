@@ -98,6 +98,44 @@ export const providerReviews = pgTable("provider_reviews", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const quotations = pgTable("quotations", {
+  id: serial("id").primaryKey(),
+  providerId: integer("provider_id").references(() => providers.id).notNull(),
+  leadId: integer("lead_id").references(() => leads.id), // null for external customers
+  quotationNumber: varchar("quotation_number", { length: 20 }).notNull(),
+  customerType: text("customer_type").notNull().default("external"), // internal (from lead) or external
+  customerName: varchar("customer_name", { length: 255 }).notNull(),
+  customerPhone: varchar("customer_phone", { length: 20 }),
+  customerEmail: varchar("customer_email", { length: 255 }),
+  customerAddress: text("customer_address"),
+  projectDescription: text("project_description"),
+  status: text("status").notNull().default("draft"), // draft, sent, approved, rejected, expired
+  subtotal: numeric("subtotal").notNull().default("0"),
+  taxRate: numeric("tax_rate").default("18"), // GST percentage
+  taxAmount: numeric("tax_amount").default("0"),
+  discountAmount: numeric("discount_amount").default("0"),
+  totalAmount: numeric("total_amount").notNull().default("0"),
+  validUntil: timestamp("valid_until"),
+  notes: text("notes"),
+  termsAndConditions: text("terms_and_conditions"),
+  sentAt: timestamp("sent_at"),
+  approvedAt: timestamp("approved_at"),
+  rejectedAt: timestamp("rejected_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const quotationItems = pgTable("quotation_items", {
+  id: serial("id").primaryKey(),
+  quotationId: integer("quotation_id").references(() => quotations.id).notNull(),
+  description: text("description").notNull(),
+  quantity: integer("quantity").notNull().default(1),
+  unit: varchar("unit", { length: 20 }).default("nos"), // nos, meters, sq.ft, etc.
+  unitPrice: numeric("unit_price").notNull(),
+  amount: numeric("amount").notNull(),
+  sortOrder: integer("sort_order").default(0),
+});
+
 export const productCategories = pgTable("product_categories", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
@@ -393,6 +431,25 @@ export const messagesRelations = relations(messages, ({ one }) => ({
 }));
 
 
+export const quotationsRelations = relations(quotations, ({ one, many }) => ({
+  provider: one(providers, {
+    fields: [quotations.providerId],
+    references: [providers.id],
+  }),
+  lead: one(leads, {
+    fields: [quotations.leadId],
+    references: [leads.id],
+  }),
+  items: many(quotationItems),
+}));
+
+export const quotationItemsRelations = relations(quotationItems, ({ one }) => ({
+  quotation: one(quotations, {
+    fields: [quotationItems.quotationId],
+    references: [quotations.id],
+  }),
+}));
+
 export const subscriptionPlansRelations = relations(subscriptionPlans, ({ many }) => ({
   subscriptions: many(partnerSubscriptions),
 }));
@@ -427,6 +484,8 @@ export const insertNvrSchema = createInsertSchema(nvrs).omit({ id: true, created
 export const insertNvrIssueSchema = createInsertSchema(nvrIssues).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true, createdAt: true });
 export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions).omit({ id: true, createdAt: true });
+export const insertQuotationSchema = createInsertSchema(quotations).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertQuotationItemSchema = createInsertSchema(quotationItems).omit({ id: true });
 
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -467,3 +526,7 @@ export type PushSubscription = typeof pushSubscriptions.$inferSelect;
 export type InsertPushSubscription = z.infer<typeof insertPushSubscriptionSchema>;
 export type LeadActivity = typeof leadActivities.$inferSelect;
 export type InsertLeadActivity = z.infer<typeof insertLeadActivitySchema>;
+export type Quotation = typeof quotations.$inferSelect;
+export type InsertQuotation = z.infer<typeof insertQuotationSchema>;
+export type QuotationItem = typeof quotationItems.$inferSelect;
+export type InsertQuotationItem = z.infer<typeof insertQuotationItemSchema>;
