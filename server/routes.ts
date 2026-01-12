@@ -5,6 +5,8 @@ import { z } from "zod";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import passport from "passport";
+import crypto from "crypto";
+import Razorpay from "razorpay";
 import { runEmailIngestion, startEmailIngestionScheduler, startEmailCleanupScheduler } from "./services/emailIngestion";
 import { generateQuotationPdf } from "./services/quotationPdf";
 import { sendWhatsAppMessage } from "./services/whatsapp";
@@ -2553,9 +2555,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   // ========== PUSH NOTIFICATIONS ==========
-  app.get("/api/push/vapid-public-key", (_req, res) => {
+  app.get("/api/push/vapid-public-key", async (_req, res) => {
     try {
-      const { getVapidPublicKey } = require("./services/pushNotification");
+      const { getVapidPublicKey } = await import("./services/pushNotification");
       const publicKey = getVapidPublicKey();
       if (!publicKey) {
         return res.status(503).json({ message: "Push notifications not configured" });
@@ -3598,7 +3600,6 @@ _Powered by Kyro 360_`;
         return res.status(400).json({ message: "Bill is not ready for payment" });
       }
 
-      const Razorpay = require("razorpay");
       const razorpay = new Razorpay({
         key_id: process.env.RAZORPAY_KEY_ID,
         key_secret: process.env.RAZORPAY_KEY_SECRET,
@@ -3661,7 +3662,6 @@ _Powered by Kyro 360_`;
       }
 
       // Verify signature
-      const crypto = require("crypto");
       const body = razorpay_order_id + "|" + razorpay_payment_id;
       const expectedSignature = crypto
         .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || "")
