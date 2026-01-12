@@ -306,18 +306,23 @@ export const bills = pgTable("bills", {
   providerId: integer("provider_id").references(() => providers.id).notNull(),
   customerId: varchar("customer_id").references(() => users.id).notNull(),
   partnerAmount: numeric("partner_amount").notNull(), // Amount provider charges
-  serviceChargePercent: numeric("service_charge_percent").default("5"), // Platform fee %
+  serviceChargePercent: numeric("service_charge_percent"), // Platform fee % (from settings)
   serviceChargeAmount: numeric("service_charge_amount"), // Calculated platform fee
-  totalAmount: numeric("total_amount"), // partnerAmount + serviceChargeAmount
+  processingFee: numeric("processing_fee").default("0"), // Fixed processing fee
+  totalAmount: numeric("total_amount"), // partnerAmount + serviceChargeAmount + processingFee
   description: text("description"), // Work description
   itemsJson: text("items_json"), // JSON array of line items
-  status: text("status").notNull().default("pending"), // pending, approved, sent_to_customer, paid, cancelled
+  status: text("status").notNull().default("pending"), // pending, approved, sent, paid, cancelled
   approvedBy: varchar("approved_by").references(() => users.id),
   approvedAt: timestamp("approved_at"),
   sentToCustomerAt: timestamp("sent_to_customer_at"),
   paidAt: timestamp("paid_at"),
-  paymentMethod: text("payment_method"),
+  paymentMethod: text("payment_method"), // razorpay, cash, bank_transfer, upi
   paymentReference: text("payment_reference"),
+  // Razorpay payment fields
+  razorpayOrderId: varchar("razorpay_order_id", { length: 100 }),
+  razorpayPaymentId: varchar("razorpay_payment_id", { length: 100 }),
+  razorpaySignature: varchar("razorpay_signature", { length: 255 }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -363,6 +368,19 @@ export const payoutRequests = pgTable("payout_requests", {
   processedAt: timestamp("processed_at"),
   transactionReference: text("transaction_reference"),
   rejectionReason: text("rejection_reason"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Billing Settings - Admin configurable charges
+export const billingSettings = pgTable("billing_settings", {
+  id: serial("id").primaryKey(),
+  settingKey: varchar("setting_key", { length: 100 }).notNull().unique(),
+  settingValue: numeric("setting_value").notNull(),
+  settingLabel: varchar("setting_label", { length: 255 }),
+  settingDescription: text("setting_description"),
+  isActive: boolean("is_active").default(true),
+  updatedBy: varchar("updated_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -559,6 +577,7 @@ export const insertBillSchema = createInsertSchema(bills).omit({ id: true, creat
 export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({ id: true, createdAt: true });
 export const insertPayoutRequestSchema = createInsertSchema(payoutRequests).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertBillingSettingSchema = createInsertSchema(billingSettings).omit({ id: true, createdAt: true, updatedAt: true });
 
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -611,3 +630,5 @@ export type WalletTransaction = typeof walletTransactions.$inferSelect;
 export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSchema>;
 export type PayoutRequest = typeof payoutRequests.$inferSelect;
 export type InsertPayoutRequest = z.infer<typeof insertPayoutRequestSchema>;
+export type BillingSetting = typeof billingSettings.$inferSelect;
+export type InsertBillingSetting = z.infer<typeof insertBillingSettingSchema>;

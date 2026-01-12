@@ -1,9 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Loader2, Receipt, Clock, CheckCircle, Send, CreditCard } from "lucide-react";
 import { format } from "date-fns";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 
 type Bill = {
   id: number;
@@ -23,10 +27,83 @@ type Bill = {
   providerName?: string;
 };
 
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
 export default function CustomerBills() {
+  const { toast } = useToast();
+  const [payingBillId, setPayingBillId] = useState<number | null>(null);
+
   const { data: bills, isLoading } = useQuery<Bill[]>({
     queryKey: ["/api/bills"],
   });
+
+  const createOrderMutation = useMutation({
+    mutationFn: async (billId: number) => {
+      return await apiRequest("POST", "/api/payments/create-order", { billId });
+    },
+    onError: (error: any) => {
+      toast({ title: "Payment failed", description: error.message, variant: "destructive" });
+      setPayingBillId(null);
+    },
+  });
+
+  const verifyPaymentMutation = useMutation({
+    mutationFn: async (data: { billId: number; razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+      return await apiRequest("POST", "/api/payments/verify", data);
+    },
+    onSuccess: () => {
+      toast({ title: "Payment successful", description: "Your payment has been processed" });
+      queryClient.invalidateQueries({ queryKey: ["/api/bills"] });
+      setPayingBillId(null);
+    },
+    onError: (error: any) => {
+      toast({ title: "Payment verification failed", description: error.message, variant: "destructive" });
+      setPayingBillId(null);
+    },
+  });
+
+  const handlePayNow = async (billId: number, totalAmount: string) => {
+    setPayingBillId(billId);
+    try {
+      const response = await createOrderMutation.mutateAsync(billId);
+      const order = await response.json();
+
+      const options = {
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: "Kyro 360",
+        description: `Bill #${billId} Payment`,
+        order_id: order.orderId,
+        handler: function (response: any) {
+          verifyPaymentMutation.mutate({
+            billId,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
+        },
+        modal: {
+          ondismiss: function () {
+            setPayingBillId(null);
+          },
+        },
+        theme: {
+          color: "#3399cc",
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (error: any) {
+      toast({ title: "Payment failed", description: error.message, variant: "destructive" });
+      setPayingBillId(null);
+    }
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -101,13 +178,30 @@ export default function CustomerBills() {
                         </p>
                       )}
                     </div>
-                    <div className="text-right">
+                    <div className="text-right space-y-2">
                       <p className="text-sm text-muted-foreground">Amount Due</p>
                       <p className="text-2xl font-bold">
                         ₹{parseFloat(bill.totalAmount || bill.partnerAmount).toLocaleString("en-IN")}
                       </p>
                       {bill.status === "sent" && (
-                        <p className="text-sm text-yellow-600 mt-2">Payment pending</p>
+                        <Button
+                          onClick={() => handlePayNow(bill.id, bill.totalAmount || bill.partnerAmount)}
+                          disabled={payingBillId === bill.id || createOrderMutation.isPending || verifyPaymentMutation.isPending}
+                          className="mt-2"
+                          data-testid={`button-pay-${bill.id}`}
+                        >
+                          {payingBillId === bill.id ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Processing...
+                            </>
+                          ) : (
+                            <>
+                              <CreditCard className="w-4 h-4 mr-2" />
+                              Pay Now
+                            </>
+                          )}
+                        </Button>
                       )}
                     </div>
                   </div>

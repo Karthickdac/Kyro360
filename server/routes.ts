@@ -2996,14 +2996,21 @@ _Powered by Kyro 360_`;
     }
 
     try {
+      // Get configurable billing settings
+      const serviceChargeSetting = await storage.getBillingSetting("service_charge_percent");
+      const processingFeeSetting = await storage.getBillingSetting("processing_fee");
+      
+      const serviceChargePercent = serviceChargeSetting ? parseFloat(serviceChargeSetting.settingValue) : 5;
+      const processingFee = processingFeeSetting ? parseFloat(processingFeeSetting.settingValue) : 0;
+
       const partnerAmount = parseFloat(bill.partnerAmount);
-      const serviceChargePercent = 5;
       const serviceChargeAmount = partnerAmount * (serviceChargePercent / 100);
-      const totalAmount = partnerAmount + serviceChargeAmount;
+      const totalAmount = partnerAmount + serviceChargeAmount + processingFee;
 
       const updated = await storage.updateBill(billId, {
         serviceChargePercent: serviceChargePercent.toString(),
         serviceChargeAmount: serviceChargeAmount.toString(),
+        processingFee: processingFee.toString(),
         totalAmount: totalAmount.toString(),
         status: "approved",
         approvedBy: userData.id,
@@ -3339,6 +3346,196 @@ _Powered by Kyro 360_`;
     } catch (err: any) {
       console.error("[PAYOUTS] Process error:", err);
       res.status(400).json({ message: err.message || "Failed to process payout" });
+    }
+  });
+
+  // ========== BILLING SETTINGS ==========
+  
+  // Get all billing settings (admin only)
+  app.get("/api/admin/billing-settings", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    try {
+      const settings = await storage.getBillingSettings();
+      res.json(settings);
+    } catch (err: any) {
+      console.error("[BILLING SETTINGS] Get error:", err);
+      res.status(500).json({ message: "Failed to fetch billing settings" });
+    }
+  });
+
+  // Update billing setting (admin only)
+  app.patch("/api/admin/billing-settings/:key", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    try {
+      const schema = z.object({
+        value: z.number().min(0),
+      });
+      const { value } = schema.parse(req.body);
+
+      const updated = await storage.updateBillingSetting(req.params.key, value, userData.id);
+      res.json(updated);
+    } catch (err: any) {
+      console.error("[BILLING SETTINGS] Update error:", err);
+      res.status(400).json({ message: err.message || "Failed to update setting" });
+    }
+  });
+
+  // ========== RAZORPAY PAYMENT ==========
+
+  // Create Razorpay order for bill payment
+  app.post("/api/payments/create-order", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    try {
+      const schema = z.object({
+        billId: z.number(),
+      });
+      const { billId } = schema.parse(req.body);
+
+      const bill = await storage.getBill(billId);
+      if (!bill) {
+        return res.status(404).json({ message: "Bill not found" });
+      }
+
+      // Verify the bill belongs to this customer and is in 'sent' status
+      if (bill.customerId !== user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      if (bill.status !== "sent") {
+        return res.status(400).json({ message: "Bill is not ready for payment" });
+      }
+
+      const Razorpay = require("razorpay");
+      const razorpay = new Razorpay({
+        key_id: process.env.RAZORPAY_KEY_ID,
+        key_secret: process.env.RAZORPAY_KEY_SECRET,
+      });
+
+      const amount = Math.round(parseFloat(bill.totalAmount || "0") * 100); // Convert to paise
+
+      const order = await razorpay.orders.create({
+        amount,
+        currency: "INR",
+        receipt: `bill_${bill.id}_${Date.now()}`,
+        payment_capture: 1,
+      });
+
+      // Save Razorpay order ID to bill
+      await storage.updateBill(billId, {
+        razorpayOrderId: order.id,
+      });
+
+      res.json({
+        orderId: order.id,
+        amount: order.amount,
+        currency: order.currency,
+        billId: bill.id,
+        keyId: process.env.RAZORPAY_KEY_ID,
+      });
+    } catch (err: any) {
+      console.error("[PAYMENT] Create order error:", err);
+      res.status(500).json({ message: err.message || "Failed to create payment order" });
+    }
+  });
+
+  // Verify Razorpay payment and update bill
+  app.post("/api/payments/verify", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    try {
+      const schema = z.object({
+        billId: z.number(),
+        razorpay_order_id: z.string(),
+        razorpay_payment_id: z.string(),
+        razorpay_signature: z.string(),
+      });
+      const { billId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = schema.parse(req.body);
+
+      const bill = await storage.getBill(billId);
+      if (!bill) {
+        return res.status(404).json({ message: "Bill not found" });
+      }
+
+      if (bill.customerId !== user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      if (bill.status === "paid") {
+        return res.status(400).json({ message: "Bill is already paid" });
+      }
+
+      // Verify signature
+      const crypto = require("crypto");
+      const body = razorpay_order_id + "|" + razorpay_payment_id;
+      const expectedSignature = crypto
+        .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || "")
+        .update(body)
+        .digest("hex");
+
+      if (expectedSignature !== razorpay_signature) {
+        return res.status(400).json({ message: "Invalid payment signature" });
+      }
+
+      // Update bill as paid
+      await storage.updateBill(billId, {
+        status: "paid",
+        paidAt: new Date(),
+        paymentMethod: "razorpay",
+        razorpayPaymentId: razorpay_payment_id,
+        razorpaySignature: razorpay_signature,
+        paymentReference: razorpay_payment_id,
+      });
+
+      // Credit provider's wallet
+      const wallet = await storage.getOrCreateWallet(bill.providerId);
+      const partnerAmount = parseFloat(bill.partnerAmount);
+      const newBalance = parseFloat(wallet.balance) + partnerAmount;
+      const newTotalEarnings = parseFloat(wallet.totalEarnings || "0") + partnerAmount;
+
+      await storage.updateWallet(bill.providerId, {
+        balance: newBalance.toString(),
+        totalEarnings: newTotalEarnings.toString(),
+      });
+
+      // Record transaction
+      await storage.createWalletTransaction({
+        walletId: wallet.id,
+        billId: bill.id,
+        type: "credit",
+        amount: bill.partnerAmount,
+        description: `Payment received for Bill #${bill.id} (Lead #${bill.leadId})`,
+        balanceAfter: newBalance.toString(),
+      });
+
+      res.json({ success: true, message: "Payment verified and processed" });
+    } catch (err: any) {
+      console.error("[PAYMENT] Verify error:", err);
+      res.status(400).json({ message: err.message || "Payment verification failed" });
     }
   });
 

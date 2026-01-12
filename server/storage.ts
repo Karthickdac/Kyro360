@@ -2,7 +2,7 @@ import { db } from "./db";
 import {
   users, providers, services, leads, leadActivities, products, orders, orderItems, providerReviews, conversations, messages,
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
-  quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests,
+  quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests, billingSettings,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
@@ -13,7 +13,8 @@ import {
   type LeadActivity, type InsertLeadActivity,
   type Quotation, type InsertQuotation, type QuotationItem, type InsertQuotationItem,
   type Bill, type InsertBill, type Wallet, type InsertWallet, type WalletTransaction, type InsertWalletTransaction,
-  type PayoutRequest, type InsertPayoutRequest
+  type PayoutRequest, type InsertPayoutRequest,
+  type BillingSetting, type InsertBillingSetting
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray } from "drizzle-orm";
@@ -177,6 +178,12 @@ export interface IStorage {
   getPayoutRequest(id: number): Promise<PayoutRequest | undefined>;
   createPayoutRequest(request: InsertPayoutRequest): Promise<PayoutRequest>;
   updatePayoutRequest(id: number, updates: Partial<PayoutRequest>): Promise<PayoutRequest>;
+
+  // Billing Settings
+  getBillingSettings(): Promise<BillingSetting[]>;
+  getBillingSetting(key: string): Promise<BillingSetting | undefined>;
+  updateBillingSetting(key: string, value: number, updatedBy: string): Promise<BillingSetting>;
+  createBillingSetting(setting: InsertBillingSetting): Promise<BillingSetting>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1633,6 +1640,30 @@ export class DatabaseStorage implements IStorage {
       .where(eq(payoutRequests.id, id))
       .returning();
     return updated;
+  }
+
+  // Billing Settings
+  async getBillingSettings(): Promise<BillingSetting[]> {
+    return await db.select().from(billingSettings).orderBy(billingSettings.settingKey);
+  }
+
+  async getBillingSetting(key: string): Promise<BillingSetting | undefined> {
+    const [setting] = await db.select().from(billingSettings).where(eq(billingSettings.settingKey, key));
+    return setting;
+  }
+
+  async updateBillingSetting(key: string, value: number, updatedBy: string): Promise<BillingSetting> {
+    const [updated] = await db
+      .update(billingSettings)
+      .set({ settingValue: value.toString(), updatedBy, updatedAt: new Date() })
+      .where(eq(billingSettings.settingKey, key))
+      .returning();
+    return updated;
+  }
+
+  async createBillingSetting(setting: InsertBillingSetting): Promise<BillingSetting> {
+    const [newSetting] = await db.insert(billingSettings).values(setting).returning();
+    return newSetting;
   }
 }
 

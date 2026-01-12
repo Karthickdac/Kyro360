@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Loader2, Receipt, Clock, CheckCircle, Send, CreditCard, XCircle, ArrowRight, Wallet } from "lucide-react";
+import { Loader2, Receipt, Clock, CheckCircle, Send, CreditCard, XCircle, ArrowRight, Wallet, Settings } from "lucide-react";
 import { format } from "date-fns";
 
 type Bill = {
@@ -52,6 +52,15 @@ type PayoutRequest = {
   providerName?: string;
 };
 
+type BillingSetting = {
+  id: number;
+  settingKey: string;
+  settingValue: string;
+  settingLabel: string | null;
+  settingDescription: string | null;
+  isActive: boolean | null;
+};
+
 export default function AdminBilling() {
   const { toast } = useToast();
   const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
@@ -62,6 +71,7 @@ export default function AdminBilling() {
     reference: "",
     reason: "",
   });
+  const [editingSetting, setEditingSetting] = useState<{ key: string; value: string } | null>(null);
 
   const { data: bills, isLoading: billsLoading } = useQuery<Bill[]>({
     queryKey: ["/api/bills"],
@@ -69,6 +79,10 @@ export default function AdminBilling() {
 
   const { data: payouts, isLoading: payoutsLoading } = useQuery<PayoutRequest[]>({
     queryKey: ["/api/admin/payouts"],
+  });
+
+  const { data: billingSettings, isLoading: settingsLoading } = useQuery<BillingSetting[]>({
+    queryKey: ["/api/admin/billing-settings"],
   });
 
   const approveBillMutation = useMutation({
@@ -123,6 +137,20 @@ export default function AdminBilling() {
     },
     onError: (error: any) => {
       toast({ title: "Failed to process payout", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateSettingMutation = useMutation({
+    mutationFn: async ({ key, value }: { key: string; value: number }) => {
+      return await apiRequest("PATCH", `/api/admin/billing-settings/${key}`, { value });
+    },
+    onSuccess: () => {
+      toast({ title: "Setting updated successfully" });
+      setEditingSetting(null);
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/billing-settings"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Failed to update setting", description: error.message, variant: "destructive" });
     },
   });
 
@@ -190,6 +218,7 @@ export default function AdminBilling() {
           <TabsList>
             <TabsTrigger value="bills" data-testid="tab-bills">Bills ({bills?.length || 0})</TabsTrigger>
             <TabsTrigger value="payouts" data-testid="tab-payouts">Payouts ({payouts?.length || 0})</TabsTrigger>
+            <TabsTrigger value="settings" data-testid="tab-settings">Settings</TabsTrigger>
           </TabsList>
 
           <TabsContent value="bills" className="mt-4">
@@ -352,6 +381,101 @@ export default function AdminBilling() {
                   </Card>
                 ))}
               </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="settings" className="mt-4">
+            {settingsLoading ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+              </div>
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Settings className="w-5 h-5" />
+                    Billing Configuration
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <p className="text-muted-foreground">
+                    Configure service charges applied when approving partner bills
+                  </p>
+                  {billingSettings?.map((setting) => (
+                    <div key={setting.id} className="flex items-center justify-between p-4 border rounded-lg" data-testid={`setting-${setting.settingKey}`}>
+                      <div>
+                        <p className="font-medium">{setting.settingLabel || setting.settingKey}</p>
+                        {setting.settingDescription && (
+                          <p className="text-sm text-muted-foreground">{setting.settingDescription}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {editingSetting?.key === setting.settingKey ? (
+                          <>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              className="w-24"
+                              value={editingSetting.value}
+                              onChange={(e) => setEditingSetting({ ...editingSetting, value: e.target.value })}
+                              data-testid={`input-${setting.settingKey}`}
+                            />
+                            <Button
+                              size="sm"
+                              onClick={() => {
+                                updateSettingMutation.mutate({
+                                  key: setting.settingKey,
+                                  value: parseFloat(editingSetting.value),
+                                });
+                              }}
+                              disabled={updateSettingMutation.isPending}
+                              data-testid={`button-save-${setting.settingKey}`}
+                            >
+                              {updateSettingMutation.isPending ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                "Save"
+                              )}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setEditingSetting(null)}
+                              data-testid={`button-cancel-${setting.settingKey}`}
+                            >
+                              Cancel
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-2xl font-bold">
+                              {setting.settingKey === "processing_fee" ? "₹" : ""}
+                              {parseFloat(setting.settingValue).toLocaleString("en-IN")}
+                              {setting.settingKey === "service_charge_percent" ? "%" : ""}
+                            </span>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setEditingSetting({ key: setting.settingKey, value: setting.settingValue })}
+                              data-testid={`button-edit-${setting.settingKey}`}
+                            >
+                              Edit
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  <div className="mt-4 p-4 bg-muted/50 rounded-lg">
+                    <p className="text-sm text-muted-foreground">
+                      <strong>How it works:</strong> When you approve a partner's bill, the service charge percentage is applied to the partner amount. 
+                      The processing fee (if any) is added to the final total. Example: For a ₹10,000 partner amount with 5% service charge and ₹0 processing fee, 
+                      the customer pays ₹10,500 (₹10,000 + ₹500 service charge).
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
             )}
           </TabsContent>
         </Tabs>
