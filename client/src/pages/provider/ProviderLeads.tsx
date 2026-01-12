@@ -66,7 +66,7 @@ export default function ProviderLeads() {
   });
 
   const { data: activities } = useQuery<LeadActivity[]>({
-    queryKey: ["/api/leads", selectedLead?.id, "activities"],
+    queryKey: [`/api/leads/${selectedLead?.id}/activities`],
     enabled: !!selectedLead && detailsDialogOpen,
   });
 

@@ -70,8 +70,8 @@ export default function AdminLeads() {
   });
 
   const { data: activities } = useQuery<LeadActivity[]>({
-    queryKey: ["/api/leads", selectedLead?.id, "activities"],
-    enabled: !!selectedLead,
+    queryKey: [`/api/leads/${selectedLead?.id}/activities`],
+    enabled: !!selectedLead && detailsDialogOpen,
   });
 
   const assignLead = useMutation({
@@ -167,6 +167,8 @@ export default function AdminLeads() {
     low: { color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300", label: "Low" },
   };
 
+  const inProgressStatuses = ["site_visit_scheduled", "site_visit_done", "quotation_sent", "quotation_approved", "work_in_progress", "work_completed", "payment_pending", "payment_collected"];
+  
   const filteredLeads = leads?.filter(lead => {
     const searchLower = searchTerm.toLowerCase();
     const matchesSearch = (
@@ -177,7 +179,10 @@ export default function AdminLeads() {
       String(lead.id).includes(searchTerm)
     );
     
-    const matchesStatus = statusFilter === "all" || lead.status === statusFilter;
+    let matchesStatus = statusFilter === "all" || lead.status === statusFilter;
+    if (statusFilter === "in_progress") {
+      matchesStatus = inProgressStatuses.includes(lead.status);
+    }
     const matchesPriority = priorityFilter === "all" || lead.priority === priorityFilter;
     
     return matchesSearch && matchesStatus && matchesPriority;
@@ -262,8 +267,8 @@ export default function AdminLeads() {
             </CardContent>
           </Card>
           <Card 
-            className={`cursor-pointer transition-all border-purple-200 dark:border-purple-800`}
-            onClick={() => setStatusFilter("all")}
+            className={`cursor-pointer transition-all ${statusFilter === "in_progress" ? 'ring-2 ring-primary' : ''}`}
+            onClick={() => setStatusFilter("in_progress")}
             data-testid="filter-in-progress"
           >
             <CardContent className="p-3 text-center">
