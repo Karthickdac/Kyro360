@@ -45,7 +45,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   async function checkProviderSubscription(userId: string): Promise<boolean> {
     const provider = await storage.getProviderByUserId(userId);
     if (!provider) return false;
-    const subscription = await storage.getActiveSubscription(provider.id);
+    const subscription = await storage.getActiveSubscriptionForProvider(provider.id);
     return !!subscription;
   }
 
