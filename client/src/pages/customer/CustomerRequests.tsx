@@ -3,10 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AppShell } from "@/components/AppShell";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Loader2, Clock } from "lucide-react";
+import { Plus, Loader2, Clock, Calendar, CheckCircle, IndianRupee, MapPin, Phone, User } from "lucide-react";
 import { useState } from "react";
 import { format } from "date-fns";
 import type { Lead } from "@shared/schema";
@@ -14,6 +15,7 @@ import type { Lead } from "@shared/schema";
 export default function CustomerRequests() {
   const [description, setDescription] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const { toast } = useToast();
 
   const { data: leads, isLoading } = useQuery<Lead[]>({
@@ -89,7 +91,12 @@ export default function CustomerRequests() {
         ) : (
           <div className="space-y-4">
             {leads?.map((lead) => (
-              <Card key={lead.id} data-testid={`card-request-${lead.id}`}>
+              <Card 
+                key={lead.id} 
+                data-testid={`card-request-${lead.id}`}
+                className="hover-elevate cursor-pointer"
+                onClick={() => setSelectedLead(lead)}
+              >
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1 flex-1">
@@ -113,6 +120,122 @@ export default function CustomerRequests() {
             )}
           </div>
         )}
+
+        <Dialog open={!!selectedLead} onOpenChange={(open) => !open && setSelectedLead(null)}>
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Request Details</DialogTitle>
+            </DialogHeader>
+            {selectedLead && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Status</span>
+                  <Badge className={statusColors[selectedLead.status] || ""}>
+                    {selectedLead.status.replace(/_/g, " ")}
+                  </Badge>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-medium">Description</h4>
+                  <p className="text-sm text-muted-foreground">{selectedLead.description}</p>
+                </div>
+
+                <div className="flex items-center gap-2 text-sm">
+                  <Clock className="w-4 h-4 text-muted-foreground" />
+                  <span>Submitted: {selectedLead.createdAt ? format(new Date(selectedLead.createdAt), "PPp") : "-"}</span>
+                </div>
+
+                {selectedLead.siteVisitScheduledAt && (
+                  <div className="border rounded-md p-3 space-y-2">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      Site Visit
+                    </h4>
+                    <p className="text-sm">
+                      Scheduled: {format(new Date(selectedLead.siteVisitScheduledAt), "PPp")}
+                    </p>
+                    {selectedLead.siteVisitCompletedAt && (
+                      <p className="text-sm text-green-600 flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3" />
+                        Completed: {format(new Date(selectedLead.siteVisitCompletedAt), "PPp")}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {selectedLead.quotationAmount && (
+                  <div className="border rounded-md p-3 space-y-2">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <IndianRupee className="w-4 h-4" />
+                      Quotation
+                    </h4>
+                    <p className="text-lg font-semibold">₹{Number(selectedLead.quotationAmount).toLocaleString()}</p>
+                    {selectedLead.quotationNotes && (
+                      <p className="text-sm text-muted-foreground">{selectedLead.quotationNotes}</p>
+                    )}
+                    {selectedLead.quotationSentAt && (
+                      <p className="text-xs text-muted-foreground">
+                        Sent: {format(new Date(selectedLead.quotationSentAt), "PPp")}
+                      </p>
+                    )}
+                    {selectedLead.quotationApprovedAt && (
+                      <p className="text-sm text-green-600 flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3" />
+                        Approved: {format(new Date(selectedLead.quotationApprovedAt), "PPp")}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {selectedLead.paymentAmount && (
+                  <div className="border rounded-md p-3 space-y-2">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <IndianRupee className="w-4 h-4" />
+                      Payment
+                    </h4>
+                    <p className="text-lg font-semibold">₹{Number(selectedLead.paymentAmount).toLocaleString()}</p>
+                    {selectedLead.paymentMethod && (
+                      <p className="text-sm text-muted-foreground capitalize">{selectedLead.paymentMethod}</p>
+                    )}
+                    {selectedLead.paymentCollectedAt && (
+                      <p className="text-sm text-green-600 flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3" />
+                        Collected: {format(new Date(selectedLead.paymentCollectedAt), "PPp")}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {selectedLead.estimatedCompletionDate && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Calendar className="w-4 h-4 text-muted-foreground" />
+                    <span>Estimated Completion: {format(new Date(selectedLead.estimatedCompletionDate), "PP")}</span>
+                  </div>
+                )}
+
+                {selectedLead.actualCompletionDate && (
+                  <div className="flex items-center gap-2 text-sm text-green-600">
+                    <CheckCircle className="w-4 h-4" />
+                    <span>Completed: {format(new Date(selectedLead.actualCompletionDate), "PPp")}</span>
+                  </div>
+                )}
+
+                {selectedLead.closedAt && (
+                  <div className="flex items-center gap-2 text-sm text-green-600">
+                    <CheckCircle className="w-4 h-4" />
+                    <span>Closed: {format(new Date(selectedLead.closedAt), "PPp")}</span>
+                  </div>
+                )}
+
+                <div className="pt-2">
+                  <Button variant="outline" className="w-full" onClick={() => setSelectedLead(null)}>
+                    Close
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </AppShell>
   );
