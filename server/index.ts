@@ -10,15 +10,16 @@ async function ensureAdminPhones() {
   for (const phone of adminPhones) {
     const existingUser = await storage.getUserByPhone(phone);
     if (existingUser) {
-      if (existingUser.role !== "admin") {
-        await storage.updateUser(existingUser.id, { role: "admin" });
-        console.log(`[admin-bootstrap] Promoted ${phone} to admin`);
+      if (existingUser.role !== "admin" || existingUser.isRegistered !== "true") {
+        await storage.updateUser(existingUser.id, { role: "admin", isRegistered: "true" });
+        console.log(`[admin-bootstrap] Updated ${phone} to admin with registration`);
       }
     } else {
       await storage.createUser({
         phoneNumber: phone,
         role: "admin",
         fullName: "Admin",
+        isRegistered: "true",
       });
       console.log(`[admin-bootstrap] Created admin user for ${phone}`);
     }
