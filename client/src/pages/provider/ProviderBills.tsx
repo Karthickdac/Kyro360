@@ -66,12 +66,14 @@ export default function ProviderBills() {
     queryKey: ["/api/bills"],
   });
 
-  const { data: leads } = useQuery<Lead[]>({
+  const { data: leadsData } = useQuery<{ leads: Lead[]; subscriptionRequired?: boolean }>({
     queryKey: ["/api/leads/provider"],
   });
 
+  const leads = leadsData?.leads || [];
+
   const billableStatuses = ["work_completed", "payment_pending", "payment_received", "completed"];
-  const completedLeadsWithoutBill = leads?.filter(
+  const completedLeadsWithoutBill = leads.filter(
     (lead) =>
       billableStatuses.includes(lead.status) &&
       !bills?.some((bill) => bill.leadId === lead.id)
