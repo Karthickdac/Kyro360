@@ -269,58 +269,92 @@ export default function AdminNvrs() {
               <p>No NVRs found</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Serial Number</TableHead>
-                    <TableHead>Brand / Model</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Provider</TableHead>
-                    <TableHead>Installed</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredNvrs.map((nvr) => (
-                    <TableRow key={nvr.id} data-testid={`row-nvr-${nvr.id}`}>
-                      <TableCell className="font-mono font-medium">{nvr.serialNumber}</TableCell>
-                      <TableCell>
-                        <div>{nvr.brand}</div>
-                        {nvr.model && <div className="text-sm text-muted-foreground">{nvr.model}</div>}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <User className="h-4 w-4 text-muted-foreground" />
-                          <div>
-                            <div>{nvr.customerName}</div>
-                            <div className="text-sm text-muted-foreground">{nvr.customerPhone}</div>
+            <>
+              <div className="hidden md:block overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Serial Number</TableHead>
+                      <TableHead>Brand / Model</TableHead>
+                      <TableHead>Customer</TableHead>
+                      <TableHead>Provider</TableHead>
+                      <TableHead>Installed</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredNvrs.map((nvr) => (
+                      <TableRow key={nvr.id} data-testid={`row-nvr-${nvr.id}`}>
+                        <TableCell className="font-mono font-medium">{nvr.serialNumber}</TableCell>
+                        <TableCell>
+                          <div>{nvr.brand}</div>
+                          {nvr.model && <div className="text-sm text-muted-foreground">{nvr.model}</div>}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <User className="h-4 w-4 text-muted-foreground" />
+                            <div>
+                              <div>{nvr.customerName}</div>
+                              <div className="text-sm text-muted-foreground">{nvr.customerPhone}</div>
+                            </div>
                           </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Building2 className="h-4 w-4 text-muted-foreground" />
-                          <div>{nvr.providerName}</div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {nvr.installedAt ? (
-                          <div className="flex items-center gap-1 text-sm">
-                            <Calendar className="h-3 w-3" />
-                            {format(new Date(nvr.installedAt), "dd MMM yyyy")}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <Building2 className="h-4 w-4 text-muted-foreground" />
+                            <div>{nvr.providerName}</div>
                           </div>
-                        ) : (
-                          <span className="text-muted-foreground text-sm">Not set</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
+                        </TableCell>
+                        <TableCell>
+                          {nvr.installedAt ? (
+                            <div className="flex items-center gap-1 text-sm">
+                              <Calendar className="h-3 w-3" />
+                              {format(new Date(nvr.installedAt), "dd MMM yyyy")}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground text-sm">Not set</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => handleEdit(nvr)}
+                              data-testid={`button-edit-nvr-${nvr.id}`}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => handleDelete(nvr)}
+                              data-testid={`button-delete-nvr-${nvr.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              <div className="md:hidden space-y-3">
+                {filteredNvrs.map((nvr) => (
+                  <Card key={nvr.id} className="hover-elevate" data-testid={`card-nvr-${nvr.id}`}>
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                          <p className="font-mono font-medium text-sm">{nvr.serialNumber}</p>
+                          <p className="text-xs text-muted-foreground">{nvr.brand}{nvr.model ? ` / ${nvr.model}` : ""}</p>
+                        </div>
+                        <div className="flex gap-1 shrink-0">
                           <Button
                             size="icon"
                             variant="ghost"
                             onClick={() => handleEdit(nvr)}
-                            data-testid={`button-edit-nvr-${nvr.id}`}
+                            data-testid={`button-edit-nvr-mobile-${nvr.id}`}
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
@@ -328,17 +362,36 @@ export default function AdminNvrs() {
                             size="icon"
                             variant="ghost"
                             onClick={() => handleDelete(nvr)}
-                            data-testid={`button-delete-nvr-${nvr.id}`}
+                            data-testid={`button-delete-nvr-mobile-${nvr.id}`}
                           >
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                      </div>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4 text-muted-foreground shrink-0" />
+                          <div>
+                            <span className="font-medium">{nvr.customerName}</span>
+                            <span className="text-muted-foreground ml-2">{nvr.customerPhone}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Building2 className="h-4 w-4 text-muted-foreground shrink-0" />
+                          <span>{nvr.providerName}</span>
+                        </div>
+                        {nvr.installedAt && (
+                          <div className="flex items-center gap-2">
+                            <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
+                            <span className="text-muted-foreground">{format(new Date(nvr.installedAt), "dd MMM yyyy")}</span>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
