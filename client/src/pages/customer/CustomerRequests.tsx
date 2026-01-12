@@ -185,17 +185,21 @@ export default function CustomerRequests() {
                   </div>
                 )}
 
-                {selectedLead.providerNotes && selectedLead.providerNotes.length > 0 && (
+                {selectedLead.providerId && (
                   <div className="border rounded-md p-3 space-y-2">
                     <h4 className="font-medium flex items-center gap-2">
                       <MessageSquare className="w-4 h-4" />
                       Provider Notes
                     </h4>
-                    <ul className="space-y-1">
-                      {selectedLead.providerNotes.map((note, idx) => (
-                        <li key={idx} className="text-sm text-muted-foreground">• {note}</li>
-                      ))}
-                    </ul>
+                    {selectedLead.providerNotes && selectedLead.providerNotes.length > 0 ? (
+                      <ul className="space-y-1">
+                        {selectedLead.providerNotes.map((note, idx) => (
+                          <li key={idx} className="text-sm text-muted-foreground">• {note}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-sm text-muted-foreground italic">No notes yet</p>
+                    )}
                   </div>
                 )}
 
@@ -263,21 +267,27 @@ export default function CustomerRequests() {
                   </div>
                 )}
 
-                {selectedLead.satisfactionCode && (
+                {selectedLead.providerId && (
                   <div className="border rounded-md p-3 space-y-2 bg-amber-50 dark:bg-amber-950/30">
                     <h4 className="font-medium flex items-center gap-2">
                       <Key className="w-4 h-4" />
                       Satisfaction Code
                     </h4>
-                    <p className="text-lg font-mono font-bold tracking-wider">{selectedLead.satisfactionCode}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Please share this code with the service provider once you are satisfied with the work.
-                    </p>
-                    {selectedLead.satisfactionCodeVerifiedAt && (
-                      <p className="text-sm text-green-600 flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3" />
-                        Verified: {format(new Date(selectedLead.satisfactionCodeVerifiedAt), "PPp")}
-                      </p>
+                    {selectedLead.satisfactionCode ? (
+                      <>
+                        <p className="text-lg font-mono font-bold tracking-wider">{selectedLead.satisfactionCode}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Please share this code with the service provider once you are satisfied with the work.
+                        </p>
+                        {selectedLead.satisfactionCodeVerifiedAt && (
+                          <p className="text-sm text-green-600 flex items-center gap-1">
+                            <CheckCircle className="w-3 h-3" />
+                            Verified: {format(new Date(selectedLead.satisfactionCodeVerifiedAt), "PPp")}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="text-sm text-muted-foreground italic">Not generated yet - will be sent after work completion</p>
                     )}
                   </div>
                 )}
