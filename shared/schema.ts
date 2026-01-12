@@ -102,7 +102,7 @@ export const quotations = pgTable("quotations", {
   id: serial("id").primaryKey(),
   providerId: integer("provider_id").references(() => providers.id).notNull(),
   leadId: integer("lead_id").references(() => leads.id), // null for external customers
-  quotationNumber: varchar("quotation_number", { length: 20 }).notNull(),
+  quotationNumber: varchar("quotation_number", { length: 20 }).notNull().unique(),
   customerType: text("customer_type").notNull().default("external"), // internal (from lead) or external
   customerName: varchar("customer_name", { length: 255 }).notNull(),
   customerPhone: varchar("customer_phone", { length: 20 }),

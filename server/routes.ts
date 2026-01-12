@@ -2493,11 +2493,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         customerEmail: z.string().email().optional().nullable(),
         customerAddress: z.string().optional().nullable(),
         projectDescription: z.string().optional().nullable(),
-        subtotal: z.string(),
         taxRate: z.string().optional(),
-        taxAmount: z.string().optional(),
         discountAmount: z.string().optional(),
-        totalAmount: z.string(),
         validUntil: z.string().optional().nullable(),
         notes: z.string().optional().nullable(),
         termsAndConditions: z.string().optional().nullable(),
@@ -2506,9 +2503,28 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           quantity: z.number().min(1),
           unit: z.string().optional(),
           unitPrice: z.string(),
-          amount: z.string(),
-        })),
+        })).min(1, "At least one item is required"),
       }).parse(req.body);
+
+      // Calculate totals server-side for consistency
+      const taxRateNum = parseFloat(quotationData.taxRate || "18");
+      const discountNum = Math.max(0, parseFloat(quotationData.discountAmount || "0")); // Ensure non-negative
+      
+      const itemsWithAmounts = items.map(item => {
+        const qty = item.quantity;
+        const price = parseFloat(item.unitPrice);
+        if (!isFinite(price) || price < 0) {
+          throw new Error("Invalid unit price");
+        }
+        const amount = (qty * price).toFixed(2);
+        return { ...item, amount };
+      });
+      
+      const subtotal = itemsWithAmounts.reduce((sum, item) => sum + parseFloat(item.amount), 0);
+      const taxAmount = (subtotal * taxRateNum / 100);
+      // Ensure discount doesn't exceed subtotal + tax
+      const effectiveDiscount = Math.min(discountNum, subtotal + taxAmount);
+      const totalAmount = Math.max(0, subtotal + taxAmount - effectiveDiscount);
 
       const quotationNumber = await storage.generateQuotationNumber(provider.id);
       
@@ -2523,17 +2539,17 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           customerEmail: quotationData.customerEmail,
           customerAddress: quotationData.customerAddress,
           projectDescription: quotationData.projectDescription,
-          subtotal: quotationData.subtotal,
-          taxRate: quotationData.taxRate || "18",
-          taxAmount: quotationData.taxAmount || "0",
-          discountAmount: quotationData.discountAmount || "0",
-          totalAmount: quotationData.totalAmount,
+          subtotal: subtotal.toFixed(2),
+          taxRate: taxRateNum.toFixed(2),
+          taxAmount: taxAmount.toFixed(2),
+          discountAmount: effectiveDiscount.toFixed(2),
+          totalAmount: totalAmount.toFixed(2),
           validUntil: quotationData.validUntil ? new Date(quotationData.validUntil) : null,
           notes: quotationData.notes,
           termsAndConditions: quotationData.termsAndConditions,
           status: "draft",
         },
-        items.map(item => ({
+        itemsWithAmounts.map(item => ({
           quotationId: 0,
           description: item.description,
           quantity: item.quantity,
