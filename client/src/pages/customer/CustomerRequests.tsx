@@ -7,7 +7,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { AppShell } from "@/components/AppShell";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Loader2, Clock, Calendar, CheckCircle, IndianRupee, MapPin, Phone, User, MessageSquare, Key } from "lucide-react";
+import { Plus, Loader2, Clock, Calendar, CheckCircle, IndianRupee, MapPin, Phone, User, MessageSquare, Key, Star } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { format } from "date-fns";
 import type { Lead } from "@shared/schema";
@@ -22,6 +23,8 @@ export default function CustomerRequests() {
   const [description, setDescription] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [selectedLead, setSelectedLead] = useState<LeadWithProvider | null>(null);
+  const [rating, setRating] = useState(0);
+  const [feedback, setFeedback] = useState("");
   const { toast } = useToast();
 
   const { data: leads, isLoading } = useQuery<LeadWithProvider[]>({
@@ -37,6 +40,22 @@ export default function CustomerRequests() {
       setDescription("");
       setShowForm(false);
       toast({ title: "Service request submitted!" });
+    },
+  });
+
+  const submitRating = useMutation({
+    mutationFn: async ({ leadId, rating, feedback }: { leadId: number; rating: number; feedback?: string }) => {
+      await apiRequest("POST", `/api/leads/${leadId}/customer-rating`, { rating, feedback });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leads/my"] });
+      toast({ title: "Thank you for your feedback!" });
+      setRating(0);
+      setFeedback("");
+      setSelectedLead(null);
+    },
+    onError: () => {
+      toast({ variant: "destructive", title: "Failed to submit rating" });
     },
   });
 
@@ -288,6 +307,66 @@ export default function CustomerRequests() {
                       </>
                     ) : (
                       <p className="text-sm text-muted-foreground italic">Not generated yet - will be sent after work completion</p>
+                    )}
+                  </div>
+                )}
+
+                {selectedLead.satisfactionCode && (
+                  <div className="border rounded-md p-3 space-y-3 bg-blue-50 dark:bg-blue-950/30">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <Star className="w-4 h-4" />
+                      Rate Your Experience
+                    </h4>
+                    {selectedLead.customerRating ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star
+                              key={star}
+                              className={`w-5 h-5 ${star <= selectedLead.customerRating! ? "fill-yellow-400 text-yellow-400" : "text-gray-300"}`}
+                            />
+                          ))}
+                          <span className="text-sm ml-2">{selectedLead.customerRating}/5</span>
+                        </div>
+                        {selectedLead.customerFeedback && (
+                          <p className="text-sm text-muted-foreground">"{selectedLead.customerFeedback}"</p>
+                        )}
+                        <p className="text-xs text-green-600">Thank you for your feedback!</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => setRating(star)}
+                              className="p-1 hover:scale-110 transition-transform"
+                              data-testid={`button-star-${star}`}
+                            >
+                              <Star
+                                className={`w-6 h-6 ${star <= rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300 hover:text-yellow-300"}`}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                        <Textarea
+                          placeholder="Share your experience (optional)..."
+                          value={feedback}
+                          onChange={(e) => setFeedback(e.target.value)}
+                          rows={2}
+                          data-testid="input-feedback"
+                        />
+                        <Button
+                          onClick={() => submitRating.mutate({ leadId: selectedLead.id, rating, feedback })}
+                          disabled={rating === 0 || submitRating.isPending}
+                          className="w-full"
+                          data-testid="button-submit-rating"
+                        >
+                          {submitRating.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                          Submit Rating
+                        </Button>
+                      </div>
                     )}
                   </div>
                 )}

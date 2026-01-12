@@ -894,6 +894,48 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(updatedLead);
   });
 
+  // Customer submits rating and feedback
+  app.post("/api/leads/:id/customer-rating", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    
+    const schema = z.object({
+      rating: z.number().min(1).max(5),
+      feedback: z.string().optional(),
+    });
+    const data = schema.parse(req.body);
+    const leadId = Number(req.params.id);
+    
+    const lead = await storage.getLead(leadId);
+    if (!lead) return res.status(404).json({ message: "Lead not found" });
+    
+    // Verify customer owns this lead
+    if (lead.customerId !== userId) {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+    
+    // Lead must have satisfaction code sent (meaning work is done)
+    if (!lead.satisfactionCode) {
+      return res.status(400).json({ message: "Service not yet completed" });
+    }
+    
+    const updatedLead = await storage.updateLead(leadId, {
+      customerRating: data.rating,
+      customerFeedback: data.feedback,
+      updatedAt: new Date(),
+    });
+    
+    await storage.createLeadActivity({
+      leadId,
+      userId,
+      activityType: "customer_rating",
+      notes: `Rating: ${data.rating}/5. Feedback: ${data.feedback || "None"}`,
+    });
+    
+    res.json(updatedLead);
+  });
+
   // Update lead workflow status (generic)
   app.patch("/api/leads/:id/workflow-status", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
