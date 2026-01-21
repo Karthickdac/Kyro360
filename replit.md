@@ -97,12 +97,22 @@ Routes are defined in `shared/routes.ts` using Zod schemas for both input valida
 - `ISSUER_URL`: OpenID Connect issuer (defaults to Replit)
 - `REPL_ID`: Replit environment identifier
 
+### System Settings (Database-Driven)
+All SMS, WhatsApp, and Email configuration is now managed via the Admin System Settings page (`/admin/system-settings`). Settings are stored in the `systemSettings` table.
+
+#### Categories:
+- **WhatsApp**: API URL, Instance ID, Access Token, Enable/Disable
+- **SMS**: API URL, API Key, Sender ID, Template ID, Enable/Disable
+- **SMTP**: Host, Port, Username, Password, From Email, From Name, TLS, Enable/Disable
+- **IMAP**: Host, Port, Username, Password, TLS, Enable/Disable
+- **OTP**: Delivery Channel (whatsapp/sms/both), Expiry Minutes, Admin Fixed OTP
+
+#### Security:
+- Sensitive values (access tokens, passwords, API keys) are marked as encrypted
+- Encrypted values are masked in API responses (show as `••••••••`)
+- Admins can update values but cannot view existing encrypted values
+
 ### NVR Issue Email Ingestion
 The system monitors an email inbox for NVR failure alerts and automatically creates issues.
 - **Email Address**: nvrsupport@kyro360.com
-- **Required IMAP Environment Variables**:
-  - `IMAP_HOST`: IMAP server hostname (e.g., imap.hostinger.com)
-  - `IMAP_PORT`: IMAP port (default: 993)
-  - `IMAP_USER`: Email address to monitor (nvrsupport@kyro360.com)
-  - `IMAP_PASSWORD`: Email account password
-  - `IMAP_TLS`: Enable TLS (default: true)
+- **Configuration**: IMAP settings are now managed via Admin System Settings page
