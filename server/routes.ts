@@ -141,6 +141,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       const otpSettings = await storage.getSystemSettings("otp");
       const adminFixedOtp = otpSettings.find(s => s.settingKey === "admin_fixed_otp")?.settingValue || "123456";
       const expiryMinutes = parseInt(otpSettings.find(s => s.settingKey === "expiry_minutes")?.settingValue || "10", 10);
+      const otpChannel = otpSettings.find(s => s.settingKey === "channel")?.settingValue || "whatsapp";
 
       // Admin users get fixed OTP for easy access, others get random
       const otp = (user?.role === "admin") ? adminFixedOtp : Math.floor(100000 + Math.random() * 900000).toString();
@@ -159,12 +160,43 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         });
       }
 
-      // Send OTP via WhatsApp (now uses database settings internally)
-      const { sendOTP } = await import("./services/whatsapp");
-      const whatsappSent = await sendOTP(phoneNumber, otp, expiryMinutes);
+      // Send OTP based on channel setting (whatsapp, sms, or both)
+      const { sendOTP: sendOtpViaWhatsApp } = await import("./services/whatsapp");
+      const { sendOtpViaSms } = await import("./services/sms");
       
-      console.log(`[OTP] OTP for ${phoneNumber}: ${otp}, WhatsApp: ${whatsappSent ? "sent" : "failed"}`);
-      res.json({ success: true, isNewUser, message: whatsappSent ? "OTP sent via WhatsApp" : "OTP sent" });
+      let whatsappSent = false;
+      let smsSent = false;
+      const deliveryMethods: string[] = [];
+      
+      if (otpChannel === "whatsapp" || otpChannel === "both") {
+        whatsappSent = await sendOtpViaWhatsApp(phoneNumber, otp, expiryMinutes);
+        if (whatsappSent) deliveryMethods.push("WhatsApp");
+      }
+      
+      if (otpChannel === "sms" || otpChannel === "both") {
+        smsSent = await sendOtpViaSms(phoneNumber, otp, expiryMinutes);
+        if (smsSent) deliveryMethods.push("SMS");
+      }
+      
+      const sent = whatsappSent || smsSent;
+      const methodsUsed = deliveryMethods.length > 0 ? deliveryMethods.join(" and ") : null;
+      
+      console.log(`[OTP] OTP for ${phoneNumber}: ${otp}, Channel: ${otpChannel}, WhatsApp: ${whatsappSent}, SMS: ${smsSent}`);
+      
+      if (!sent) {
+        return res.status(500).json({ 
+          success: false, 
+          message: `Failed to send OTP. Please check ${otpChannel === "both" ? "WhatsApp and SMS" : otpChannel} configuration.`,
+          channel: otpChannel
+        });
+      }
+      
+      res.json({ 
+        success: true, 
+        isNewUser, 
+        message: `OTP sent via ${methodsUsed}`,
+        channel: otpChannel
+      });
     } catch (err) {
       console.error("[OTP] Error:", err);
       res.status(400).json({ message: "Invalid request" });

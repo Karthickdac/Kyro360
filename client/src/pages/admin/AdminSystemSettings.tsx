@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Loader2, Settings, Save, MessageSquare, Phone, Send, Eye, EyeOff, RefreshCw, Mail, Inbox } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface SystemSetting {
   id: number;
@@ -467,7 +468,7 @@ export default function AdminSystemSettings() {
             <Card>
               <CardHeader>
                 <CardTitle>OTP Configuration</CardTitle>
-                <CardDescription>Configure OTP delivery and expiry settings</CardDescription>
+                <CardDescription>Configure OTP delivery channel and expiry settings</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {otpSettings.map((setting) => (
@@ -476,21 +477,46 @@ export default function AdminSystemSettings() {
                     {setting.settingDescription && (
                       <p className="text-sm text-muted-foreground">{setting.settingDescription}</p>
                     )}
-                    <div className="flex gap-2">
-                      <Input
-                        id={setting.settingKey}
-                        value={getSettingValue("otp", setting.settingKey)}
-                        onChange={(e) => handleInputChange("otp", setting.settingKey, e.target.value)}
-                        data-testid={`input-otp-${setting.settingKey}`}
-                      />
-                      <Button
-                        onClick={() => handleSave("otp", setting.settingKey)}
-                        disabled={updateSettingMutation.isPending}
-                        data-testid={`button-save-otp-${setting.settingKey}`}
-                      >
-                        {updateSettingMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                      </Button>
-                    </div>
+                    {setting.settingKey === "channel" ? (
+                      <div className="flex gap-2">
+                        <Select
+                          value={getSettingValue("otp", "channel") || "whatsapp"}
+                          onValueChange={(value) => handleInputChange("otp", "channel", value)}
+                        >
+                          <SelectTrigger className="w-[200px]" data-testid="select-otp-channel">
+                            <SelectValue placeholder="Select channel" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="whatsapp">WhatsApp Only</SelectItem>
+                            <SelectItem value="sms">SMS Only</SelectItem>
+                            <SelectItem value="both">Both WhatsApp and SMS</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          onClick={() => handleSave("otp", "channel")}
+                          disabled={updateSettingMutation.isPending}
+                          data-testid="button-save-otp-channel"
+                        >
+                          {updateSettingMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex gap-2">
+                        <Input
+                          id={setting.settingKey}
+                          value={getSettingValue("otp", setting.settingKey)}
+                          onChange={(e) => handleInputChange("otp", setting.settingKey, e.target.value)}
+                          data-testid={`input-otp-${setting.settingKey}`}
+                        />
+                        <Button
+                          onClick={() => handleSave("otp", setting.settingKey)}
+                          disabled={updateSettingMutation.isPending}
+                          data-testid={`button-save-otp-${setting.settingKey}`}
+                        >
+                          {updateSettingMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </CardContent>
