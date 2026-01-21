@@ -1,21 +1,22 @@
 import axios from "axios";
-
-const WHATSAPP_API_URL = "https://wa.mtechlivedemo.com/api/send";
+import { storage } from "../storage";
 
 interface WhatsAppConfig {
+  apiUrl: string;
   instanceId: string;
   accessToken: string;
+  enabled: boolean;
 }
 
-function getConfig(): WhatsAppConfig {
-  const instanceId = process.env.WHATSAPP_INSTANCE_ID;
-  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
+async function getWhatsAppConfig(): Promise<WhatsAppConfig> {
+  const settings = await storage.getSystemSettings("whatsapp");
+  
+  const apiUrl = settings.find(s => s.settingKey === "api_url")?.settingValue || "https://wa.mtechlivedemo.com/api/send";
+  const instanceId = settings.find(s => s.settingKey === "instance_id")?.settingValue || "";
+  const accessToken = settings.find(s => s.settingKey === "access_token")?.settingValue || process.env.WHATSAPP_ACCESS_TOKEN || "";
+  const enabled = settings.find(s => s.settingKey === "enabled")?.settingValue === "true";
 
-  if (!instanceId || !accessToken) {
-    throw new Error("WhatsApp API credentials not configured");
-  }
-
-  return { instanceId, accessToken };
+  return { apiUrl, instanceId, accessToken, enabled };
 }
 
 export async function sendWhatsAppMessage(
@@ -23,15 +24,26 @@ export async function sendWhatsAppMessage(
   message: string
 ): Promise<boolean> {
   try {
-    const config = getConfig();
+    const config = await getWhatsAppConfig();
     
-    // Format phone number - ensure it has country code
-    let formattedNumber = phoneNumber.replace(/\D/g, "");
-    if (formattedNumber.length === 10) {
-      formattedNumber = "91" + formattedNumber; // Add India country code
+    if (!config.enabled) {
+      console.log("[WhatsApp] WhatsApp messaging is disabled in settings");
+      return false;
     }
 
-    const response = await axios.get(WHATSAPP_API_URL, {
+    if (!config.instanceId || !config.accessToken) {
+      console.error("[WhatsApp] Missing instanceId or accessToken in settings");
+      return false;
+    }
+    
+    let formattedNumber = phoneNumber.replace(/\D/g, "");
+    if (formattedNumber.length === 10) {
+      formattedNumber = "91" + formattedNumber;
+    }
+
+    console.log(`[WhatsApp] Sending message to ${formattedNumber} via ${config.apiUrl}`);
+
+    const response = await axios.get(config.apiUrl, {
       params: {
         number: formattedNumber,
         type: "text",

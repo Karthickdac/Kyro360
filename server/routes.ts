@@ -3722,6 +3722,104 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // ========== SYSTEM SETTINGS (SMS/WhatsApp Config) ==========
+
+  app.get("/api/admin/system-settings", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    try {
+      const category = req.query.category as string | undefined;
+      const settings = await storage.getSystemSettings(category);
+      res.json(settings);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message || "Failed to fetch settings" });
+    }
+  });
+
+  app.patch("/api/admin/system-settings/:category/:key", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    try {
+      const { category, key } = req.params;
+      const { value } = z.object({ value: z.string() }).parse(req.body);
+      
+      const updated = await storage.updateSystemSetting(category, key, value, user.claims.sub);
+      if (!updated) {
+        return res.status(404).json({ message: "Setting not found" });
+      }
+      res.json(updated);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to update setting" });
+    }
+  });
+
+  app.post("/api/admin/system-settings", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    try {
+      const setting = z.object({
+        category: z.string(),
+        settingKey: z.string(),
+        settingValue: z.string().optional(),
+        settingLabel: z.string().optional(),
+        settingDescription: z.string().optional(),
+        isEncrypted: z.boolean().optional(),
+        isActive: z.boolean().optional()
+      }).parse(req.body);
+      
+      const created = await storage.createSystemSetting({ ...setting, updatedBy: user.claims.sub });
+      res.json(created);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to create setting" });
+    }
+  });
+
+  // Test WhatsApp connection
+  app.post("/api/admin/system-settings/test-whatsapp", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    try {
+      const { phoneNumber } = z.object({ phoneNumber: z.string().min(10) }).parse(req.body);
+      const { sendWhatsAppMessage } = await import("./services/whatsapp");
+      const success = await sendWhatsAppMessage(phoneNumber, "Test message from Kyro 360. If you received this, WhatsApp integration is working!");
+      res.json({ success, message: success ? "Test message sent successfully" : "Failed to send test message" });
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to test WhatsApp" });
+    }
+  });
+
   // ========== LABOURERS (Insurance Workers) ==========
 
   // Provider gets their labourers

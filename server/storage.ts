@@ -3,6 +3,7 @@ import {
   users, providers, services, leads, leadActivities, products, orders, orderItems, providerReviews, conversations, messages,
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
   quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests, billingSettings, labourers, adminRoles, adminUserRoles,
+  systemSettings,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
@@ -16,7 +17,8 @@ import {
   type PayoutRequest, type InsertPayoutRequest,
   type BillingSetting, type InsertBillingSetting,
   type Labourer, type InsertLabourer,
-  type AdminRole, type InsertAdminRole, type AdminUserRole, type InsertAdminUserRole
+  type AdminRole, type InsertAdminRole, type AdminUserRole, type InsertAdminUserRole,
+  type SystemSetting, type InsertSystemSetting
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray } from "drizzle-orm";
@@ -207,6 +209,12 @@ export interface IStorage {
   assignAdminRole(userId: string, adminRoleId: number, assignedBy: string): Promise<AdminUserRole>;
   removeAdminRole(userId: string): Promise<void>;
   getUserPermissions(userId: string): Promise<string[]>;
+
+  // System Settings
+  getSystemSettings(category?: string): Promise<SystemSetting[]>;
+  getSystemSetting(category: string, key: string): Promise<SystemSetting | undefined>;
+  updateSystemSetting(category: string, key: string, value: string, updatedBy: string): Promise<SystemSetting>;
+  createSystemSetting(setting: InsertSystemSetting): Promise<SystemSetting>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1834,6 +1842,35 @@ export class DatabaseStorage implements IStorage {
     const userRole = await this.getUserAdminRole(userId);
     if (!userRole) return [];
     return userRole.role.permissions || [];
+  }
+
+  // System Settings
+  async getSystemSettings(category?: string): Promise<SystemSetting[]> {
+    if (category) {
+      return db.select().from(systemSettings).where(eq(systemSettings.category, category));
+    }
+    return db.select().from(systemSettings);
+  }
+
+  async getSystemSetting(category: string, key: string): Promise<SystemSetting | undefined> {
+    const [setting] = await db.select().from(systemSettings).where(
+      and(eq(systemSettings.category, category), eq(systemSettings.settingKey, key))
+    );
+    return setting;
+  }
+
+  async updateSystemSetting(category: string, key: string, value: string, updatedBy: string): Promise<SystemSetting> {
+    const [updated] = await db
+      .update(systemSettings)
+      .set({ settingValue: value, updatedBy, updatedAt: new Date() })
+      .where(and(eq(systemSettings.category, category), eq(systemSettings.settingKey, key)))
+      .returning();
+    return updated;
+  }
+
+  async createSystemSetting(setting: InsertSystemSetting): Promise<SystemSetting> {
+    const [created] = await db.insert(systemSettings).values(setting).returning();
+    return created;
   }
 }
 

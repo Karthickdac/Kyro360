@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings } from "lucide-react";
+import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings } from "lucide-react";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
 import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
 import {
@@ -75,7 +75,8 @@ const adminNav: NavItem[] = [
   { label: "Worker Approvals", href: "/admin/labour-approvals", icon: <Users className="w-4 h-4" />, permission: "workers:view" },
   { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" />, permission: "plans:view" },
   { label: "Roles", href: "/admin/roles", icon: <Settings className="w-4 h-4" />, permission: "roles:view" },
-  { label: "Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" />, permission: "settings:view" },
+  { label: "Payment Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" />, permission: "settings:view" },
+  { label: "SMS/WhatsApp", href: "/admin/system-settings", icon: <MessageSquare className="w-4 h-4" />, permission: "settings:view" },
 ];
 
 function NotificationBell({ unreadCount, isMobile = false }: { unreadCount: number; isMobile?: boolean }) {
