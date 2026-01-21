@@ -1,0 +1,15 @@
+1|kyro360  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+1|kyro360  | 
+1|kyro360  | Error: DATABASE_URL must be set. Did you forget to provision a database?
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:126362
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:225
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:126551
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:225
+1|kyro360  |     at Object.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:95:3793)
+1|kyro360  |     at Module._compile (node:internal/modules/cjs/loader:1356:14)
+1|kyro360  |     at Module._extensions..js (node:internal/modules/cjs/loader:1414:10)
+1|kyro360  |     at Module.load (node:internal/modules/cjs/loader:1197:32)
+1|kyro360  |     at Module._load (node:internal/modules/cjs/loader:1013:12)
+1|kyro360  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:128:12)
+1|kyro360  | 
+1|kyro360  | Node.js v18.19.1
