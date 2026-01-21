@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Camera, Shield, Smartphone } from "lucide-react";
-import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
+import kyroLogo from "@assets/IMG_2435_1769004697250.jpeg";
 
 export default function Home() {
   return (

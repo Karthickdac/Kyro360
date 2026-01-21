@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
 import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings } from "lucide-react";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
-import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
+import kyroLogo from "@assets/IMG_2435_1769004697250.jpeg";
 import {
   Popover,
   PopoverContent,

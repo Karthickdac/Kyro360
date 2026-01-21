@@ -12,7 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { Loader2, Shield, Eye, Wrench, ArrowRight, ArrowLeft, Upload, User, Building2 } from "lucide-react";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
-import kyroLogo from "@assets/Find._Fix._Secure_1767339881225.png";
+import kyroLogo from "@assets/IMG_2435_1769004697250.jpeg";
 
 const SERVICE_TYPE_OPTIONS = [
   { value: "residential", label: "Residential" },
