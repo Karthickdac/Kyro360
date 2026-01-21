@@ -137,9 +137,14 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       let user = await storage.getUserByPhone(phoneNumber);
       const isNewUser = !user;
 
+      // Get OTP settings from database
+      const otpSettings = await storage.getSystemSettings("otp");
+      const adminFixedOtp = otpSettings.find(s => s.settingKey === "admin_fixed_otp")?.settingValue || "123456";
+      const expiryMinutes = parseInt(otpSettings.find(s => s.settingKey === "expiry_minutes")?.settingValue || "10", 10);
+
       // Admin users get fixed OTP for easy access, others get random
-      const otp = (user?.role === "admin") ? "123456" : Math.floor(100000 + Math.random() * 900000).toString();
-      const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      const otp = (user?.role === "admin") ? adminFixedOtp : Math.floor(100000 + Math.random() * 900000).toString();
+      const otpExpiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
       
       if (user) {
         await storage.updateUser(user.id, { otp, otpExpiresAt });
@@ -154,9 +159,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         });
       }
 
-      // Send OTP via WhatsApp
+      // Send OTP via WhatsApp (now uses database settings internally)
       const { sendOTP } = await import("./services/whatsapp");
-      const whatsappSent = await sendOTP(phoneNumber, otp);
+      const whatsappSent = await sendOTP(phoneNumber, otp, expiryMinutes);
       
       console.log(`[OTP] OTP for ${phoneNumber}: ${otp}, WhatsApp: ${whatsappSent ? "sent" : "failed"}`);
       res.json({ success: true, isNewUser, message: whatsappSent ? "OTP sent via WhatsApp" : "OTP sent" });
@@ -3738,7 +3743,16 @@ _Powered by Kyro 360_`;
     try {
       const category = req.query.category as string | undefined;
       const settings = await storage.getSystemSettings(category);
-      res.json(settings);
+      
+      // Mask encrypted/sensitive values - show only that they are set or empty
+      const maskedSettings = settings.map(setting => ({
+        ...setting,
+        settingValue: setting.isEncrypted 
+          ? (setting.settingValue ? "••••••••" : "") 
+          : setting.settingValue
+      }));
+      
+      res.json(maskedSettings);
     } catch (err: any) {
       res.status(500).json({ message: err.message || "Failed to fetch settings" });
     }

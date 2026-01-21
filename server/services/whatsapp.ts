@@ -67,8 +67,8 @@ export async function sendWhatsAppMessage(
   }
 }
 
-export async function sendOTP(phoneNumber: string, otp: string): Promise<boolean> {
-  const message = `Your Kyro 360 verification code is: ${otp}. This code expires in 10 minutes. Do not share this code with anyone.`;
+export async function sendOTP(phoneNumber: string, otp: string, expiryMinutes: number = 10): Promise<boolean> {
+  const message = `Your Kyro 360 verification code is: ${otp}. This code expires in ${expiryMinutes} minutes. Do not share this code with anyone.`;
   return sendWhatsAppMessage(phoneNumber, message);
 }
 
