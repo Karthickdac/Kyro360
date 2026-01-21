@@ -131,6 +131,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   // ========== AUTH ==========
   app.post("/api/auth/otp/send", async (req, res) => {
     try {
+      console.log("[OTP Debug] Request body:", JSON.stringify(req.body));
       const { phoneNumber } = z.object({ phoneNumber: z.string().min(10) }).parse(req.body);
       
       let user = await storage.getUserByPhone(phoneNumber);
