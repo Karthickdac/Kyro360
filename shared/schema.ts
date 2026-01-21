@@ -597,6 +597,23 @@ export const insertPayoutRequestSchema = createInsertSchema(payoutRequests).omit
 export const insertBillingSettingSchema = createInsertSchema(billingSettings).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertLabourerSchema = createInsertSchema(labourers).omit({ id: true, createdAt: true, updatedAt: true, submittedAt: true, reviewedAt: true, reviewedBy: true, status: true });
 
+// System Settings - Admin configurable settings for SMS, WhatsApp, etc.
+export const systemSettings = pgTable("system_settings", {
+  id: serial("id").primaryKey(),
+  category: varchar("category", { length: 50 }).notNull(), // sms, whatsapp, email, general
+  settingKey: varchar("setting_key", { length: 100 }).notNull(),
+  settingValue: text("setting_value"),
+  settingLabel: varchar("setting_label", { length: 255 }),
+  settingDescription: text("setting_description"),
+  isEncrypted: boolean("is_encrypted").default(false), // for sensitive values like API keys
+  isActive: boolean("is_active").default(true),
+  updatedBy: varchar("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertSystemSettingSchema = createInsertSchema(systemSettings).omit({ id: true, createdAt: true, updatedAt: true });
+
 // Admin RBAC - Roles and Permissions
 export const adminRoles = pgTable("admin_roles", {
   id: serial("id").primaryKey(),
@@ -680,6 +697,8 @@ export type AdminRole = typeof adminRoles.$inferSelect;
 export type InsertAdminRole = z.infer<typeof insertAdminRoleSchema>;
 export type AdminUserRole = typeof adminUserRoles.$inferSelect;
 export type InsertAdminUserRole = z.infer<typeof insertAdminUserRoleSchema>;
+export type SystemSetting = typeof systemSettings.$inferSelect;
+export type InsertSystemSetting = z.infer<typeof insertSystemSettingSchema>;
 
 // Available admin permissions
 export const ADMIN_PERMISSIONS = {
