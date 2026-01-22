@@ -676,9 +676,6 @@ export default function Login() {
             </CardContent>
           </Card>
 
-          <p className="text-xs text-center text-muted-foreground mt-6">
-            Dev mode: Use any phone number with OTP 123456
-          </p>
         </div>
       </div>
     </div>
