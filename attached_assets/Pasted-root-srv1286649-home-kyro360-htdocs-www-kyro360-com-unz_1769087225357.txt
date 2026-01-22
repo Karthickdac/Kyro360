@@ -1,0 +1,247 @@
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com# unzip kyro360_deployment.zip
+npm install
+psql $DATABASE_URL < db_backup.sql
+npm run build
+pm2 restart kyro360
+Archive:  kyro360_deployment.zip
+   creating: client/
+   creating: client/src/
+   creating: client/src/hooks/
+  inflating: client/src/hooks/use-toast.ts  
+  inflating: client/src/hooks/use-mobile.tsx  
+  inflating: client/src/hooks/use-products.ts  
+  inflating: client/src/hooks/use-auth.ts  
+  inflating: client/src/hooks/use-recently-viewed.ts  
+  inflating: client/src/hooks/usePushNotifications.ts  
+  inflating: client/src/main.tsx     
+   creating: client/src/components/
+   creating: client/src/components/ui/
+  inflating: client/src/components/ui/scroll-area.tsx  
+  inflating: client/src/components/ui/table.tsx  
+  inflating: client/src/components/ui/textarea.tsx  
+  inflating: client/src/components/ui/badge.tsx  
+  inflating: client/src/components/ui/toast.tsx  
+  inflating: client/src/components/ui/switch.tsx  
+  inflating: client/src/components/ui/alert-dialog.tsx  
+  inflating: client/src/components/ui/popover.tsx  
+  inflating: client/src/components/ui/collapsible.tsx  
+  inflating: client/src/components/ui/menubar.tsx  
+  inflating: client/src/components/ui/drawer.tsx  
+  inflating: client/src/components/ui/toaster.tsx  
+  inflating: client/src/components/ui/progress.tsx  
+  inflating: client/src/components/ui/checkbox.tsx  
+  inflating: client/src/components/ui/input.tsx  
+  inflating: client/src/components/ui/tooltip.tsx  
+  inflating: client/src/components/ui/input-otp.tsx  
+  inflating: client/src/components/ui/alert.tsx  
+  inflating: client/src/components/ui/toggle-group.tsx  
+  inflating: client/src/components/ui/context-menu.tsx  
+  inflating: client/src/components/ui/radio-group.tsx  
+  inflating: client/src/components/ui/hover-card.tsx  
+  inflating: client/src/components/ui/form.tsx  
+  inflating: client/src/components/ui/calendar.tsx  
+  inflating: client/src/components/ui/chart.tsx  
+  inflating: client/src/components/ui/navigation-menu.tsx  
+  inflating: client/src/components/ui/avatar.tsx  
+  inflating: client/src/components/ui/dropdown-menu.tsx  
+  inflating: client/src/components/ui/card.tsx  
+  inflating: client/src/components/ui/sheet.tsx  
+  inflating: client/src/components/ui/resizable.tsx  
+  inflating: client/src/components/ui/separator.tsx  
+  inflating: client/src/components/ui/dialog.tsx  
+  inflating: client/src/components/ui/accordion.tsx  
+  inflating: client/src/components/ui/skeleton.tsx  
+  inflating: client/src/components/ui/aspect-ratio.tsx  
+  inflating: client/src/components/ui/sidebar.tsx  
+  inflating: client/src/components/ui/pagination.tsx  
+  inflating: client/src/components/ui/command.tsx  
+  inflating: client/src/components/ui/label.tsx  
+  inflating: client/src/components/ui/slider.tsx  
+  inflating: client/src/components/ui/toggle.tsx  
+  inflating: client/src/components/ui/button.tsx  
+  inflating: client/src/components/ui/tabs.tsx  
+  inflating: client/src/components/ui/breadcrumb.tsx  
+  inflating: client/src/components/ui/carousel.tsx  
+  inflating: client/src/components/ui/select.tsx  
+  inflating: client/src/components/Invoice.tsx  
+  inflating: client/src/components/ShippingLabel.tsx  
+  inflating: client/src/components/PushNotificationToggle.tsx  
+  inflating: client/src/components/AppShell.tsx  
+   creating: client/src/lib/
+  inflating: client/src/lib/utils.ts  
+  inflating: client/src/lib/queryClient.ts  
+  inflating: client/src/lib/auth-utils.ts  
+  inflating: client/src/lib/tamilnadu-locations.ts  
+   creating: client/src/pages/
+  inflating: client/src/pages/not-found.tsx  
+   creating: client/src/pages/customer/
+  inflating: client/src/pages/customer/CustomerHome.tsx  
+  inflating: client/src/pages/customer/ProviderDetail.tsx  
+  inflating: client/src/pages/customer/CustomerMessages.tsx  
+  inflating: client/src/pages/customer/CustomerProfile.tsx  
+  inflating: client/src/pages/customer/CustomerProducts.tsx  
+  inflating: client/src/pages/customer/CustomerOrders.tsx  
+  inflating: client/src/pages/customer/CustomerNvrs.tsx  
+  inflating: client/src/pages/customer/CustomerNvrIssues.tsx  
+  inflating: client/src/pages/customer/CustomerRequests.tsx  
+  inflating: client/src/pages/customer/CustomerBills.tsx  
+   creating: client/src/pages/provider/
+  inflating: client/src/pages/provider/ProviderDashboard.tsx  
+  inflating: client/src/pages/provider/ProviderMessages.tsx  
+  inflating: client/src/pages/provider/ProviderProducts.tsx  
+  inflating: client/src/pages/provider/ProviderOrders.tsx  
+  inflating: client/src/pages/provider/ProviderWallet.tsx  
+  inflating: client/src/pages/provider/ProviderLeads.tsx  
+  inflating: client/src/pages/provider/ProviderProfile.tsx  
+  inflating: client/src/pages/provider/ProviderNvrIssues.tsx  
+  inflating: client/src/pages/provider/ProviderNvrs.tsx  
+  inflating: client/src/pages/provider/ProviderBills.tsx  
+  inflating: client/src/pages/provider/ProviderLabourers.tsx  
+  inflating: client/src/pages/provider/ProviderQuotations.tsx  
+   creating: client/src/pages/admin/
+  inflating: client/src/pages/admin/AdminDashboard.tsx  
+  inflating: client/src/pages/admin/AdminProviders.tsx  
+  inflating: client/src/pages/admin/AdminPartners.tsx  
+  inflating: client/src/pages/admin/AdminCustomers.tsx  
+  inflating: client/src/pages/admin/AdminOrders.tsx  
+  inflating: client/src/pages/admin/AdminPlans.tsx  
+  inflating: client/src/pages/admin/AdminProducts.tsx  
+  inflating: client/src/pages/admin/AdminLeads.tsx  
+  inflating: client/src/pages/admin/AdminNvrIssues.tsx  
+  inflating: client/src/pages/admin/AdminNvrs.tsx  
+  inflating: client/src/pages/admin/AdminBilling.tsx  
+  inflating: client/src/pages/admin/AdminPaymentSettings.tsx  
+  inflating: client/src/pages/admin/AdminLabourApprovals.tsx  
+  inflating: client/src/pages/admin/AdminRoles.tsx  
+  inflating: client/src/pages/admin/AdminSystemSettings.tsx  
+  inflating: client/src/pages/PaymentFailed.tsx  
+  inflating: client/src/pages/PaymentSuccess.tsx  
+  inflating: client/src/pages/Cart.tsx  
+  inflating: client/src/pages/Checkout.tsx  
+  inflating: client/src/pages/Login.tsx  
+  inflating: client/src/pages/Home.tsx  
+  inflating: client/src/index.css    
+  inflating: client/src/App.tsx      
+   creating: client/public/
+  inflating: client/public/favicon.png  
+  inflating: client/public/sw.js     
+  inflating: client/requirements.md  
+  inflating: client/index.html       
+   creating: server/
+  inflating: server/static.ts        
+  inflating: server/vite.ts          
+   creating: server/replit_integrations/
+   creating: server/replit_integrations/auth/
+  inflating: server/replit_integrations/auth/index.ts  
+  inflating: server/replit_integrations/auth/routes.ts  
+  inflating: server/replit_integrations/auth/storage.ts  
+  inflating: server/replit_integrations/auth/replitAuth.ts  
+  inflating: server/db.ts            
+  inflating: server/ccavenue.ts      
+   creating: server/services/
+  inflating: server/services/emailIngestion.ts  
+  inflating: server/services/pushNotification.ts  
+  inflating: server/services/quotationPdf.ts  
+  inflating: server/services/whatsapp.ts  
+  inflating: server/services/sms.ts  
+  inflating: server/index.ts         
+  inflating: server/storage.ts       
+  inflating: server/routes.ts        
+   creating: shared/
+   creating: shared/models/
+  inflating: shared/models/auth.ts   
+  inflating: shared/routes.ts        
+  inflating: shared/schema.ts        
+   creating: attached_assets/
+  inflating: attached_assets/IMG_1672_1767323627806.png  
+  inflating: attached_assets/IMG_1671_1767323627806.png  
+  inflating: attached_assets/Find._Fix._Secure_1767339881225.png  
+  inflating: attached_assets/IMG_1691_1767346257011.png  
+  inflating: attached_assets/image_1767347466695.png  
+  inflating: attached_assets/image_1768155487297.png  
+  inflating: attached_assets/IMG_2388_1768160041260.png  
+  inflating: attached_assets/image_1768204167761.png  
+  inflating: attached_assets/image_1768207839973.png  
+  inflating: attached_assets/image_1768208230315.png  
+  inflating: attached_assets/image_1768208725068.png  
+  inflating: attached_assets/image_1768216720331.png  
+  inflating: attached_assets/IMG_2435_1768219663299.jpeg  
+  inflating: attached_assets/IMG_2435_1768220390544.jpeg  
+  inflating: attached_assets/image_1768221272333.png  
+  inflating: attached_assets/image_1768221860125.png  
+  inflating: attached_assets/image_1768223795225.png  
+  inflating: attached_assets/image_1768224502993.png  
+  inflating: attached_assets/image_1768986449714.png  
+  inflating: attached_assets/image_1768986971032.png  
+  inflating: attached_assets/image_1768987061061.png  
+  inflating: attached_assets/image_1768987349479.png  
+  inflating: attached_assets/image_1768988684598.png  
+  inflating: attached_assets/image_1768989828395.png  
+  inflating: attached_assets/image_1768990336346.png  
+  inflating: attached_assets/image_1768990521110.png  
+  inflating: attached_assets/image_1768990617352.png  
+  inflating: attached_assets/Pasted-1-kyro360--1768990902222_1768990902223.txt  
+  inflating: attached_assets/Pasted-1-kyro360--1768991507645_1768991507646.txt  
+  inflating: attached_assets/image_1768991748776.png  
+  inflating: attached_assets/image_1768991894901.png  
+  inflating: attached_assets/image_1768992140504.png  
+  inflating: attached_assets/image_1768994110689.png  
+  inflating: attached_assets/image_1768994227984.png  
+  inflating: attached_assets/c27bc541-5a9d-47e9-ab6b-33e88b045b9e_1769004567197.jpeg  
+  inflating: attached_assets/088ee134-4cdb-4e4b-9213-651d2183fc2c_1769004567197.jpeg  
+  inflating: attached_assets/a199ad17-77a8-4044-ba19-a2844a6c6f76_1769004567197.jpeg  
+  inflating: attached_assets/60a62659-c040-4ffa-8f1f-d07ac34fc64d_1769004567197.jpeg  
+  inflating: attached_assets/b6d7ad3a-fc0f-41c3-b179-e5348fcf260f_1769004567197.jpeg  
+  inflating: attached_assets/IMG_2435_1769004567197.jpeg  
+  inflating: attached_assets/IMG_2435_1769004643346.jpeg  
+  inflating: attached_assets/IMG_2435_1769004697250.jpeg  
+ extracting: attached_assets/content-1769082444080.md  
+  inflating: db_backup.sql           
+  inflating: deploy.sh               
+  inflating: package.json            
+  inflating: package-lock.json       
+  inflating: tsconfig.json           
+  inflating: vite.config.ts          
+  inflating: tailwind.config.ts      
+  inflating: postcss.config.js       
+  inflating: drizzle.config.ts       
+  inflating: components.json         
+  inflating: replit.md               
+npm ERR! Invalid comparator: npm:tsx@^4.20.4
+
+npm ERR! A complete log of this run can be found in:
+npm ERR!     /root/.npm/_logs/2026-01-22T13_06_23_289Z-debug-0.log
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "root" does not exist
+
+> rest-express@1.0.0 build
+> tsx script/build.ts
+
+
+node:internal/process/esm_loader:40
+      internalBinding('errors').triggerUncaughtException(
+                                ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/script/build.ts' imported from /home/kyro360/htdocs/www.kyro360.com/
+    at new NodeError (node:internal/errors:405:5)
+    at finalizeResolution (node:internal/modules/esm/resolve:327:11)
+    at moduleResolve (node:internal/modules/esm/resolve:980:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1193:11)
+    at nextResolve (node:internal/modules/esm/hooks:864:28)
+    at resolveBase (file:///usr/local/lib/node_modules/tsx/dist/esm/index.mjs?1769087184357:2:3744)
+    at resolveDirectory (file:///usr/local/lib/node_modules/tsx/dist/esm/index.mjs?1769087184357:2:4243)
+    at resolveTsPaths (file:///usr/local/lib/node_modules/tsx/dist/esm/index.mjs?1769087184357:2:4984)
+    at resolve (file:///usr/local/lib/node_modules/tsx/dist/esm/index.mjs?1769087184357:2:5361)
+    at nextResolve (node:internal/modules/esm/hooks:864:28) {
+  url: 'file:///home/kyro360/htdocs/www.kyro360.com/script/build.ts',
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v18.19.1
+Use --update-env to update environment variables
+[PM2] Applying action restartProcessId on app [kyro360](ids: [ 0 ])
+[PM2] [kyro360](0) ✓
+┌────┬────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name       │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ 0  │ kyro360    │ default     │ N/A     │ fork    │ N/A      │ 0s     │ 7    │ online    │ 0%       │ 0b       │ root     │ disabled │
+└────┴────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com# 
