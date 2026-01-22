@@ -64,20 +64,33 @@ export async function sendSmsMessage(phoneNumber: string, message: string, templ
     const resultText = await response.text();
     console.log(`[SMS] API Response for ${formattedPhone}:`, resultText);
     
-    let result: any;
-    try {
-      result = JSON.parse(resultText);
-    } catch {
-      result = { raw: resultText };
+    // Ping4SMS returns a numeric message ID on success (e.g., "131527029")
+    // or an error message on failure
+    const trimmedResult = resultText.trim();
+    const isNumericId = /^\d+$/.test(trimmedResult);
+    
+    if (response.ok && isNumericId) {
+      console.log(`[SMS] Message sent successfully to ${formattedPhone}, Message ID: ${trimmedResult}`);
+      return true;
     }
     
-    if (response.ok && (result.status === "success" || result.status === "OK" || resultText.includes("success") || resultText.includes("Submitted"))) {
-      console.log(`[SMS] Message sent successfully to ${formattedPhone}`);
-      return true;
-    } else {
-      console.log(`[SMS] API returned non-success status for ${formattedPhone}:`, resultText);
-      return false;
+    // Also check for JSON success responses
+    try {
+      const result = JSON.parse(resultText);
+      if (result.status === "success" || result.status === "OK") {
+        console.log(`[SMS] Message sent successfully to ${formattedPhone}`);
+        return true;
+      }
+    } catch {
+      // Not JSON, check for text success indicators
+      if (trimmedResult.toLowerCase().includes("success") || trimmedResult.toLowerCase().includes("submitted")) {
+        console.log(`[SMS] Message sent successfully to ${formattedPhone}`);
+        return true;
+      }
     }
+    
+    console.log(`[SMS] API returned error for ${formattedPhone}:`, resultText);
+    return false;
   } catch (error) {
     console.error("[SMS] Error sending message:", error);
     return false;
