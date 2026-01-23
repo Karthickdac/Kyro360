@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { Loader2, Shield, Eye, Wrench, ArrowRight, ArrowLeft, Upload, User, Building2 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
 const SERVICE_TYPE_OPTIONS = [
@@ -39,6 +40,7 @@ interface FormData {
 }
 
 export default function Login() {
+  const { user, isLoading: authLoading } = useAuth();
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<Step>("phone");
@@ -48,7 +50,19 @@ export default function Login() {
   const [resending, setResending] = useState(false);
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      if (user.role === "admin") {
+        setLocation("/admin");
+      } else if (user.role === "provider") {
+        setLocation("/provider");
+      } else {
+        setLocation("/customer");
+      }
+    }
+  }, [authLoading, user, setLocation]);
+
   const [formData, setFormData] = useState<FormData>({
     userType: "customer",
     fullName: "",
@@ -87,6 +101,18 @@ export default function Login() {
     }
     return () => clearInterval(interval);
   }, [resendTimer]);
+
+  if (authLoading) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (user) {
+    return null;
+  }
 
   const detectLocation = async () => {
     setDetectingLocation(true);
