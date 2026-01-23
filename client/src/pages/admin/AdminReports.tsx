@@ -82,8 +82,20 @@ function CustomerReport() {
 
   const cities = district && district !== "all" ? getCitiesForDistrict(district) : [];
 
+  const queryParams = new URLSearchParams();
+  if (fromDate) queryParams.set("fromDate", fromDate);
+  if (toDate) queryParams.set("toDate", toDate);
+  if (district !== "all") queryParams.set("district", district);
+  if (city !== "all") queryParams.set("city", city);
+  if (isRegistered !== "all") queryParams.set("isRegistered", isRegistered);
+
   const { data: customers = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/admin/reports/customers", fromDate, toDate, district, city, isRegistered, applyFilters],
+    queryKey: ["/api/admin/reports/customers", { fromDate, toDate, district, city, isRegistered }],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/reports/customers?${queryParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch customers report");
+      return res.json();
+    },
     enabled: applyFilters,
   });
 
@@ -172,8 +184,20 @@ function PartnerReport() {
   const [isVerified, setIsVerified] = useState("all");
   const [applyFilters, setApplyFilters] = useState(false);
 
+  const partnerParams = new URLSearchParams();
+  if (fromDate) partnerParams.set("fromDate", fromDate);
+  if (toDate) partnerParams.set("toDate", toDate);
+  if (district !== "all") partnerParams.set("district", district);
+  if (subscriptionStatus !== "all") partnerParams.set("subscriptionStatus", subscriptionStatus);
+  if (isVerified !== "all") partnerParams.set("isVerified", isVerified);
+
   const { data: partners = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/admin/reports/partners", fromDate, toDate, district, subscriptionStatus, isVerified, applyFilters],
+    queryKey: ["/api/admin/reports/partners", { fromDate, toDate, district, subscriptionStatus, isVerified }],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/reports/partners?${partnerParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch partners report");
+      return res.json();
+    },
     enabled: applyFilters,
   });
 
@@ -238,8 +262,18 @@ function ProductReport() {
   const { data: categories = [] } = useQuery<any[]>({ queryKey: ["/api/product-categories"] });
   const { data: brands = [] } = useQuery<any[]>({ queryKey: ["/api/product-brands"] });
 
+  const productParams = new URLSearchParams();
+  if (category !== "all") productParams.set("category", category);
+  if (brand !== "all") productParams.set("brand", brand);
+  if (inStock !== "all") productParams.set("inStock", inStock);
+
   const { data: products = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/admin/reports/products", category, brand, inStock, applyFilters],
+    queryKey: ["/api/admin/reports/products", { category, brand, inStock }],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/reports/products?${productParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch products report");
+      return res.json();
+    },
     enabled: applyFilters,
   });
 
@@ -291,8 +325,20 @@ function SalesReport() {
   const [userType, setUserType] = useState("all");
   const [applyFilters, setApplyFilters] = useState(false);
 
+  const salesParams = new URLSearchParams();
+  if (fromDate) salesParams.set("fromDate", fromDate);
+  if (toDate) salesParams.set("toDate", toDate);
+  if (status !== "all") salesParams.set("status", status);
+  if (paymentStatus !== "all") salesParams.set("paymentStatus", paymentStatus);
+  if (userType !== "all") salesParams.set("userType", userType);
+
   const { data: sales = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/admin/reports/sales", fromDate, toDate, status, paymentStatus, userType, applyFilters],
+    queryKey: ["/api/admin/reports/sales", { fromDate, toDate, status, paymentStatus, userType }],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/reports/sales?${salesParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch sales report");
+      return res.json();
+    },
     enabled: applyFilters,
   });
 
@@ -359,8 +405,21 @@ function LeadsReport() {
 
   const { data: providers = [] } = useQuery<any[]>({ queryKey: ["/api/admin/reports/providers-list"] });
 
+  const leadsParams = new URLSearchParams();
+  if (fromDate) leadsParams.set("fromDate", fromDate);
+  if (toDate) leadsParams.set("toDate", toDate);
+  if (status !== "all") leadsParams.set("status", status);
+  if (priority !== "all") leadsParams.set("priority", priority);
+  if (source !== "all") leadsParams.set("source", source);
+  if (providerId !== "all") leadsParams.set("providerId", providerId);
+
   const { data: leads = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/admin/reports/leads", fromDate, toDate, status, priority, source, providerId, applyFilters],
+    queryKey: ["/api/admin/reports/leads", { fromDate, toDate, status, priority, source, providerId }],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/reports/leads?${leadsParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch leads report");
+      return res.json();
+    },
     enabled: applyFilters,
   });
 
@@ -417,8 +476,19 @@ function NvrReport() {
 
   const { data: providers = [] } = useQuery<any[]>({ queryKey: ["/api/admin/reports/providers-list"] });
 
+  const nvrParams = new URLSearchParams();
+  if (fromDate) nvrParams.set("fromDate", fromDate);
+  if (toDate) nvrParams.set("toDate", toDate);
+  if (brand !== "all") nvrParams.set("brand", brand);
+  if (providerId !== "all") nvrParams.set("providerId", providerId);
+
   const { data: nvrs = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/admin/reports/nvrs", fromDate, toDate, brand, providerId, applyFilters],
+    queryKey: ["/api/admin/reports/nvrs", { fromDate, toDate, brand, providerId }],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/reports/nvrs?${nvrParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch NVR report");
+      return res.json();
+    },
     enabled: applyFilters,
   });
 
@@ -470,8 +540,19 @@ function NvrIssuesReport() {
   const [severity, setSeverity] = useState("all");
   const [applyFilters, setApplyFilters] = useState(false);
 
+  const issueParams = new URLSearchParams();
+  if (fromDate) issueParams.set("fromDate", fromDate);
+  if (toDate) issueParams.set("toDate", toDate);
+  if (status !== "all") issueParams.set("status", status);
+  if (severity !== "all") issueParams.set("severity", severity);
+
   const { data: issues = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/admin/reports/nvr-issues", fromDate, toDate, status, severity, applyFilters],
+    queryKey: ["/api/admin/reports/nvr-issues", { fromDate, toDate, status, severity }],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/reports/nvr-issues?${issueParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch NVR issues report");
+      return res.json();
+    },
     enabled: applyFilters,
   });
 
@@ -526,8 +607,20 @@ function WorkersReport() {
 
   const { data: providers = [] } = useQuery<any[]>({ queryKey: ["/api/admin/reports/providers-list"] });
 
+  const workerParams = new URLSearchParams();
+  if (fromDate) workerParams.set("fromDate", fromDate);
+  if (toDate) workerParams.set("toDate", toDate);
+  if (status !== "all") workerParams.set("status", status);
+  if (providerId !== "all") workerParams.set("providerId", providerId);
+  if (hasAadhaar !== "all") workerParams.set("hasAadhaar", hasAadhaar);
+
   const { data: workers = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/admin/reports/workers", fromDate, toDate, status, providerId, hasAadhaar, applyFilters],
+    queryKey: ["/api/admin/reports/workers", { fromDate, toDate, status, providerId, hasAadhaar }],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/reports/workers?${workerParams.toString()}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch workers report");
+      return res.json();
+    },
     enabled: applyFilters,
   });
 
