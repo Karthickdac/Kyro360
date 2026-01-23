@@ -5,10 +5,20 @@ import { Users, FileText, CheckCircle, Clock } from "lucide-react";
 import { Loader2 } from "lucide-react";
 import type { Lead } from "@shared/schema";
 
+interface LeadsResponse {
+  leads?: Lead[];
+  subscriptionRequired?: boolean;
+  message?: string;
+}
+
 export default function ProviderDashboard() {
-  const { data: leads, isLoading } = useQuery<Lead[]>({
+  const { data, isLoading } = useQuery<Lead[] | LeadsResponse>({
     queryKey: ["/api/leads/provider"],
   });
+
+  // Handle both array response (subscribed) and object response (not subscribed)
+  const leads = Array.isArray(data) ? data : (data?.leads || []);
+  const subscriptionRequired = !Array.isArray(data) && data?.subscriptionRequired;
 
   const stats = {
     total: leads?.length || 0,

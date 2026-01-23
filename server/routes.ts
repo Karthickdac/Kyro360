@@ -180,10 +180,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       
       const sent = whatsappSent || smsSent;
       const methodsUsed = deliveryMethods.length > 0 ? deliveryMethods.join(" and ") : null;
+      const isAdmin = user?.role === "admin";
       
-      console.log(`[OTP] OTP for ${phoneNumber}: ${otp}, Channel: ${otpChannel}, WhatsApp: ${whatsappSent}, SMS: ${smsSent}`);
+      console.log(`[OTP] OTP for ${phoneNumber}: ${otp}, Channel: ${otpChannel}, WhatsApp: ${whatsappSent}, SMS: ${smsSent}, IsAdmin: ${isAdmin}`);
       
-      if (!sent) {
+      // Admin users can proceed even if OTP send fails (they use fixed OTP from settings)
+      if (!sent && !isAdmin) {
         return res.status(500).json({ 
           success: false, 
           message: `Failed to send OTP. Please check ${otpChannel === "both" ? "WhatsApp and SMS" : otpChannel} configuration.`,
@@ -194,8 +196,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.json({ 
         success: true, 
         isNewUser, 
-        message: `OTP sent via ${methodsUsed}`,
-        channel: otpChannel
+        message: isAdmin && !sent ? `Admin login - use fixed OTP from settings` : `OTP sent via ${methodsUsed}`,
+        channel: otpChannel,
+        adminBypass: isAdmin && !sent
       });
     } catch (err) {
       console.error("[OTP] Error:", err);
