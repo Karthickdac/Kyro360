@@ -30,7 +30,17 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Search, Users, Loader2, Plus, Pencil, Phone, Mail, MapPin, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Search, Users, Loader2, Plus, Pencil, Phone, Mail, MapPin, ChevronLeft, ChevronRight, X, Trash2, UserPlus } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { User } from "@shared/schema";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
@@ -69,6 +79,9 @@ export default function AdminCustomers() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<User | null>(null);
   const [form, setForm] = useState<CustomerForm>(emptyForm);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [upgradeDialogOpen, setUpgradeDialogOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<User | null>(null);
 
   const cities = district ? getCitiesForDistrict(district) : [];
 
@@ -124,6 +137,36 @@ export default function AdminCustomers() {
     },
     onError: (error: Error) => {
       toast({ title: "Failed to update customer", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/admin/customers/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/customers"] });
+      toast({ title: "Customer deleted successfully" });
+      setDeleteDialogOpen(false);
+      setSelectedCustomer(null);
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to delete customer", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const upgradeMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("POST", `/api/admin/customers/${id}/upgrade-to-partner`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/customers"] });
+      toast({ title: "Customer upgraded to partner successfully" });
+      setUpgradeDialogOpen(false);
+      setSelectedCustomer(null);
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to upgrade customer", description: error.message, variant: "destructive" });
     },
   });
 
@@ -302,7 +345,7 @@ export default function AdminCustomers() {
                     <TableHead>Phone</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Location</TableHead>
-                    <TableHead className="w-[80px]">Actions</TableHead>
+                    <TableHead className="w-[140px]">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -336,14 +379,41 @@ export default function AdminCustomers() {
                         ) : "—"}
                       </TableCell>
                       <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => openEditDialog(customer)}
-                          data-testid={`button-edit-customer-${customer.id}`}
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </Button>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => openEditDialog(customer)}
+                            title="Edit customer"
+                            data-testid={`button-edit-customer-${customer.id}`}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              setSelectedCustomer(customer);
+                              setUpgradeDialogOpen(true);
+                            }}
+                            title="Upgrade to partner"
+                            data-testid={`button-upgrade-customer-${customer.id}`}
+                          >
+                            <UserPlus className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              setSelectedCustomer(customer);
+                              setDeleteDialogOpen(true);
+                            }}
+                            title="Delete customer"
+                            data-testid={`button-delete-customer-${customer.id}`}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -468,6 +538,51 @@ export default function AdminCustomers() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Customer</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete {selectedCustomer?.fullName || "this customer"}? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => selectedCustomer && deleteMutation.mutate(selectedCustomer.id)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteMutation.isPending}
+              data-testid="button-confirm-delete"
+            >
+              {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={upgradeDialogOpen} onOpenChange={setUpgradeDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Upgrade to Partner</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to upgrade {selectedCustomer?.fullName || "this customer"} to a partner? They will be able to access the partner dashboard and receive service requests.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-upgrade">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => selectedCustomer && upgradeMutation.mutate(selectedCustomer.id)}
+              disabled={upgradeMutation.isPending}
+              data-testid="button-confirm-upgrade"
+            >
+              {upgradeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+              Upgrade
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppShell>
   );
 }

@@ -1534,6 +1534,36 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(customer);
   });
 
+  app.delete("/api/admin/customers/:id", requirePermission(ADMIN_PERMISSIONS.CUSTOMERS_MANAGE), async (req, res) => {
+    const customerId = req.params.id;
+    const customer = await storage.getUser(customerId);
+    if (!customer) {
+      return res.status(404).json({ message: "Customer not found" });
+    }
+    if (customer.role !== "customer") {
+      return res.status(400).json({ message: "Can only delete customers" });
+    }
+
+    // Check if customer can be deleted (no dependent records)
+    const { canDelete, reason } = await storage.canDeleteUser(customerId);
+    if (!canDelete) {
+      return res.status(400).json({ message: `Cannot delete customer: ${reason}` });
+    }
+
+    await storage.deleteUser(customerId);
+    res.json({ success: true, message: "Customer deleted successfully" });
+  });
+
+  app.post("/api/admin/customers/:id/upgrade-to-partner", requirePermission(ADMIN_PERMISSIONS.CUSTOMERS_MANAGE, ADMIN_PERMISSIONS.PARTNERS_MANAGE), async (req, res) => {
+    try {
+      const customerId = req.params.id;
+      const provider = await storage.upgradeCustomerToPartner(customerId);
+      res.json({ success: true, message: "Customer upgraded to partner", provider });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Failed to upgrade customer" });
+    }
+  });
+
   app.get("/api/admin/partners", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;

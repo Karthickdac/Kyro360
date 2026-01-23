@@ -35,6 +35,9 @@ export interface IStorage {
   getUsersByIds(ids: string[]): Promise<User[]>;
   createUser(user: UpsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User>;
+  deleteUser(id: string): Promise<void>;
+  canDeleteUser(id: string): Promise<{ canDelete: boolean; reason?: string }>;
+  upgradeCustomerToPartner(userId: string): Promise<Provider>;
 
   // Providers
   getProvider(id: number): Promise<Provider | undefined>;
@@ -245,6 +248,63 @@ export class DatabaseStorage implements IStorage {
   async updateUser(id: string, updates: Partial<User>): Promise<User> {
     const [updated] = await db.update(users).set(updates).where(eq(users.id, id)).returning();
     return updated;
+  }
+
+  async deleteUser(id: string): Promise<void> {
+    await db.delete(users).where(eq(users.id, id));
+  }
+
+  async canDeleteUser(id: string): Promise<{ canDelete: boolean; reason?: string }> {
+    // Check if user has any leads (as customer)
+    const userLeads = await db.select({ count: sql<number>`count(*)::int` }).from(leads).where(eq(leads.customerId, id));
+    if (userLeads[0]?.count > 0) {
+      return { canDelete: false, reason: `Customer has ${userLeads[0].count} service request(s)` };
+    }
+    
+    // Check if user has any orders
+    const userOrders = await db.select({ count: sql<number>`count(*)::int` }).from(orders).where(eq(orders.userId, id));
+    if (userOrders[0]?.count > 0) {
+      return { canDelete: false, reason: `Customer has ${userOrders[0].count} order(s)` };
+    }
+    
+    return { canDelete: true };
+  }
+
+  async upgradeCustomerToPartner(userId: string): Promise<Provider> {
+    // Get the customer first
+    const [customer] = await db.select().from(users).where(eq(users.id, userId));
+    if (!customer) {
+      throw new Error("User not found");
+    }
+    if (customer.role !== "customer") {
+      throw new Error("User is not a customer");
+    }
+
+    // Use transaction to ensure atomicity
+    return await db.transaction(async (tx) => {
+      // Update user role to provider
+      await tx.update(users).set({ role: "provider" }).where(eq(users.id, userId));
+
+      // Create provider profile
+      const [provider] = await tx.insert(providers).values({
+        userId: userId,
+        ownerName: customer.fullName || "",
+        shopName: "",
+        shopAddress: customer.address || "",
+        shopDistrict: customer.district || "",
+        shopCity: customer.city || "",
+        shopPinCode: "",
+        shopContact: customer.phoneNumber || "",
+        bio: "",
+        isAvailable: true,
+        isVerified: false,
+        subscriptionActive: false,
+        requestTypes: [],
+        serviceTypes: [],
+      }).returning();
+
+      return provider;
+    });
   }
 
   async getUsersByRole(role: string): Promise<User[]> {
