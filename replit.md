@@ -153,3 +153,28 @@ Recommended database indexes for optimal performance:
 - `users.phone_number`
 - `leads.status`, `leads.provider_id`
 - `orders.user_id`, `orders.status`
+
+## End-to-End Testing
+
+### Testing Framework
+- **Framework**: Playwright
+- **Configuration**: `playwright.config.ts`
+- **Test Directory**: `e2e/`
+
+### Running Tests
+```bash
+npx playwright test              # Run all tests
+npx playwright test --ui         # Run with interactive UI
+npx playwright test --headed     # Run with browser visible
+npx playwright show-report       # View test report
+```
+
+### Test Files
+- `e2e/auth.spec.ts` - Authentication flow tests
+- `e2e/navigation.spec.ts` - Page navigation tests
+- `e2e/mobile-responsive.spec.ts` - Mobile responsiveness tests
+
+### Writing Tests
+- Use `data-testid` attributes for element selection
+- Tests run against `http://localhost:5000`
+- Playwright auto-starts the dev server when running tests
