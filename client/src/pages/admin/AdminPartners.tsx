@@ -232,6 +232,7 @@ export default function AdminPartners() {
         ) : (
           <Card>
             <CardContent className="p-0">
+              <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -334,6 +335,7 @@ export default function AdminPartners() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
             </CardContent>
           </Card>
         )}
