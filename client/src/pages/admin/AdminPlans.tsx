@@ -353,16 +353,16 @@ export default function AdminPlans() {
                             {sub.status === "active" && (
                               <Button
                                 size="sm"
-                                variant="outline"
+                                variant="destructive"
                                 onClick={() => {
-                                  const reason = prompt("Enter cancellation reason:");
+                                  const reason = prompt("Enter revocation reason:");
                                   if (reason) {
                                     cancelMutation.mutate({ id: sub.id, reason });
                                   }
                                 }}
-                                data-testid={`button-cancel-subscription-${sub.id}`}
+                                data-testid={`button-revoke-subscription-${sub.id}`}
                               >
-                                Cancel
+                                Revoke
                               </Button>
                             )}
                           </td>
