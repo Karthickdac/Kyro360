@@ -225,10 +225,12 @@ export default function Login() {
       <div className="hidden lg:flex lg:w-1/2 bg-[#0f1c3f] text-white flex-col justify-between p-12">
         <div className="flex items-center justify-center">
           <div className="flex flex-col text-center">
-            <span className="text-5xl font-extrabold tracking-wide bg-gradient-to-r from-[hsl(221,83%,60%)] to-[hsl(200,90%,70%)] bg-clip-text text-transparent">
-              KYRO 360
+            <span className="text-5xl font-extrabold tracking-wide">
+              <span className="text-white">KY</span>
+              <span className="text-[#e31837]">RO</span>
+              <span className="text-white"> 360</span>
             </span>
-            <span className="text-sm text-gray-400 tracking-widest uppercase">Security Solutions</span>
+            <span className="text-sm text-gray-300 tracking-widest uppercase">Find | Fix | Secure</span>
           </div>
         </div>
         
@@ -290,8 +292,10 @@ export default function Login() {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden text-center mb-8">
-            <span className="text-3xl font-extrabold tracking-wide bg-gradient-to-r from-[hsl(221,83%,60%)] to-[hsl(200,90%,70%)] bg-clip-text text-transparent">
-              KYRO 360
+            <span className="text-3xl font-extrabold tracking-wide">
+              <span className="text-[#1a1a5e]">KY</span>
+              <span className="text-[#e31837]">RO</span>
+              <span className="text-[#1a1a5e]"> 360</span>
             </span>
           </div>
 
