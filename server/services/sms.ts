@@ -99,7 +99,9 @@ export async function sendSmsMessage(phoneNumber: string, message: string, templ
 
 export async function sendOtpViaSms(phoneNumber: string, otp: string, expiryMinutes: number = 10): Promise<boolean> {
   const settings = await getSmsSettings();
-  const message = `Your Kyro 360 verification code is: ${otp}. Valid for ${expiryMinutes} minutes.`;
+  // Approved Ping SMS template: "Your Kyro 360 verification code is: {#var#}. Valid for {#var#} minutes. EYE THIRD"
+  // TID: 1607100000000372224
+  const message = `Your Kyro 360 verification code is: ${otp}. Valid for ${expiryMinutes} minutes. EYE THIRD`;
   return sendSmsMessage(phoneNumber, message, settings.templateId);
 }
 
