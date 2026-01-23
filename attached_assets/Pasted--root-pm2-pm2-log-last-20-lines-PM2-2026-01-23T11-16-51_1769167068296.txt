@@ -1,0 +1,76 @@
+/root/.pm2/pm2.log last 20 lines:
+PM2        | 2026-01-23T11:16:51: PM2 log: Stopping app:kyro360 id:1
+PM2        | 2026-01-23T11:16:51: PM2 log: App name:kyro360 id:1 disconnected
+PM2        | 2026-01-23T11:16:51: PM2 log: App [kyro360:1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-23T11:16:51: PM2 log: pid=84496 msg=process killed
+PM2        | 2026-01-23T11:16:52: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-01-23T11:16:52: PM2 log: App [kyro360:0] online
+PM2        | 2026-01-23T11:16:52: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-23T11:16:52: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-23T11:17:33: PM2 log: Stopping app:kyro360 id:0
+PM2        | 2026-01-23T11:17:33: PM2 log: App name:kyro360 id:0 disconnected
+PM2        | 2026-01-23T11:17:33: PM2 log: App [kyro360:0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-23T11:17:34: PM2 log: pid=84536 msg=process killed
+PM2        | 2026-01-23T11:17:34: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-01-23T11:17:34: PM2 log: App [kyro360:0] online
+PM2        | 2026-01-23T11:17:34: PM2 log: Stopping app:kyro360 id:1
+PM2        | 2026-01-23T11:17:34: PM2 log: App name:kyro360 id:1 disconnected
+PM2        | 2026-01-23T11:17:34: PM2 log: App [kyro360:1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-23T11:17:34: PM2 log: pid=84543 msg=process killed
+PM2        | 2026-01-23T11:17:34: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-23T11:17:34: PM2 log: App [kyro360:1] online
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-0.log last 20 lines:
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-1.log last 20 lines:
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-0.log last 20 lines:
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | Error: DATABASE_URL must be set. Did you forget to provision a database?
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:127952
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:128144
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+0|kyro360  |     at Object.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:5420)
+0|kyro360  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+0|kyro360  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+0|kyro360  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+0|kyro360  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+0|kyro360  |     at cjsLoader (node:internal/modules/esm/translators:298:15)
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-1.log last 20 lines:
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | Error: DATABASE_URL must be set. Did you forget to provision a database?
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:127952
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:128144
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+1|kyro360  |     at Object.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:5420)
+1|kyro360  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+1|kyro360  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+1|kyro360  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+1|kyro360  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+1|kyro360  |     at cjsLoader (node:internal/modules/esm/translators:298:15)
+
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | Error: DATABASE_URL must be set. Did you forget to provision a database?
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:127952
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:128144
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+0|kyro360  |     at Object.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:5420)
+0|kyro360  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+0|kyro360  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+0|kyro360  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+0|kyro360  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+0|kyro360  |     at cjsLoader (node:internal/modules/esm/translators:298:15)
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | Error: DATABASE_URL must be set. Did you forget to provision a database?
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:127952
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:128144
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+1|kyro360  |     at Object.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:5420)
+1|kyro360  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+1|kyro360  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+1|kyro360  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+1|kyro360  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+1|kyro360  |     at cjsLoader (node:internal/modules/esm/translators:298:15)
