@@ -244,23 +244,23 @@ export default function AdminPartners() {
               Search
             </Button>
           </div>
-          <Select value={district} onValueChange={setDistrict}>
+          <Select value={district || "_all_"} onValueChange={(v) => setDistrict(v === "_all_" ? "" : v)}>
             <SelectTrigger className="w-[150px]" data-testid="select-district-filter">
               <SelectValue placeholder="District" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Districts</SelectItem>
+              <SelectItem value="_all_">All Districts</SelectItem>
               {districtsList.map((d) => (
                 <SelectItem key={d} value={d}>{d}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <Select value={city} onValueChange={setCity} disabled={!district}>
+          <Select value={city || "_all_"} onValueChange={(v) => setCity(v === "_all_" ? "" : v)} disabled={!district}>
             <SelectTrigger className="w-[150px]" data-testid="select-city-filter">
               <SelectValue placeholder="City" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Cities</SelectItem>
+              <SelectItem value="_all_">All Cities</SelectItem>
               {cities.map((c) => (
                 <SelectItem key={c} value={c}>{c}</SelectItem>
               ))}
