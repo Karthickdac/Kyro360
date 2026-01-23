@@ -84,13 +84,15 @@ export default function AdminNvrs() {
     queryKey: ["/api/admin/nvrs"],
   });
 
-  const { data: providers = [] } = useQuery<Provider[]>({
+  const { data: providersResponse } = useQuery<{ data: Provider[]; total: number }>({
     queryKey: ["/api/providers"],
   });
+  const providers = providersResponse?.data || [];
 
-  const { data: customers = [] } = useQuery<UserType[]>({
+  const { data: customersResponse } = useQuery<{ data: UserType[]; total: number }>({
     queryKey: ["/api/admin/customers"],
   });
+  const customers = customersResponse?.data || [];
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {

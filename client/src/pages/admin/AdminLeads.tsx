@@ -65,9 +65,10 @@ export default function AdminLeads() {
     queryKey: ["/api/admin/leads/detailed"],
   });
 
-  const { data: providers } = useQuery<Provider[]>({
+  const { data: providersResponse } = useQuery<{ data: Provider[]; total: number }>({
     queryKey: ["/api/providers"],
   });
+  const providers = providersResponse?.data;
 
   const { data: activities } = useQuery<LeadActivity[]>({
     queryKey: [`/api/leads/${selectedLead?.id}/activities`],
