@@ -4638,6 +4638,173 @@ _Powered by Kyro 360_`;
     res.json(ADMIN_PERMISSIONS);
   });
 
+  // ==================== Reports API ====================
+
+  // Customer Report
+  app.get("/api/admin/reports/customers", requirePermission(ADMIN_PERMISSIONS.CUSTOMERS_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, district, city, isRegistered } = req.query;
+      const filters: any = {};
+      if (fromDate) filters.fromDate = fromDate as string;
+      if (toDate) filters.toDate = toDate as string;
+      if (district && district !== 'all') filters.district = district as string;
+      if (city && city !== 'all') filters.city = city as string;
+      if (isRegistered && isRegistered !== 'all') filters.isRegistered = isRegistered as string;
+      
+      const customers = await storage.getCustomersReport(filters);
+      res.json(customers);
+    } catch (err) {
+      console.error("[Reports] Customer report error:", err);
+      res.status(500).json({ message: "Failed to generate customer report" });
+    }
+  });
+
+  // Partner Report
+  app.get("/api/admin/reports/partners", requirePermission(ADMIN_PERMISSIONS.PARTNERS_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, district, city, subscriptionStatus, isVerified } = req.query;
+      const filters: any = {};
+      if (fromDate) filters.fromDate = fromDate as string;
+      if (toDate) filters.toDate = toDate as string;
+      if (district && district !== 'all') filters.district = district as string;
+      if (city && city !== 'all') filters.city = city as string;
+      if (subscriptionStatus && subscriptionStatus !== 'all') filters.subscriptionStatus = subscriptionStatus as string;
+      if (isVerified && isVerified !== 'all') filters.isVerified = isVerified as string;
+      
+      const partners = await storage.getPartnersReport(filters);
+      res.json(partners);
+    } catch (err) {
+      console.error("[Reports] Partner report error:", err);
+      res.status(500).json({ message: "Failed to generate partner report" });
+    }
+  });
+
+  // Product Report
+  app.get("/api/admin/reports/products", requirePermission(ADMIN_PERMISSIONS.PRODUCTS_VIEW), async (req, res) => {
+    try {
+      const { category, brand, inStock, minPrice, maxPrice } = req.query;
+      const filters: any = {};
+      if (category && category !== 'all') filters.category = category as string;
+      if (brand && brand !== 'all') filters.brand = brand as string;
+      if (inStock && inStock !== 'all') filters.inStock = inStock === 'true';
+      if (minPrice) filters.minPrice = parseFloat(minPrice as string);
+      if (maxPrice) filters.maxPrice = parseFloat(maxPrice as string);
+      
+      const products = await storage.getProductsReport(filters);
+      res.json(products);
+    } catch (err) {
+      console.error("[Reports] Product report error:", err);
+      res.status(500).json({ message: "Failed to generate product report" });
+    }
+  });
+
+  // Sales Report (Orders)
+  app.get("/api/admin/reports/sales", requirePermission(ADMIN_PERMISSIONS.ORDERS_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, status, paymentStatus, userType } = req.query;
+      const filters: any = {};
+      if (fromDate) filters.fromDate = fromDate as string;
+      if (toDate) filters.toDate = toDate as string;
+      if (status && status !== 'all') filters.status = status as string;
+      if (paymentStatus && paymentStatus !== 'all') filters.paymentStatus = paymentStatus as string;
+      if (userType && userType !== 'all') filters.userType = userType as string;
+      
+      const sales = await storage.getSalesReport(filters);
+      res.json(sales);
+    } catch (err) {
+      console.error("[Reports] Sales report error:", err);
+      res.status(500).json({ message: "Failed to generate sales report" });
+    }
+  });
+
+  // Leads Report
+  app.get("/api/admin/reports/leads", requirePermission(ADMIN_PERMISSIONS.LEADS_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, status, priority, source, providerId } = req.query;
+      const filters: any = {};
+      if (fromDate) filters.fromDate = fromDate as string;
+      if (toDate) filters.toDate = toDate as string;
+      if (status && status !== 'all') filters.status = status as string;
+      if (priority && priority !== 'all') filters.priority = priority as string;
+      if (source && source !== 'all') filters.source = source as string;
+      if (providerId && providerId !== 'all') filters.providerId = parseInt(providerId as string);
+      
+      const leads = await storage.getLeadsReport(filters);
+      res.json(leads);
+    } catch (err) {
+      console.error("[Reports] Leads report error:", err);
+      res.status(500).json({ message: "Failed to generate leads report" });
+    }
+  });
+
+  // NVR Report
+  app.get("/api/admin/reports/nvrs", requirePermission(ADMIN_PERMISSIONS.NVRS_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, brand, providerId, customerId } = req.query;
+      const filters: any = {};
+      if (fromDate) filters.fromDate = fromDate as string;
+      if (toDate) filters.toDate = toDate as string;
+      if (brand && brand !== 'all') filters.brand = brand as string;
+      if (providerId && providerId !== 'all') filters.providerId = parseInt(providerId as string);
+      if (customerId && customerId !== 'all') filters.customerId = customerId as string;
+      
+      const nvrs = await storage.getNvrsReport(filters);
+      res.json(nvrs);
+    } catch (err) {
+      console.error("[Reports] NVR report error:", err);
+      res.status(500).json({ message: "Failed to generate NVR report" });
+    }
+  });
+
+  // NVR Issues Report
+  app.get("/api/admin/reports/nvr-issues", requirePermission(ADMIN_PERMISSIONS.NVR_ISSUES_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, status, severity, incidentType } = req.query;
+      const filters: any = {};
+      if (fromDate) filters.fromDate = fromDate as string;
+      if (toDate) filters.toDate = toDate as string;
+      if (status && status !== 'all') filters.status = status as string;
+      if (severity && severity !== 'all') filters.severity = severity as string;
+      if (incidentType && incidentType !== 'all') filters.incidentType = incidentType as string;
+      
+      const issues = await storage.getNvrIssuesReport(filters);
+      res.json(issues);
+    } catch (err) {
+      console.error("[Reports] NVR Issues report error:", err);
+      res.status(500).json({ message: "Failed to generate NVR issues report" });
+    }
+  });
+
+  // Workers (Labourers) Report
+  app.get("/api/admin/reports/workers", requirePermission(ADMIN_PERMISSIONS.WORKERS_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, status, providerId, hasAadhaar } = req.query;
+      const filters: any = {};
+      if (fromDate) filters.fromDate = fromDate as string;
+      if (toDate) filters.toDate = toDate as string;
+      if (status && status !== 'all') filters.status = status as string;
+      if (providerId && providerId !== 'all') filters.providerId = parseInt(providerId as string);
+      if (hasAadhaar && hasAadhaar !== 'all') filters.hasAadhaar = hasAadhaar === 'true';
+      
+      const workers = await storage.getWorkersReport(filters);
+      res.json(workers);
+    } catch (err) {
+      console.error("[Reports] Workers report error:", err);
+      res.status(500).json({ message: "Failed to generate workers report" });
+    }
+  });
+
+  // Get all providers for report filters
+  app.get("/api/admin/reports/providers-list", requirePermission(ADMIN_PERMISSIONS.DASHBOARD_VIEW), async (_req, res) => {
+    try {
+      const providers = await storage.getAllProviders();
+      res.json(providers.map((p: any) => ({ id: p.id, name: p.shopName || p.ownerName || `Provider #${p.id}` })));
+    } catch (err) {
+      console.error("[Reports] Providers list error:", err);
+      res.status(500).json({ message: "Failed to get providers list" });
+    }
+  });
+
   // Start email ingestion scheduler (auto-sync every 15 minutes)
   startEmailIngestionScheduler();
 

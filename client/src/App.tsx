@@ -50,6 +50,7 @@ import AdminPaymentSettings from "@/pages/admin/AdminPaymentSettings";
 import AdminLabourApprovals from "@/pages/admin/AdminLabourApprovals";
 import AdminRoles from "@/pages/admin/AdminRoles";
 import AdminSystemSettings from "@/pages/admin/AdminSystemSettings";
+import AdminReports from "@/pages/admin/AdminReports";
 
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
@@ -204,6 +205,9 @@ function Router() {
       </Route>
       <Route path="/admin/system-settings">
         <ProtectedRoute component={AdminSystemSettings} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/reports">
+        <ProtectedRoute component={AdminReports} allowedRoles={["admin"]} />
       </Route>
 
       {/* Cart & Checkout Routes */}

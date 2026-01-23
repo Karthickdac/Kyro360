@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings } from "lucide-react";
+import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings, BarChart3 } from "lucide-react";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
 import {
   Popover,
@@ -76,6 +76,7 @@ const adminNav: NavItem[] = [
   { label: "Roles", href: "/admin/roles", icon: <Settings className="w-4 h-4" />, permission: "roles:view" },
   { label: "Payment Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" />, permission: "settings:view" },
   { label: "SMS/WhatsApp", href: "/admin/system-settings", icon: <MessageSquare className="w-4 h-4" />, permission: "settings:view" },
+  { label: "Reports", href: "/admin/reports", icon: <BarChart3 className="w-4 h-4" />, permission: "dashboard:view" },
 ];
 
 function NotificationBell({ unreadCount, isMobile = false }: { unreadCount: number; isMobile?: boolean }) {
