@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle } from "lucide-react";
+import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power } from "lucide-react";
 import type { Provider } from "@shared/schema";
 
 type PartnerForm = {
@@ -100,6 +100,19 @@ export default function AdminPartners() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/partners"] });
+      toast({ title: "Partner verification updated" });
+    },
+    onError: () => {
+      toast({ title: "Failed to update verification", variant: "destructive" });
+    },
+  });
+
+  const toggleActiveMutation = useMutation({
+    mutationFn: async ({ id, isAvailable }: { id: number; isAvailable: boolean }) => {
+      return apiRequest("PATCH", `/api/admin/partners/${id}`, { isAvailable });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/partners"] });
       toast({ title: "Partner status updated" });
     },
     onError: () => {
@@ -118,6 +131,8 @@ export default function AdminPartners() {
     if (statusFilter === "all") return matchesSearch;
     if (statusFilter === "verified") return matchesSearch && partner.isVerified;
     if (statusFilter === "pending") return matchesSearch && !partner.isVerified;
+    if (statusFilter === "active") return matchesSearch && partner.isAvailable !== false;
+    if (statusFilter === "inactive") return matchesSearch && partner.isAvailable === false;
     return matchesSearch;
   });
 
@@ -192,6 +207,8 @@ export default function AdminPartners() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
               <SelectItem value="verified">Verified</SelectItem>
               <SelectItem value="pending">Pending</SelectItem>
             </SelectContent>
@@ -222,7 +239,8 @@ export default function AdminPartners() {
                     <TableHead>Owner</TableHead>
                     <TableHead>Contact</TableHead>
                     <TableHead>Location</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>Active</TableHead>
+                    <TableHead>Verified</TableHead>
                     <TableHead>Rating</TableHead>
                     <TableHead className="w-[100px]">Actions</TableHead>
                   </TableRow>
@@ -249,6 +267,28 @@ export default function AdminPartners() {
                             </span>
                           </div>
                         ) : "—"}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-auto p-1"
+                          onClick={() => toggleActiveMutation.mutate({ id: partner.id, isAvailable: !(partner.isAvailable !== false) })}
+                          disabled={toggleActiveMutation.isPending}
+                          data-testid={`button-toggle-active-${partner.id}`}
+                        >
+                          {partner.isAvailable !== false ? (
+                            <Badge variant="default" className="bg-green-600">
+                              <Power className="w-3 h-3 mr-1" />
+                              Active
+                            </Badge>
+                          ) : (
+                            <Badge variant="destructive">
+                              <Power className="w-3 h-3 mr-1" />
+                              Inactive
+                            </Badge>
+                          )}
+                        </Button>
                       </TableCell>
                       <TableCell>
                         <Button
