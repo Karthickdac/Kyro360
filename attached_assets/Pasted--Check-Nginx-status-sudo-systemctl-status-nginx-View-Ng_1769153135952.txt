@@ -1,0 +1,53 @@
+
+# Check Nginx status
+sudo systemctl status nginx
+
+# View Nginx error logs
+sudo tail -30 /var/log/nginx/error.log
+nginx: [warn] "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+nginx: [warn] "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-01-21 04:58:20 UTC; 2 days ago
+       Docs: man:nginx(8)
+    Process: 73446 ExecReload=/usr/sbin/nginx -g daemon on; master_process on; -s reload (code=exited, status=0/SUCCESS)
+   Main PID: 1159 (nginx)
+      Tasks: 5 (limit: 9483)
+     Memory: 91.9M (peak: 241.8M)
+        CPU: 1min 10.706s
+     CGroup: /system.slice/nginx.service
+             ├─ 1159 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"
+             ├─73449 "nginx: worker process"
+             └─73450 "nginx: worker process"
+
+Jan 22 06:21:51 srv1286649 nginx[46494]: nginx: [warn] "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+Jan 22 06:21:51 srv1286649 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+Jan 22 23:58:04 srv1286649 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+Jan 22 23:58:04 srv1286649 nginx[66284]: nginx: [warn] "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+Jan 22 23:58:04 srv1286649 nginx[66284]: nginx: [warn] "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+Jan 22 23:58:04 srv1286649 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+Jan 23 06:22:27 srv1286649 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+Jan 23 06:22:27 srv1286649 nginx[73446]: nginx: [warn] "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+Jan 23 06:22:27 srv1286649 nginx[73446]: nginx: [warn] "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+Jan 23 06:22:27 srv1286649 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+2026/01/22 23:58:04 [info] 66266#66266: [ngx_pagespeed 1.15.0.0-8917] No threading detected. Own threads: 1 Rewrite, 1 Expensive Rewrite.
+2026/01/22 23:58:04 [info] 66279#66279: [ngx_pagespeed 1.15.0.0-8917] No threading detected. Own threads: 1 Rewrite, 1 Expensive Rewrite.
+2026/01/22 23:58:04 [warn] 66284#66284: "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+2026/01/22 23:58:04 [warn] 66284#66284: "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+2026/01/22 23:58:04 [notice] 66284#66284: signal process started
+2026/01/22 23:58:04 [info] 66266#66266: pagespeed: rollback gzip, explicit configuration in /etc/nginx/nginx.conf:97
+2026/01/22 23:58:04 [info] 66279#66279: pagespeed: rollback gzip, explicit configuration in /etc/nginx/nginx.conf:97
+2026/01/22 23:58:04 [warn] 66279#66279: "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+2026/01/22 23:58:04 [warn] 66266#66266: "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+2026/01/22 23:58:04 [warn] 66266#66266: "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+2026/01/22 23:58:04 [warn] 66279#66279: "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+2026/01/23 06:22:27 [warn] 73446#73446: "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+2026/01/23 06:22:27 [warn] 73446#73446: "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+2026/01/23 06:22:27 [notice] 73446#73446: signal process started
+2026/01/23 07:25:20 [info] 78255#78255: [ngx_pagespeed 1.15.0.0-8917] No threading detected. Own threads: 1 Rewrite, 1 Expensive Rewrite.
+2026/01/23 07:25:20 [info] 78255#78255: pagespeed: rollback gzip, explicit configuration in /etc/nginx/nginx.conf:97
+2026/01/23 07:25:20 [warn] 78255#78255: "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+2026/01/23 07:25:20 [warn] 78255#78255: "ssl_stapling" ignored, no OCSP responder URL in the certificate "/etc/nginx/ssl-certificates/www.kyro360.com.crt"
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360# 
