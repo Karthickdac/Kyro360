@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
 import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings } from "lucide-react";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
-import kyroLogo from "@assets/IMG_2435_1769004697250.jpeg";
 import {
   Popover,
   PopoverContent,
@@ -233,7 +232,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-64 bg-[#0f1c3f] text-white flex-col">
         <div className="p-4 border-b border-white/10 flex items-center justify-between gap-2">
-          <img src={kyroLogo} alt="Kyro 360" className="h-12" />
+          <span className="text-lg font-extrabold tracking-wide">
+              <span className="text-white">KY</span>
+              <span className="text-[#e31837]">RO</span>
+              <span className="text-white"> 360</span>
+            </span>
           <div className="flex items-center gap-1">
             <PushNotificationToggle />
             <NotificationBell unreadCount={unreadCount} />
@@ -265,7 +268,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile Header */}
       <div className="flex-1 flex flex-col">
         <header className="md:hidden flex items-center justify-between p-4 border-b bg-[#0f1c3f]">
-          <img src={kyroLogo} alt="Kyro 360" className="h-8" />
+          <span className="text-lg font-extrabold tracking-wide">
+            <span className="text-white">KY</span>
+            <span className="text-[#e31837]">RO</span>
+            <span className="text-white"> 360</span>
+          </span>
           <div className="flex items-center gap-2">
             <PushNotificationToggle />
             <NotificationBell unreadCount={unreadCount} isMobile />

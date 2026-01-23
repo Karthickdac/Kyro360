@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Camera, Shield, Smartphone } from "lucide-react";
-import kyroLogo from "@assets/IMG_2435_1769004697250.jpeg";
 
 export default function Home() {
   return (
@@ -9,7 +8,11 @@ export default function Home() {
       <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <img src={kyroLogo} alt="Kyro 360" className="h-10 w-auto" />
+            <span className="text-xl font-extrabold tracking-wide">
+              <span className="text-[#1a1a5e]">KY</span>
+              <span className="text-[#e31837]">RO</span>
+              <span className="text-[#1a1a5e]"> 360</span>
+            </span>
           </div>
           <Button data-testid="button-get-started">Get Started</Button>
         </div>
@@ -18,7 +21,13 @@ export default function Home() {
       <main>
         <section className="py-16 px-4 bg-[#0f1c3f]">
           <div className="container mx-auto text-center max-w-3xl">
-            <img src={kyroLogo} alt="Kyro 360" className="h-40 mx-auto mb-8" />
+            <div className="mb-8">
+              <span className="text-6xl font-extrabold tracking-wide">
+                <span className="text-white">KY</span>
+                <span className="text-[#e31837]">RO</span>
+                <span className="text-white"> 360</span>
+              </span>
+            </div>
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-white">
               Find. Fix. Secure.
             </h1>
