@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -299,83 +300,83 @@ export default function AdminPartners() {
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>{editingPartner ? "Edit Partner" : "Add Partner"}</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4 max-h-[60vh] overflow-y-auto">
-            <div className="grid gap-2">
-              <Label htmlFor="shopName">Shop Name *</Label>
-              <Input
-                id="shopName"
-                data-testid="input-partner-shop-name"
-                value={form.shopName}
-                onChange={(e) => setForm({ ...form, shopName: e.target.value })}
-                placeholder="Enter shop name"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="ownerName">Owner Name</Label>
-              <Input
-                id="ownerName"
-                data-testid="input-partner-owner-name"
-                value={form.ownerName}
-                onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
-                placeholder="Enter owner name"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="shopContact">Phone *</Label>
-              <Input
-                id="shopContact"
-                data-testid="input-partner-phone"
-                value={form.shopContact}
-                onChange={(e) => setForm({ ...form, shopContact: e.target.value })}
-                placeholder="Enter phone number"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
+          <div className="flex-1 overflow-y-auto pr-2">
+            <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="shopCity">City</Label>
+                <Label htmlFor="shopName">Shop Name *</Label>
                 <Input
-                  id="shopCity"
-                  data-testid="input-partner-city"
-                  value={form.shopCity}
-                  onChange={(e) => setForm({ ...form, shopCity: e.target.value })}
-                  placeholder="City"
+                  id="shopName"
+                  data-testid="input-partner-shop-name"
+                  value={form.shopName}
+                  onChange={(e) => setForm({ ...form, shopName: e.target.value })}
+                  placeholder="Enter shop name"
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="shopDistrict">District</Label>
+                <Label htmlFor="ownerName">Owner Name</Label>
                 <Input
-                  id="shopDistrict"
-                  data-testid="input-partner-district"
-                  value={form.shopDistrict}
-                  onChange={(e) => setForm({ ...form, shopDistrict: e.target.value })}
-                  placeholder="District"
+                  id="ownerName"
+                  data-testid="input-partner-owner-name"
+                  value={form.ownerName}
+                  onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
+                  placeholder="Enter owner name"
                 />
               </div>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="shopAddress">Address</Label>
-              <Input
-                id="shopAddress"
-                data-testid="input-partner-address"
-                value={form.shopAddress}
-                onChange={(e) => setForm({ ...form, shopAddress: e.target.value })}
-                placeholder="Enter full address"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="isVerified"
-                checked={form.isVerified}
-                onChange={(e) => setForm({ ...form, isVerified: e.target.checked })}
-                className="rounded"
-                data-testid="checkbox-verified"
-              />
-              <Label htmlFor="isVerified" className="cursor-pointer">Verified Partner</Label>
+              <div className="grid gap-2">
+                <Label htmlFor="shopContact">Phone *</Label>
+                <Input
+                  id="shopContact"
+                  data-testid="input-partner-phone"
+                  value={form.shopContact}
+                  onChange={(e) => setForm({ ...form, shopContact: e.target.value })}
+                  placeholder="Enter phone number"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="shopCity">City</Label>
+                  <Input
+                    id="shopCity"
+                    data-testid="input-partner-city"
+                    value={form.shopCity}
+                    onChange={(e) => setForm({ ...form, shopCity: e.target.value })}
+                    placeholder="City"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="shopDistrict">District</Label>
+                  <Input
+                    id="shopDistrict"
+                    data-testid="input-partner-district"
+                    value={form.shopDistrict}
+                    onChange={(e) => setForm({ ...form, shopDistrict: e.target.value })}
+                    placeholder="District"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="shopAddress">Address</Label>
+                <Input
+                  id="shopAddress"
+                  data-testid="input-partner-address"
+                  value={form.shopAddress}
+                  onChange={(e) => setForm({ ...form, shopAddress: e.target.value })}
+                  placeholder="Enter full address"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="isVerified"
+                  checked={form.isVerified}
+                  onCheckedChange={(checked) => setForm({ ...form, isVerified: checked === true })}
+                  data-testid="checkbox-verified"
+                />
+                <Label htmlFor="isVerified" className="cursor-pointer">Verified Partner</Label>
+              </div>
             </div>
           </div>
           <DialogFooter>
