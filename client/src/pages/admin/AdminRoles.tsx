@@ -296,6 +296,7 @@ export default function AdminRoles() {
                 )}
               </CardHeader>
               <CardContent>
+                <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -365,6 +366,7 @@ export default function AdminRoles() {
                     )}
                   </TableBody>
                 </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -376,6 +378,7 @@ export default function AdminRoles() {
                 <CardDescription>Assign roles to admin users</CardDescription>
               </CardHeader>
               <CardContent>
+                <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -424,6 +427,7 @@ export default function AdminRoles() {
                     )}
                   </TableBody>
                 </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

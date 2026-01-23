@@ -177,6 +177,7 @@ export default function AdminLabourApprovals() {
                 No {activeTab} workers found.
               </div>
             ) : (
+              <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -252,6 +253,7 @@ export default function AdminLabourApprovals() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
             )}
           </CardContent>
         </Card>

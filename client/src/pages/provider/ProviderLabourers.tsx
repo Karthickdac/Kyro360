@@ -258,6 +258,7 @@ export default function ProviderLabourers() {
                 No workers registered yet. Click "Add Worker" to register your first worker.
               </div>
             ) : (
+              <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -315,6 +316,7 @@ export default function ProviderLabourers() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
             )}
           </CardContent>
         </Card>
