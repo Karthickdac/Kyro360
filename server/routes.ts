@@ -628,6 +628,20 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     
     const { description } = z.object({ description: z.string().min(1) }).parse(req.body);
     const lead = await storage.createLead({ customerId: userId, description });
+    
+    // Send push notification to all admins about new lead
+    const admins = await storage.getUsersByRole("admin");
+    const { sendPushNotification } = await import("./services/pushNotification");
+    for (const admin of admins) {
+      sendPushNotification(admin.id, {
+        title: "New Service Request",
+        body: description.slice(0, 100),
+        tag: "new-lead",
+        url: "/admin/leads",
+        data: { type: "lead", leadId: lead.id },
+      }).catch(err => console.error("[Push] Admin lead notification failed:", err));
+    }
+    
     res.status(201).json(lead);
   });
 
@@ -645,6 +659,20 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       providerId, 
       status: "assigned" 
     });
+    
+    // Send push notification to assigned provider
+    const provider = await storage.getProvider(providerId);
+    if (provider?.userId) {
+      const { sendPushNotification } = await import("./services/pushNotification");
+      sendPushNotification(provider.userId, {
+        title: "New Lead Assigned",
+        body: lead.description?.slice(0, 100) || "You have been assigned a new service request",
+        tag: "lead-assigned",
+        url: "/provider/leads",
+        data: { type: "lead", leadId: lead.id },
+      }).catch(err => console.error("[Push] Provider lead assignment notification failed:", err));
+    }
+    
     res.json(lead);
   });
 
@@ -683,6 +711,19 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       newValue: providerId.toString(),
       notes: reason,
     });
+    
+    // Send push notification to newly assigned provider
+    const provider = await storage.getProvider(providerId);
+    if (provider?.userId) {
+      const { sendPushNotification } = await import("./services/pushNotification");
+      sendPushNotification(provider.userId, {
+        title: "Lead Reassigned to You",
+        body: existingLead.description?.slice(0, 100) || "A lead has been reassigned to you",
+        tag: "lead-reassigned",
+        url: "/provider/leads",
+        data: { type: "lead", leadId },
+      }).catch(err => console.error("[Push] Provider reassignment notification failed:", err));
+    }
     
     res.json(lead);
   });
@@ -1875,6 +1916,39 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       senderId: userId,
       content,
     });
+    
+    // Send push notification to the recipient
+    const { sendPushNotification } = await import("./services/pushNotification");
+    const sender = await storage.getUser(userId);
+    const senderName = sender?.firstName || sender?.fullName || "Someone";
+    
+    // Determine recipient based on who sent the message
+    let recipientId: string | null = null;
+    let recipientUrl = "/customer/messages";
+    
+    if (provider && conversation.providerId === provider.id) {
+      // Provider is sending, customer is recipient
+      recipientId = conversation.customerId;
+      recipientUrl = "/customer/messages";
+    } else {
+      // Customer is sending, provider is recipient
+      const convProvider = await storage.getProvider(conversation.providerId);
+      if (convProvider?.userId) {
+        recipientId = convProvider.userId;
+        recipientUrl = "/provider/messages";
+      }
+    }
+    
+    if (recipientId) {
+      sendPushNotification(recipientId, {
+        title: `New message from ${senderName}`,
+        body: content.slice(0, 100),
+        tag: `message-${conversationId}`,
+        url: recipientUrl,
+        data: { type: "message", conversationId },
+      }).catch(err => console.error("[Push] Message notification failed:", err));
+    }
+    
     res.status(201).json(message);
   });
 
