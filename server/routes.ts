@@ -1414,6 +1414,62 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(customers);
   });
 
+  app.post("/api/admin/customers", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({
+      fullName: z.string().min(1),
+      phoneNumber: z.string().min(1),
+      email: z.string().optional(),
+      city: z.string().optional(),
+      district: z.string().optional(),
+      address: z.string().optional(),
+    });
+
+    const data = schema.parse(req.body);
+    const existingUser = await storage.getUserByPhone(data.phoneNumber);
+    if (existingUser) {
+      return res.status(400).json({ message: "Phone number already registered" });
+    }
+
+    const newUser = await storage.createUser({
+      id: `admin-created-${Date.now()}`,
+      phoneNumber: data.phoneNumber,
+      fullName: data.fullName,
+      email: data.email || null,
+      city: data.city || null,
+      district: data.district || null,
+      address: data.address || null,
+      role: "customer",
+    });
+    res.json(newUser);
+  });
+
+  app.patch("/api/admin/customers/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({
+      fullName: z.string().optional(),
+      phoneNumber: z.string().optional(),
+      email: z.string().optional(),
+      city: z.string().optional(),
+      district: z.string().optional(),
+      address: z.string().optional(),
+    });
+
+    const data = schema.parse(req.body);
+    const customer = await storage.updateUser(req.params.id, data);
+    res.json(customer);
+  });
+
   app.get("/api/admin/partners", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
@@ -1425,6 +1481,52 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(partners);
   });
 
+  app.post("/api/admin/partners", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({
+      shopName: z.string().min(1),
+      ownerName: z.string().optional(),
+      shopContact: z.string().min(1),
+      shopCity: z.string().optional(),
+      shopDistrict: z.string().optional(),
+      shopAddress: z.string().optional(),
+      isVerified: z.boolean().optional(),
+    });
+
+    const data = schema.parse(req.body);
+    
+    const existingUser = await storage.getUserByPhone(data.shopContact);
+    let providerUser;
+    if (existingUser) {
+      await storage.updateUser(existingUser.id, { role: "provider" });
+      providerUser = existingUser;
+    } else {
+      providerUser = await storage.createUser({
+        id: `admin-partner-${Date.now()}`,
+        phoneNumber: data.shopContact,
+        fullName: data.ownerName || data.shopName,
+        role: "provider",
+      });
+    }
+
+    const newPartner = await storage.createProvider({
+      userId: providerUser.id,
+      shopName: data.shopName,
+      ownerName: data.ownerName || null,
+      shopContact: data.shopContact,
+      shopCity: data.shopCity || null,
+      shopDistrict: data.shopDistrict || null,
+      shopAddress: data.shopAddress || null,
+      isVerified: data.isVerified || false,
+    });
+    res.json(newPartner);
+  });
+
   app.patch("/api/admin/partners/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
@@ -1433,6 +1535,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
 
     const schema = z.object({
+      shopName: z.string().optional(),
+      ownerName: z.string().optional(),
+      shopContact: z.string().optional(),
+      shopCity: z.string().optional(),
+      shopDistrict: z.string().optional(),
+      shopAddress: z.string().optional(),
       isVerified: z.boolean().optional(),
     });
 

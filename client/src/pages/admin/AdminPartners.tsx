@@ -3,9 +3,24 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   Select,
   SelectContent,
@@ -15,19 +30,70 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Search, Users, Loader2, Phone, MapPin, Star, Store, CheckCircle, XCircle } from "lucide-react";
+import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle } from "lucide-react";
 import type { Provider } from "@shared/schema";
+
+type PartnerForm = {
+  shopName: string;
+  ownerName: string;
+  shopContact: string;
+  shopCity: string;
+  shopDistrict: string;
+  shopAddress: string;
+  isVerified: boolean;
+};
+
+const emptyForm: PartnerForm = {
+  shopName: "",
+  ownerName: "",
+  shopContact: "",
+  shopCity: "",
+  shopDistrict: "",
+  shopAddress: "",
+  isVerified: false,
+};
 
 export default function AdminPartners() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingPartner, setEditingPartner] = useState<Provider | null>(null);
+  const [form, setForm] = useState<PartnerForm>(emptyForm);
 
   const { data: partners, isLoading } = useQuery<Provider[]>({
     queryKey: ["/api/admin/partners"],
   });
 
-  const updateStatusMutation = useMutation({
+  const createMutation = useMutation({
+    mutationFn: async (data: PartnerForm) => {
+      return apiRequest("POST", "/api/admin/partners", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/partners"] });
+      toast({ title: "Partner added successfully" });
+      closeDialog();
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to add partner", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<PartnerForm> }) => {
+      return apiRequest("PATCH", `/api/admin/partners/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/partners"] });
+      toast({ title: "Partner updated successfully" });
+      closeDialog();
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to update partner", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const toggleVerifyMutation = useMutation({
     mutationFn: async ({ id, isVerified }: { id: number; isVerified: boolean }) => {
       return apiRequest("PATCH", `/api/admin/partners/${id}`, { isVerified });
     },
@@ -48,42 +114,88 @@ export default function AdminPartners() {
       partner.shopContact?.toLowerCase().includes(searchLower) ||
       partner.shopCity?.toLowerCase().includes(searchLower)
     );
-    
     if (statusFilter === "all") return matchesSearch;
     if (statusFilter === "verified") return matchesSearch && partner.isVerified;
     if (statusFilter === "pending") return matchesSearch && !partner.isVerified;
     return matchesSearch;
   });
 
+  const openAddDialog = () => {
+    setEditingPartner(null);
+    setForm(emptyForm);
+    setDialogOpen(true);
+  };
+
+  const openEditDialog = (partner: Provider) => {
+    setEditingPartner(partner);
+    setForm({
+      shopName: partner.shopName || "",
+      ownerName: partner.ownerName || "",
+      shopContact: partner.shopContact || "",
+      shopCity: partner.shopCity || "",
+      shopDistrict: partner.shopDistrict || "",
+      shopAddress: partner.shopAddress || "",
+      isVerified: partner.isVerified || false,
+    });
+    setDialogOpen(true);
+  };
+
+  const closeDialog = () => {
+    setDialogOpen(false);
+    setEditingPartner(null);
+    setForm(emptyForm);
+  };
+
+  const handleSubmit = () => {
+    if (!form.shopName.trim() || !form.shopContact.trim()) {
+      toast({ title: "Shop name and contact are required", variant: "destructive" });
+      return;
+    }
+    if (editingPartner) {
+      updateMutation.mutate({ id: Number(editingPartner.id), data: form });
+    } else {
+      createMutation.mutate(form);
+    }
+  };
+
+  const isPending = createMutation.isPending || updateMutation.isPending;
+
   return (
     <AppShell>
-      <div className="p-6 space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold" data-testid="text-page-title">Partner Management</h1>
-          <p className="text-muted-foreground">View and manage service providers</p>
+      <div className="p-6 space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">Partner Management</h1>
+            <p className="text-muted-foreground text-sm">Manage service providers</p>
+          </div>
+          <Button onClick={openAddDialog} data-testid="button-add-partner">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Partner
+          </Button>
         </div>
 
-        <div className="flex gap-4 flex-wrap">
-          <div className="relative flex-1 min-w-[200px] max-w-md">
+        <div className="flex gap-4 items-center flex-wrap">
+          <div className="relative flex-1 min-w-[200px] max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               data-testid="input-search-partners"
-              placeholder="Search by shop name, owner, phone, or city..."
+              placeholder="Search partners..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[150px]" data-testid="select-status-filter">
-              <SelectValue placeholder="Filter by status" />
+            <SelectTrigger className="w-[140px]" data-testid="select-status-filter">
+              <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Partners</SelectItem>
+              <SelectItem value="all">All</SelectItem>
               <SelectItem value="verified">Verified</SelectItem>
               <SelectItem value="pending">Pending</SelectItem>
             </SelectContent>
           </Select>
+          <Badge variant="secondary">{filteredPartners?.length || 0} partners</Badge>
         </div>
 
         {isLoading ? (
@@ -100,22 +212,52 @@ export default function AdminPartners() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4">
-            {filteredPartners.map((partner) => (
-              <Card key={partner.id} data-testid={`card-partner-${partner.id}`}>
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between gap-4 flex-wrap">
-                    <div className="flex items-start gap-4">
-                      <Avatar className="h-12 w-12">
-                        <AvatarFallback>
-                          {partner.shopName?.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2) || "P"}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-semibold" data-testid={`text-partner-name-${partner.id}`}>
-                            {partner.shopName || "Unnamed Partner"}
-                          </h3>
+          <Card>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Shop Name</TableHead>
+                    <TableHead>Owner</TableHead>
+                    <TableHead>Contact</TableHead>
+                    <TableHead>Location</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Rating</TableHead>
+                    <TableHead className="w-[100px]">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredPartners.map((partner) => (
+                    <TableRow key={partner.id} data-testid={`row-partner-${partner.id}`}>
+                      <TableCell className="font-medium" data-testid={`text-partner-name-${partner.id}`}>
+                        {partner.shopName || "—"}
+                      </TableCell>
+                      <TableCell>{partner.ownerName || "—"}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          <Phone className="w-3 h-3 text-muted-foreground" />
+                          <span data-testid={`text-partner-phone-${partner.id}`}>{partner.shopContact || "—"}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {(partner.shopCity || partner.shopDistrict) ? (
+                          <div className="flex items-center gap-1">
+                            <MapPin className="w-3 h-3 text-muted-foreground" />
+                            <span data-testid={`text-partner-location-${partner.id}`}>
+                              {[partner.shopCity, partner.shopDistrict].filter(Boolean).join(", ")}
+                            </span>
+                          </div>
+                        ) : "—"}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-auto p-1"
+                          onClick={() => toggleVerifyMutation.mutate({ id: partner.id, isVerified: !partner.isVerified })}
+                          disabled={toggleVerifyMutation.isPending}
+                          data-testid={`button-toggle-verify-${partner.id}`}
+                        >
                           {partner.isVerified ? (
                             <Badge variant="default" className="bg-green-600">
                               <CheckCircle className="w-3 h-3 mr-1" />
@@ -127,76 +269,126 @@ export default function AdminPartners() {
                               Pending
                             </Badge>
                           )}
-                          {partner.rating && (
-                            <Badge variant="outline">
-                              <Star className="w-3 h-3 mr-1 fill-yellow-400 text-yellow-400" />
-                              {Number(partner.rating).toFixed(1)}
-                            </Badge>
-                          )}
-                        </div>
-                        {partner.ownerName && (
-                          <p className="text-sm text-muted-foreground mt-1">
-                            Owner: {partner.ownerName}
-                          </p>
-                        )}
-                        <div className="mt-2 space-y-1 text-sm text-muted-foreground">
-                          {partner.shopContact && (
-                            <div className="flex items-center gap-2">
-                              <Phone className="w-3 h-3" />
-                              <span data-testid={`text-partner-phone-${partner.id}`}>{partner.shopContact}</span>
-                            </div>
-                          )}
-                          {(partner.shopCity || partner.shopDistrict) && (
-                            <div className="flex items-center gap-2">
-                              <MapPin className="w-3 h-3" />
-                              <span data-testid={`text-partner-location-${partner.id}`}>
-                                {[partner.shopCity, partner.shopDistrict].filter(Boolean).join(", ")}
-                              </span>
-                            </div>
-                          )}
-                          {partner.shopAddress && (
-                            <div className="flex items-center gap-2">
-                              <Store className="w-3 h-3" />
-                              <span className="truncate">{partner.shopAddress}</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      {partner.isVerified ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          data-testid={`button-unverify-${partner.id}`}
-                          onClick={() => updateStatusMutation.mutate({ id: partner.id, isVerified: false })}
-                          disabled={updateStatusMutation.isPending}
-                        >
-                          Revoke Verification
                         </Button>
-                      ) : (
+                      </TableCell>
+                      <TableCell>
+                        {partner.rating ? (
+                          <div className="flex items-center gap-1">
+                            <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                            <span>{Number(partner.rating).toFixed(1)}</span>
+                          </div>
+                        ) : "—"}
+                      </TableCell>
+                      <TableCell>
                         <Button
-                          size="sm"
-                          data-testid={`button-verify-${partner.id}`}
-                          onClick={() => updateStatusMutation.mutate({ id: partner.id, isVerified: true })}
-                          disabled={updateStatusMutation.isPending}
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => openEditDialog(partner)}
+                          data-testid={`button-edit-partner-${partner.id}`}
                         >
-                          <CheckCircle className="w-4 h-4 mr-1" />
-                          Verify Partner
+                          <Pencil className="w-4 h-4" />
                         </Button>
-                      )}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         )}
-
-        <div className="text-sm text-muted-foreground">
-          Total: {filteredPartners?.length || 0} partner{(filteredPartners?.length || 0) !== 1 ? "s" : ""}
-        </div>
       </div>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{editingPartner ? "Edit Partner" : "Add Partner"}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4 max-h-[60vh] overflow-y-auto">
+            <div className="grid gap-2">
+              <Label htmlFor="shopName">Shop Name *</Label>
+              <Input
+                id="shopName"
+                data-testid="input-partner-shop-name"
+                value={form.shopName}
+                onChange={(e) => setForm({ ...form, shopName: e.target.value })}
+                placeholder="Enter shop name"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="ownerName">Owner Name</Label>
+              <Input
+                id="ownerName"
+                data-testid="input-partner-owner-name"
+                value={form.ownerName}
+                onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
+                placeholder="Enter owner name"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="shopContact">Phone *</Label>
+              <Input
+                id="shopContact"
+                data-testid="input-partner-phone"
+                value={form.shopContact}
+                onChange={(e) => setForm({ ...form, shopContact: e.target.value })}
+                placeholder="Enter phone number"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="shopCity">City</Label>
+                <Input
+                  id="shopCity"
+                  data-testid="input-partner-city"
+                  value={form.shopCity}
+                  onChange={(e) => setForm({ ...form, shopCity: e.target.value })}
+                  placeholder="City"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="shopDistrict">District</Label>
+                <Input
+                  id="shopDistrict"
+                  data-testid="input-partner-district"
+                  value={form.shopDistrict}
+                  onChange={(e) => setForm({ ...form, shopDistrict: e.target.value })}
+                  placeholder="District"
+                />
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="shopAddress">Address</Label>
+              <Input
+                id="shopAddress"
+                data-testid="input-partner-address"
+                value={form.shopAddress}
+                onChange={(e) => setForm({ ...form, shopAddress: e.target.value })}
+                placeholder="Enter full address"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="isVerified"
+                checked={form.isVerified}
+                onChange={(e) => setForm({ ...form, isVerified: e.target.checked })}
+                className="rounded"
+                data-testid="checkbox-verified"
+              />
+              <Label htmlFor="isVerified" className="cursor-pointer">Verified Partner</Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={closeDialog} data-testid="button-cancel">
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} disabled={isPending} data-testid="button-save-partner">
+              {isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+              {editingPartner ? "Update" : "Add"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }
