@@ -1542,6 +1542,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       shopDistrict: z.string().optional(),
       shopAddress: z.string().optional(),
       isVerified: z.boolean().optional(),
+      isAvailable: z.boolean().optional(),
     });
 
     const data = schema.parse(req.body);
