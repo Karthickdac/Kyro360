@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, numeric, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, numeric, varchar, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -25,7 +25,9 @@ export const providers = pgTable("providers", {
   subscriptionActive: boolean("subscription_active").default(false),
   requestTypes: text("request_types").array(),
   serviceTypes: text("service_types").array(),
-});
+}, (table) => ({
+  shopDistrictIdx: index("providers_shop_district_idx").on(table.shopDistrict),
+}));
 
 export const services = pgTable("services", {
   id: serial("id").primaryKey(),
