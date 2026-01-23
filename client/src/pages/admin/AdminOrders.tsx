@@ -47,6 +47,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Invoice } from "@/components/Invoice";
 import { ShippingLabel } from "@/components/ShippingLabel";
+import { AppShell } from "@/components/AppShell";
 import type { Order, OrderItem, Product } from "@shared/schema";
 
 type OrderWithItems = Order & { items: (OrderItem & { product: Product })[] };
@@ -137,14 +138,17 @@ export default function AdminOrders() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-      </div>
+      <AppShell>
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        </div>
+      </AppShell>
     );
   }
 
   return (
-    <div className="container mx-auto py-6 px-4">
+    <AppShell>
+    <div className="p-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -566,5 +570,6 @@ export default function AdminOrders() {
         </DialogContent>
       </Dialog>
     </div>
+    </AppShell>
   );
 }
