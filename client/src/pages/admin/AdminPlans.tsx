@@ -63,9 +63,10 @@ export default function AdminPlans() {
     queryKey: ["/api/admin/partner-subscriptions"],
   });
 
-  const { data: providers } = useQuery<Provider[]>({
+  const { data: providersResponse } = useQuery<{ data: Provider[]; total: number }>({
     queryKey: ["/api/admin/partners"],
   });
+  const providers = providersResponse?.data;
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
