@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/AppShell";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MapPin, Star, Phone, Filter, X } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import type { Provider, User } from "@shared/schema";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
+import { useAuth } from "@/hooks/use-auth";
 
 type ProviderWithUser = Provider & { user?: User };
 
@@ -25,14 +26,23 @@ const SERVICE_TYPES = [
 ];
 
 export default function CustomerHome() {
+  const { user } = useAuth();
   const [requestType, setRequestType] = useState<string>("");
   const [serviceType, setServiceType] = useState<string>("");
   const [district, setDistrict] = useState<string>("");
   const [city, setCity] = useState<string>("");
+  const [initialDistrictSet, setInitialDistrictSet] = useState(false);
 
   const { data: providers, isLoading } = useQuery<ProviderWithUser[]>({
     queryKey: ["/api/providers"],
   });
+
+  useEffect(() => {
+    if (user?.district && !initialDistrictSet) {
+      setDistrict(user.district);
+      setInitialDistrictSet(true);
+    }
+  }, [user?.district, initialDistrictSet]);
 
   const cities = useMemo(() => {
     return district ? getCitiesForDistrict(district) : [];
