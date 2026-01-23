@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,8 +31,16 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power } from "lucide-react";
+import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Provider } from "@shared/schema";
+import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
+
+type PaginatedResponse = {
+  data: Provider[];
+  total: number;
+};
+
+const ITEMS_PER_PAGE = 20;
 
 type PartnerForm = {
   shopName: string;
@@ -57,14 +65,48 @@ const emptyForm: PartnerForm = {
 export default function AdminPartners() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [district, setDistrict] = useState("");
+  const [city, setCity] = useState("");
+  const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPartner, setEditingPartner] = useState<Provider | null>(null);
   const [form, setForm] = useState<PartnerForm>(emptyForm);
 
-  const { data: partners, isLoading } = useQuery<Provider[]>({
-    queryKey: ["/api/admin/partners"],
+  const cities = district ? getCitiesForDistrict(district) : [];
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchTerm, statusFilter, district, city]);
+
+  useEffect(() => {
+    setCity("");
+  }, [district]);
+
+  const { data: response, isLoading } = useQuery<PaginatedResponse>({
+    queryKey: ["/api/admin/partners", searchTerm, statusFilter, district, city, page],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (searchTerm) params.append("search", searchTerm);
+      if (statusFilter !== "all") params.append("status", statusFilter);
+      if (district) params.append("district", district);
+      if (city) params.append("city", city);
+      params.append("page", page.toString());
+      params.append("limit", ITEMS_PER_PAGE.toString());
+      const res = await fetch(`/api/admin/partners?${params.toString()}`);
+      if (!res.ok) throw new Error("Failed to fetch partners");
+      return res.json();
+    },
   });
+
+  const partners = response?.data || [];
+  const totalItems = response?.total || 0;
+  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+
+  const handleSearch = () => {
+    setSearchTerm(searchInput);
+  };
 
   const createMutation = useMutation({
     mutationFn: async (data: PartnerForm) => {
@@ -120,21 +162,16 @@ export default function AdminPartners() {
     },
   });
 
-  const filteredPartners = partners?.filter(partner => {
-    const searchLower = searchTerm.toLowerCase();
-    const matchesSearch = (
-      partner.shopName?.toLowerCase().includes(searchLower) ||
-      partner.ownerName?.toLowerCase().includes(searchLower) ||
-      partner.shopContact?.toLowerCase().includes(searchLower) ||
-      partner.shopCity?.toLowerCase().includes(searchLower)
-    );
-    if (statusFilter === "all") return matchesSearch;
-    if (statusFilter === "verified") return matchesSearch && partner.isVerified;
-    if (statusFilter === "pending") return matchesSearch && !partner.isVerified;
-    if (statusFilter === "active") return matchesSearch && partner.isAvailable !== false;
-    if (statusFilter === "inactive") return matchesSearch && partner.isAvailable === false;
-    return matchesSearch;
-  });
+  const hasFilters = searchTerm || statusFilter !== "all" || district || city;
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setSearchInput("");
+    setStatusFilter("all");
+    setDistrict("");
+    setCity("");
+    setPage(1);
+  };
 
   const openAddDialog = () => {
     setEditingPartner(null);
@@ -190,42 +227,76 @@ export default function AdminPartners() {
           </Button>
         </div>
 
-        <div className="flex gap-4 items-center flex-wrap">
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              data-testid="input-search-partners"
-              placeholder="Search partners..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
+        <div className="flex gap-3 items-center flex-wrap">
+          <div className="relative flex-1 min-w-[200px] max-w-sm flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                data-testid="input-search-partners"
+                placeholder="Name, mobile..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                className="pl-10"
+              />
+            </div>
+            <Button variant="outline" size="sm" onClick={handleSearch} data-testid="button-search">
+              Search
+            </Button>
           </div>
+          <Select value={district} onValueChange={setDistrict}>
+            <SelectTrigger className="w-[150px]" data-testid="select-district-filter">
+              <SelectValue placeholder="District" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All Districts</SelectItem>
+              {districtsList.map((d) => (
+                <SelectItem key={d} value={d}>{d}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={city} onValueChange={setCity} disabled={!district}>
+            <SelectTrigger className="w-[150px]" data-testid="select-city-filter">
+              <SelectValue placeholder="City" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All Cities</SelectItem>
+              {cities.map((c) => (
+                <SelectItem key={c} value={c}>{c}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[140px]" data-testid="select-status-filter">
+            <SelectTrigger className="w-[130px]" data-testid="select-status-filter">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="all">All Status</SelectItem>
               <SelectItem value="active">Active</SelectItem>
               <SelectItem value="inactive">Inactive</SelectItem>
               <SelectItem value="verified">Verified</SelectItem>
               <SelectItem value="pending">Pending</SelectItem>
             </SelectContent>
           </Select>
-          <Badge variant="secondary">{filteredPartners?.length || 0} partners</Badge>
+          {hasFilters && (
+            <Button variant="ghost" size="sm" onClick={clearFilters} data-testid="button-clear-filters">
+              <X className="w-4 h-4 mr-1" />
+              Clear
+            </Button>
+          )}
+          <Badge variant="secondary" data-testid="text-partner-count">{totalItems} partners</Badge>
         </div>
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
           </div>
-        ) : !filteredPartners?.length ? (
+        ) : !partners?.length ? (
           <Card>
             <CardContent className="py-12 text-center">
               <Users className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
               <p className="text-muted-foreground">
-                {searchTerm || statusFilter !== "all" ? "No partners match your filters" : "No partners registered yet"}
+                {hasFilters ? "No partners match your filters" : "No partners registered yet"}
               </p>
             </CardContent>
           </Card>
@@ -247,7 +318,7 @@ export default function AdminPartners() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredPartners.map((partner) => (
+                  {partners.map((partner) => (
                     <TableRow key={partner.id} data-testid={`row-partner-${partner.id}`}>
                       <TableCell className="font-medium" data-testid={`text-partner-name-${partner.id}`}>
                         {partner.shopName || "—"}
@@ -336,6 +407,38 @@ export default function AdminPartners() {
                 </TableBody>
               </Table>
               </div>
+              {totalPages > 1 && (
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t" data-testid="pagination">
+                  <p className="text-sm text-muted-foreground" data-testid="text-pagination-info">
+                    Showing {(page - 1) * ITEMS_PER_PAGE + 1}-{Math.min(page * ITEMS_PER_PAGE, totalItems)} of {totalItems} partners
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage(p => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                      data-testid="button-pagination-prev"
+                    >
+                      <ChevronLeft className="h-4 w-4 mr-1" />
+                      Previous
+                    </Button>
+                    <span className="text-sm px-2" data-testid="text-current-page">
+                      Page {page} of {totalPages}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                      disabled={page === totalPages}
+                      data-testid="button-pagination-next"
+                    >
+                      Next
+                      <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}

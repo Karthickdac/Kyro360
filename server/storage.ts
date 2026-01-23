@@ -39,6 +39,7 @@ export interface IStorage {
   getProviderByUserId(userId: string): Promise<Provider | undefined>;
   getProviders(search?: string): Promise<Provider[]>;
   getProvidersWithUsers(filters: { search?: string; district?: string; city?: string; requestType?: string; serviceType?: string; page?: number; limit?: number }): Promise<{ data: (Provider & { user: User | null })[]; total: number }>;
+  getPartnersWithFilters(filters: { search?: string; district?: string; city?: string; status?: string; page?: number; limit?: number }): Promise<{ data: Provider[]; total: number }>;
   createProvider(provider: InsertProvider): Promise<Provider>;
   updateProvider(id: number, updates: Partial<InsertProvider>): Promise<Provider>;
 
@@ -355,6 +356,56 @@ export class DatabaseStorage implements IStorage {
       })),
       total,
     };
+  }
+
+  async getPartnersWithFilters(filters: { search?: string; district?: string; city?: string; status?: string; page?: number; limit?: number }): Promise<{ data: Provider[]; total: number }> {
+    const { search, district, city, status, page = 1, limit = 20 } = filters;
+    const conditions = [];
+    
+    if (search) {
+      conditions.push(
+        or(
+          ilike(providers.shopName, `%${search}%`),
+          ilike(providers.ownerName, `%${search}%`),
+          ilike(providers.shopContact, `%${search}%`)
+        )
+      );
+    }
+    
+    if (district) {
+      conditions.push(ilike(providers.shopDistrict, district));
+    }
+    
+    if (city) {
+      conditions.push(ilike(providers.shopCity, city));
+    }
+    
+    if (status === "verified") {
+      conditions.push(eq(providers.isVerified, true));
+    } else if (status === "pending") {
+      conditions.push(eq(providers.isVerified, false));
+    } else if (status === "active") {
+      conditions.push(sql`${providers.isAvailable} IS NOT FALSE`);
+    } else if (status === "inactive") {
+      conditions.push(eq(providers.isAvailable, false));
+    }
+    
+    const offset = (page - 1) * limit;
+    
+    let results;
+    let totalResult;
+    
+    if (conditions.length > 0) {
+      results = await db.select().from(providers).where(and(...conditions)).limit(limit).offset(offset);
+      totalResult = await db.select({ count: sql<number>`count(*)::int` }).from(providers).where(and(...conditions));
+    } else {
+      results = await db.select().from(providers).limit(limit).offset(offset);
+      totalResult = await db.select({ count: sql<number>`count(*)::int` }).from(providers);
+    }
+    
+    const total = totalResult[0]?.count || 0;
+    
+    return { data: results, total };
   }
 
   async createProvider(provider: InsertProvider): Promise<Provider> {

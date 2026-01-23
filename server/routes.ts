@@ -1516,8 +1516,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const user = await storage.getUser(userId);
     if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
 
-    const partners = await storage.getProviders();
-    res.json(partners);
+    const search = req.query.search as string | undefined;
+    const district = req.query.district as string | undefined;
+    const city = req.query.city as string | undefined;
+    const status = req.query.status as string | undefined;
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 20;
+    
+    const result = await storage.getPartnersWithFilters({ search, district, city, status, page, limit });
+    res.json(result);
   });
 
   app.post("/api/admin/partners", async (req, res) => {

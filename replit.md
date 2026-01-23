@@ -159,7 +159,9 @@ Recommended database indexes for optimal performance:
 - **Items per page**: 20 (ITEMS_PER_PAGE constant)
 - **API Format**: `{ data: T[], total: number }` for paginated endpoints
 - **Query params**: `page` (1-indexed), `limit`
-- **Implemented on**: Customer providers list (/api/providers)
+- **Implemented on**: 
+  - Customer providers list (/api/providers) - filters: district, city, requestType, serviceType
+  - Admin partners list (/api/admin/partners) - filters: search (name/mobile), district, city, status
 
 ## End-to-End Testing
 
