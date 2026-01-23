@@ -139,12 +139,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
       // Get OTP settings from database
       const otpSettings = await storage.getSystemSettings("otp");
-      const adminFixedOtp = otpSettings.find(s => s.settingKey === "admin_fixed_otp")?.settingValue || "123456";
+      const adminFixedOtp = otpSettings.find(s => s.settingKey === "admin_fixed_otp")?.settingValue;
       const expiryMinutes = parseInt(otpSettings.find(s => s.settingKey === "expiry_minutes")?.settingValue || "10", 10);
       const otpChannel = otpSettings.find(s => s.settingKey === "channel")?.settingValue || "whatsapp";
 
-      // Admin users get fixed OTP for easy access, others get random
-      const otp = (user?.role === "admin") ? adminFixedOtp : Math.floor(100000 + Math.random() * 900000).toString();
+      // Admin users get fixed OTP if configured, otherwise random OTP like other users
+      const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
+      const otp = (user?.role === "admin" && adminFixedOtp) ? adminFixedOtp : randomOtp;
       const otpExpiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
       
       if (user) {
@@ -219,11 +220,16 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         return res.status(400).json({ message: "User not found. Please request OTP first." });
       }
 
-      // TESTING MODE: Accept "123456" as valid OTP for all users
-      const isTestOtp = otp === "123456";
-      const isValidOtp = user.otp === otp || isTestOtp;
+      // Get admin fixed OTP from system settings (only applies to admin users)
+      const otpSettings = await storage.getSystemSettings("otp");
+      const adminFixedOtp = otpSettings.find(s => s.settingKey === "admin_fixed_otp")?.settingValue;
       
-      if (!isValidOtp || (!isTestOtp && (!user.otpExpiresAt || user.otpExpiresAt < new Date()))) {
+      // Check if OTP matches: either the stored OTP, or admin fixed OTP for admin users only
+      const isAdminFixedOtp = user.role === "admin" && adminFixedOtp && otp === adminFixedOtp;
+      const isValidOtp = user.otp === otp || isAdminFixedOtp;
+      
+      // Check expiry only for non-admin-fixed OTP
+      if (!isValidOtp || (!isAdminFixedOtp && (!user.otpExpiresAt || user.otpExpiresAt < new Date()))) {
         return res.status(400).json({ message: "Invalid or expired OTP" });
       }
 
