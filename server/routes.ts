@@ -421,15 +421,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   // ========== PROVIDERS ==========
   app.get("/api/providers", async (req, res) => {
     const search = req.query.search as string | undefined;
-    const providers = await storage.getProviders(search);
-    
-    // Get user info for each provider
-    const providersWithUsers = await Promise.all(
-      providers.map(async (p) => {
-        const user = await storage.getUser(p.userId);
-        return { ...p, user };
-      })
-    );
+    const providersWithUsers = await storage.getProvidersWithUsers(search);
     res.json(providersWithUsers);
   });
 

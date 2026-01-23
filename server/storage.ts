@@ -38,6 +38,7 @@ export interface IStorage {
   getProvider(id: number): Promise<Provider | undefined>;
   getProviderByUserId(userId: string): Promise<Provider | undefined>;
   getProviders(search?: string): Promise<Provider[]>;
+  getProvidersWithUsers(search?: string): Promise<(Provider & { user: User | null })[]>;
   createProvider(provider: InsertProvider): Promise<Provider>;
   updateProvider(id: number, updates: Partial<InsertProvider>): Promise<Provider>;
 
@@ -293,6 +294,28 @@ export class DatabaseStorage implements IStorage {
        .where(ilike(users.username, `%${search}%`));
     }
     return await db.select().from(providers);
+  }
+
+  async getProvidersWithUsers(search?: string): Promise<(Provider & { user: User | null })[]> {
+    const query = db
+      .select({
+        provider: providers,
+        user: users,
+      })
+      .from(providers)
+      .leftJoin(users, eq(providers.userId, users.id));
+    
+    let results;
+    if (search) {
+      results = await query.where(ilike(users.username, `%${search}%`));
+    } else {
+      results = await query;
+    }
+    
+    return results.map(row => ({
+      ...row.provider,
+      user: row.user,
+    }));
   }
 
   async createProvider(provider: InsertProvider): Promise<Provider> {
