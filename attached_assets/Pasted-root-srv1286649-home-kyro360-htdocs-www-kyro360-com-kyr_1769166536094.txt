@@ -1,0 +1,45 @@
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360# pm2 logs --lines 10
+[TAILING] Tailing last 10 lines for [all] processes (change the value with --lines option)
+/root/.pm2/pm2.log last 10 lines:
+PM2        | 2026-01-23T11:07:04: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-01-23T11:07:04: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-23T11:07:04: PM2 log: pid=83795 msg=process killed
+PM2        | 2026-01-23T11:07:04: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-23T11:07:04: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-23T11:07:05: PM2 log: -reload- New worker listening
+PM2        | 2026-01-23T11:07:05: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-01-23T11:07:05: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-01-23T11:07:05: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-23T11:07:05: PM2 log: pid=83807 msg=process killed
+
+/root/.pm2/logs/kyro360-error-0.log last 10 lines:
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:10432
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:10432
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:10432
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+/root/.pm2/logs/kyro360-error-1.log last 10 lines:
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:10432
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:10432
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:10432
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+/root/.pm2/logs/kyro360-out-0.log last 10 lines:
+0|kyro360  | mpletedAt":null,"estimatedCompletionDate":null,"actualCompletionDate":"2026-01-12T12:32:49.785Z","quotationAmount":null,"quotationNotes":null,"quotationSentAt":null,"quotationApprovedAt":null,"paymentAmount":null,"paymentMethod":null,"paymentCollectedAt":null,"satisfactionCode":"185537","satisfactionCodeSentAt":"2026-01-12T12:32:49.785Z","satisfactionCodeVerifiedAt":null,"customerRating":4,"customerFeedback":"","assignedAt":"2026-01-02T13:02:25.735Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":null,"createdAt":"2026-01-02T13:02:25.739Z","updatedAt":"2026-01-12T12:33:52.807Z"},{"id":1,"customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"status":"work_in_progress","source":"call","description":"I need to install for my house","priority":"normal","siteVisitScheduledAt":null,"siteVisitCompletedAt":null,"estimatedCompletionDate":null,"actualCompletionDate":null,"quotationAmount":null,"quotationNotes":null,"quotationSentAt":null,"quotationApprovedAt":null,"paymentAmount":null,"paymentMethod":null,"paymentCollectedAt":null,"satisfactionCode":null,"satisfactionCodeSentAt":null,"satisfactionCodeVerifiedAt":null,"customerRating":null,"customerFeedback":null,"assignedAt":"2026-01-02T10:04:47.651Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":null,"createdAt":"2026-01-02T10:04:47.652Z","updatedAt":"2026-01-12T06:48:34.393Z"}]
+0|kyro360  | 2026-01-23T11:08:35: 11:08:35 AM [express] POST /api/admin/customers/a59f32de-f1d4-4563-bff0-495585b9a24d/upgrade-to-partner 200 in 35ms :: {"success":true,"message":"Customer upgraded to partner","provider":{"id":36,"userId":"a59f32de-f1d4-4563-bff0-495585b9a24d","ownerName":"Raja","shopName":"","shopAddress":"temple","shopDistrict":"Dindigul","shopCity":"Dindigul","shopPinCode":"","shopContact":"9751733196","gstNumber":null,"shopPhoto":null,"bio":"","rating":"0","isAvailable":true,"isVerified":false,"subscriptionActive":false,"requestTypes":[],"serviceTypes":[]}}
+
+/root/.pm2/logs/kyro360-out-1.log last 10 lines:
+1|kyro360  | b":"1993-05-20","address":"no44 dgl","district":"Dindigul","city":"Dindigul","pinCode":"624001","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-02T07:01:49.692Z","updatedAt":"2026-01-02T07:01:49.692Z"},{"id":"8b145574-7a6d-4bfd-a600-ed7b0ccb2a26","email":null,"phoneNumber":"8925897582","otp":"188979","otpExpiresAt":"2026-01-22T19:45:50.210Z","firstName":null,"lastName":null,"fullName":null,"username":"user_8925897582","role":"customer","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"false","referredByProviderId":null,"createdAt":"2026-01-22T19:35:50.211Z","updatedAt":"2026-01-22T19:35:50.211Z"},{"id":"4b7b0757-94cd-40de-938c-9d913ba86e5a","email":null,"phoneNumber":"7708629405","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":null,"username":"user_7708629405","role":"customer","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"false","referredByProviderId":null,"createdAt":"2026-01-23T00:37:23.107Z","updatedAt":"2026-01-23T00:37:23.107Z"},{"id":"5ff961d1-60f9-40ce-af4b-576431dea041","email":null,"phoneNumber":"9994080041","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":null,"username":"user_9994080041","role":"customer","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"false","referredByProviderId":null,"createdAt":"2026-01-23T02:08:31.561Z","updatedAt":"2026-01-23T02:08:31.561Z"},{"id":"ddcbd0ad-40d6-431c-a52b-33ec8626bf65","email":null,"phoneNumber":"9715200217","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":null,"username":"user_9715200217","role":"customer","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"false","referredByProviderId":null,"createdAt":"2026-01-23T02:15:11.983Z","updatedAt":"2026-01-23T02:15:11.983Z"}],"total":28}
+
