@@ -129,32 +129,32 @@ export default function CustomerProducts() {
     
     return (
       <Card 
-        className="group cursor-pointer overflow-visible border bg-card hover:shadow-lg transition-shadow duration-200" 
+        className="group cursor-pointer overflow-visible border bg-card hover:shadow-lg transition-shadow duration-200 h-full flex flex-col" 
         data-testid={`product-card-${product.id}`}
       >
         <div onClick={() => handleProductClick(product)} className="relative">
           {product.imageUrl ? (
-            <div className="relative overflow-hidden">
+            <div className="relative overflow-hidden rounded-t-lg">
               <img 
                 src={product.imageUrl} 
                 alt={product.name}
-                className={`w-full ${compact ? "h-32" : "h-48"} object-contain p-4 bg-white dark:bg-gray-100 transition-transform duration-200 group-hover:scale-105`}
+                className={`w-full ${compact ? "h-28 sm:h-32" : "h-36 sm:h-44"} object-contain p-2 sm:p-4 bg-white dark:bg-gray-100 transition-transform duration-200 group-hover:scale-105`}
               />
             </div>
           ) : (
-            <div className={`w-full ${compact ? "h-32" : "h-48"} bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center`}>
-              <Package className="w-16 h-16 text-muted-foreground/50" />
+            <div className={`w-full ${compact ? "h-28 sm:h-32" : "h-36 sm:h-44"} bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center rounded-t-lg`}>
+              <Package className="w-12 h-12 sm:w-16 sm:h-16 text-muted-foreground/50" />
             </div>
           )}
           
           {discount > 0 && (
-            <Badge className="absolute top-2 left-2 bg-green-600 dark:bg-green-700 text-white">
+            <Badge className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-green-600 dark:bg-green-700 text-white text-xs">
               {discount}% off
             </Badge>
           )}
           
-          {product.inStock && (
-            <div className="absolute top-2 right-2">
+          {product.inStock && !compact && (
+            <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 hidden sm:block">
               <Badge variant="secondary" className="bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs">
                 <Zap className="w-3 h-3 mr-1" />
                 Fast Delivery
@@ -163,56 +163,49 @@ export default function CustomerProducts() {
           )}
         </div>
 
-        <CardContent className="p-4 space-y-3">
-          <div onClick={() => handleProductClick(product)}>
-            <div className="flex items-center gap-2 mb-1">
-              {product.brand && (
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  {product.brand}
-                </span>
-              )}
-            </div>
+        <CardContent className="p-2 sm:p-4 flex-1 flex flex-col">
+          <div onClick={() => handleProductClick(product)} className="flex-1">
+            {product.brand && (
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                {product.brand}
+              </span>
+            )}
             
-            <h3 className={`font-medium ${compact ? "text-sm line-clamp-1" : "line-clamp-2"} group-hover:text-primary transition-colors`}>
+            <h3 className={`font-medium ${compact ? "text-xs sm:text-sm line-clamp-1" : "text-sm sm:text-base line-clamp-2 min-h-[2.5rem] sm:min-h-[3rem]"} group-hover:text-primary transition-colors mt-0.5`}>
               {product.name}
             </h3>
 
             {!compact && (
-              <div className="flex items-center gap-2 mt-2">
+              <div className="flex items-center gap-1 sm:gap-2 mt-1.5 sm:mt-2 flex-wrap">
                 <div className="flex items-center gap-1">
-                  <div className="flex items-center bg-green-600 dark:bg-green-700 text-white px-1.5 py-0.5 rounded text-xs font-medium">
+                  <div className="flex items-center bg-green-600 dark:bg-green-700 text-white px-1 sm:px-1.5 py-0.5 rounded text-xs font-medium">
                     <span>4.2</span>
-                    <Star className="w-3 h-3 ml-0.5 fill-current" />
+                    <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 ml-0.5 fill-current" />
                   </div>
-                  <span className="text-xs text-muted-foreground">(128)</span>
+                  <span className="text-xs text-muted-foreground hidden sm:inline">(128)</span>
                 </div>
                 {product.category && (
-                  <Badge variant="outline" className="text-xs">
+                  <Badge variant="outline" className="text-xs hidden md:inline-flex">
                     {product.category}
                   </Badge>
                 )}
               </div>
             )}
 
-            <div className="mt-3 space-y-1">
-              <div className="flex items-baseline gap-2 flex-wrap">
-                <span className={`${compact ? "text-lg" : "text-xl"} font-bold`} data-testid={`price-${product.id}`}>
+            <div className="mt-2 sm:mt-3 space-y-1">
+              <div className="flex items-baseline gap-1 sm:gap-2 flex-wrap">
+                <span className={`${compact ? "text-sm sm:text-lg" : "text-base sm:text-xl"} font-bold`} data-testid={`price-${product.id}`}>
                   Rs.{formatPrice(Number(product.customerPrice))}
                 </span>
-                {discount > 0 && (
-                  <>
-                    <span className="text-sm text-muted-foreground line-through">
-                      Rs.{formatPrice(Math.round(Number(product.customerPrice) * 1.2))}
-                    </span>
-                    <span className="text-sm font-medium text-green-600 dark:text-green-400">
-                      {discount}% off
-                    </span>
-                  </>
+                {discount > 0 && !compact && (
+                  <span className="text-xs sm:text-sm text-muted-foreground line-through hidden sm:inline">
+                    Rs.{formatPrice(Math.round(Number(product.customerPrice) * 1.2))}
+                  </span>
                 )}
               </div>
               
               {!compact && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground hidden sm:block">
                   {product.inStock ? "Free delivery available" : "Currently unavailable"}
                 </p>
               )}
@@ -221,7 +214,7 @@ export default function CustomerProducts() {
 
           <Button
             size="sm"
-            className="w-full"
+            className="w-full mt-2 sm:mt-3 text-xs sm:text-sm"
             variant={isInCart ? "secondary" : "default"}
             onClick={(e) => {
               e.stopPropagation();
@@ -236,13 +229,15 @@ export default function CustomerProducts() {
           >
             {isInCart ? (
               <>
-                <Check className="w-4 h-4 mr-2" />
-                Go to Cart
+                <Check className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Go to Cart</span>
+                <span className="sm:hidden">Cart</span>
               </>
             ) : (
               <>
-                <ShoppingCart className="w-4 h-4 mr-2" />
-                Add to Cart
+                <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Add to Cart</span>
+                <span className="sm:hidden">Add</span>
               </>
             )}
           </Button>
@@ -387,7 +382,7 @@ export default function CustomerProducts() {
                 </div>
               </div>
             ) : filteredProducts && filteredProducts.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
                 {filteredProducts.map(product => (
                   <ProductCard key={product.id} product={product} />
                 ))}
