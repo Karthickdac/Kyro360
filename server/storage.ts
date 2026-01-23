@@ -392,20 +392,39 @@ export class DatabaseStorage implements IStorage {
     
     const offset = (page - 1) * limit;
     
+    const selectFields = {
+      id: providers.id,
+      userId: providers.userId,
+      ownerName: providers.ownerName,
+      shopName: providers.shopName,
+      shopAddress: providers.shopAddress,
+      shopDistrict: providers.shopDistrict,
+      shopCity: providers.shopCity,
+      shopPinCode: providers.shopPinCode,
+      shopContact: providers.shopContact,
+      bio: providers.bio,
+      rating: providers.rating,
+      isAvailable: providers.isAvailable,
+      isVerified: providers.isVerified,
+      subscriptionActive: providers.subscriptionActive,
+      requestTypes: providers.requestTypes,
+      serviceTypes: providers.serviceTypes,
+    };
+    
     let results;
     let totalResult;
     
     if (conditions.length > 0) {
-      results = await db.select().from(providers).where(and(...conditions)).limit(limit).offset(offset);
+      results = await db.select(selectFields).from(providers).where(and(...conditions)).limit(limit).offset(offset);
       totalResult = await db.select({ count: sql<number>`count(*)::int` }).from(providers).where(and(...conditions));
     } else {
-      results = await db.select().from(providers).limit(limit).offset(offset);
+      results = await db.select(selectFields).from(providers).limit(limit).offset(offset);
       totalResult = await db.select({ count: sql<number>`count(*)::int` }).from(providers);
     }
     
     const total = totalResult[0]?.count || 0;
     
-    return { data: results, total };
+    return { data: results as Provider[], total };
   }
 
   async createProvider(provider: InsertProvider): Promise<Provider> {
