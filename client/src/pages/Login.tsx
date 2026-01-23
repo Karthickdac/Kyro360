@@ -12,7 +12,6 @@ import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { Loader2, Shield, Eye, Wrench, ArrowRight, ArrowLeft, Upload, User, Building2 } from "lucide-react";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
-import kyroLogo from "@assets/IMG_2435_1769004697250.jpeg";
 
 const SERVICE_TYPE_OPTIONS = [
   { value: "residential", label: "Residential" },
@@ -224,9 +223,8 @@ export default function Login() {
     <div className="min-h-screen flex">
       {/* Left Panel - Branding */}
       <div className="hidden lg:flex lg:w-1/2 bg-[#0f1c3f] text-white flex-col justify-between p-12">
-        <div className="flex items-center justify-center gap-4">
-          <img src={kyroLogo} alt="Kyro 360" className="h-20" />
-          <div className="flex flex-col">
+        <div className="flex items-center justify-center">
+          <div className="flex flex-col text-center">
             <span className="text-5xl font-extrabold tracking-wide bg-gradient-to-r from-[hsl(221,83%,60%)] to-[hsl(200,90%,70%)] bg-clip-text text-transparent">
               KYRO 360
             </span>
@@ -292,7 +290,9 @@ export default function Login() {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden text-center mb-8">
-            <img src={kyroLogo} alt="Kyro 360" className="h-20 mx-auto" />
+            <span className="text-3xl font-extrabold tracking-wide bg-gradient-to-r from-[hsl(221,83%,60%)] to-[hsl(200,90%,70%)] bg-clip-text text-transparent">
+              KYRO 360
+            </span>
           </div>
 
           <Card className="border-0 shadow-xl">
