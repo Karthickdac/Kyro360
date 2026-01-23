@@ -30,7 +30,19 @@ export interface IStorage {
   getUserByPhone(phoneNumber: string): Promise<User | undefined>;
   getUsersByRole(role: string): Promise<User[]>;
   getCustomersWithFilters(filters: { search?: string; district?: string; city?: string; page?: number; limit?: number }): Promise<{ data: User[]; total: number }>;
-  getDashboardStats(): Promise<{ totalLeads: number; newLeads: number; completedLeads: number; totalProviders: number }>;
+  getDashboardStats(): Promise<{
+    totalLeads: number;
+    newLeads: number;
+    completedLeads: number;
+    totalProviders: number;
+    totalCustomers: number;
+    totalNvrs: number;
+    totalSales: number;
+    totalOrders: number;
+    leadsByStatus: { status: string; count: number }[];
+    salesByMonth: { month: string; amount: number }[];
+    leadsByMonth: { month: string; count: number }[];
+  }>;
   getCustomersByReferredProvider(providerId: number): Promise<User[]>;
   getUsersByIds(ids: string[]): Promise<User[]>;
   createUser(user: UpsertUser): Promise<User>;
@@ -343,7 +355,19 @@ export class DatabaseStorage implements IStorage {
     return { data: results, total };
   }
 
-  async getDashboardStats(): Promise<{ totalLeads: number; newLeads: number; completedLeads: number; totalProviders: number }> {
+  async getDashboardStats(): Promise<{
+    totalLeads: number;
+    newLeads: number;
+    completedLeads: number;
+    totalProviders: number;
+    totalCustomers: number;
+    totalNvrs: number;
+    totalSales: number;
+    totalOrders: number;
+    leadsByStatus: { status: string; count: number }[];
+    salesByMonth: { month: string; amount: number }[];
+    leadsByMonth: { month: string; count: number }[];
+  }> {
     const [leadCounts] = await db.select({
       total: sql<number>`count(*)::int`,
       new: sql<number>`count(*) filter (where ${leads.status} = 'new')::int`,
@@ -353,12 +377,57 @@ export class DatabaseStorage implements IStorage {
     const [providerCount] = await db.select({
       count: sql<number>`count(*)::int`,
     }).from(providers);
+
+    const [customerCount] = await db.select({
+      count: sql<number>`count(*) filter (where ${users.role} = 'customer')::int`,
+    }).from(users);
+
+    const [nvrCount] = await db.select({
+      count: sql<number>`count(*)::int`,
+    }).from(nvrs);
+
+    const [orderCount] = await db.select({
+      count: sql<number>`count(*)::int`,
+    }).from(orders);
+
+    const [salesTotal] = await db.select({
+      total: sql<number>`coalesce(sum(${orders.total}), 0)::numeric`,
+    }).from(orders).where(eq(orders.paymentStatus, 'paid'));
+
+    const leadsByStatusResult = await db.select({
+      status: leads.status,
+      count: sql<number>`count(*)::int`,
+    }).from(leads).groupBy(leads.status);
+
+    const salesByMonthResult = await db.select({
+      month: sql<string>`to_char(${orders.createdAt}, 'YYYY-MM')`,
+      amount: sql<number>`coalesce(sum(${orders.total}), 0)::numeric`,
+    }).from(orders)
+      .where(eq(orders.paymentStatus, 'paid'))
+      .groupBy(sql`to_char(${orders.createdAt}, 'YYYY-MM')`)
+      .orderBy(sql`to_char(${orders.createdAt}, 'YYYY-MM')`)
+      .limit(12);
+
+    const leadsByMonthResult = await db.select({
+      month: sql<string>`to_char(${leads.createdAt}, 'YYYY-MM')`,
+      count: sql<number>`count(*)::int`,
+    }).from(leads)
+      .groupBy(sql`to_char(${leads.createdAt}, 'YYYY-MM')`)
+      .orderBy(sql`to_char(${leads.createdAt}, 'YYYY-MM')`)
+      .limit(12);
     
     return {
       totalLeads: leadCounts?.total || 0,
       newLeads: leadCounts?.new || 0,
       completedLeads: leadCounts?.completed || 0,
       totalProviders: providerCount?.count || 0,
+      totalCustomers: customerCount?.count || 0,
+      totalNvrs: nvrCount?.count || 0,
+      totalSales: Number(salesTotal?.total) || 0,
+      totalOrders: orderCount?.count || 0,
+      leadsByStatus: leadsByStatusResult.map(r => ({ status: r.status || 'unknown', count: r.count })),
+      salesByMonth: salesByMonthResult.map(r => ({ month: r.month || '', amount: Number(r.amount) })),
+      leadsByMonth: leadsByMonthResult.map(r => ({ month: r.month || '', count: r.count })),
     };
   }
 
