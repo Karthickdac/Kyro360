@@ -44,6 +44,8 @@ export default function Login() {
   const [step, setStep] = useState<Step>("phone");
   const [loading, setLoading] = useState(false);
   const [isNewUser, setIsNewUser] = useState(false);
+  const [resendTimer, setResendTimer] = useState(0);
+  const [resending, setResending] = useState(false);
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   
@@ -75,6 +77,16 @@ export default function Login() {
       }
     }
   }, [formData.district]);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (resendTimer > 0) {
+      interval = setInterval(() => {
+        setResendTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [resendTimer]);
 
   const detectLocation = async () => {
     setDetectingLocation(true);
@@ -145,11 +157,26 @@ export default function Login() {
       const data = await res.json();
       setIsNewUser(data.isNewUser);
       setStep("otp");
+      setResendTimer(50);
       toast({ title: "OTP sent to your phone" });
     } catch {
       toast({ title: "Failed to send OTP", variant: "destructive" });
     }
     setLoading(false);
+  };
+
+  const resendOtp = async () => {
+    if (resendTimer > 0) return;
+    setResending(true);
+    try {
+      await apiRequest("POST", "/api/auth/otp/send", { phoneNumber: phone });
+      setResendTimer(50);
+      setOtp("");
+      toast({ title: "OTP resent successfully" });
+    } catch {
+      toast({ title: "Failed to resend OTP", variant: "destructive" });
+    }
+    setResending(false);
   };
 
   const verifyOtp = async () => {
@@ -374,9 +401,31 @@ export default function Login() {
                     >
                       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Verify & Continue"}
                     </Button>
+                    
+                    <div className="text-center">
+                      {resendTimer > 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                          Resend OTP in <span className="font-semibold text-foreground">{resendTimer}s</span>
+                        </p>
+                      ) : (
+                        <button
+                          className="text-sm text-[#dc2626] hover:text-[#b91c1c] font-medium transition-colors disabled:opacity-50"
+                          onClick={resendOtp}
+                          disabled={resending}
+                          data-testid="button-resend-otp"
+                        >
+                          {resending ? (
+                            <><Loader2 className="w-3 h-3 inline mr-1 animate-spin" /> Sending...</>
+                          ) : (
+                            "Resend OTP"
+                          )}
+                        </button>
+                      )}
+                    </div>
+
                     <button 
                       className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
-                      onClick={() => { setStep("phone"); setOtp(""); }}
+                      onClick={() => { setStep("phone"); setOtp(""); setResendTimer(0); }}
                     >
                       <ArrowLeft className="w-4 h-4 inline mr-1" />
                       Change phone number
