@@ -116,3 +116,40 @@ All SMS, WhatsApp, and Email configuration is now managed via the Admin System S
 The system monitors an email inbox for NVR failure alerts and automatically creates issues.
 - **Email Address**: nvrsupport@kyro360.com
 - **Configuration**: IMAP settings are now managed via Admin System Settings page
+
+## VPS Deployment
+
+### Configuration Files
+- **ecosystem.config.cjs**: PM2 configuration for cluster mode deployment
+- **VPS_DEPLOYMENT.md**: Complete deployment guide with step-by-step instructions
+
+### Build Commands
+```bash
+npm run build    # Build for production
+npm run start    # Start production server
+```
+
+### PM2 Cluster Mode
+The application is configured to run in PM2 cluster mode for optimal performance:
+- Uses all available CPU cores
+- Automatic restart on failure
+- Memory limit of 500MB per instance
+- Zero-downtime reloads
+
+### Database Migration Safety
+- NEVER use `drizzle-kit push --force` on production with existing data
+- Always backup database before deployment: `pg_dump -h host -U user -d database > backup.sql`
+- Schema changes should only ADD columns/tables, never DROP
+
+### Environment Variables for VPS
+Required in production:
+- `DATABASE_URL`: PostgreSQL connection string
+- `SESSION_SECRET`: Secure session encryption key
+- `NODE_ENV`: Set to "production"
+- `PORT`: Default 5000
+
+### Performance Indexes
+Recommended database indexes for optimal performance:
+- `users.phone_number`
+- `leads.status`, `leads.provider_id`
+- `orders.user_id`, `orders.status`
