@@ -1,0 +1,29 @@
+[PM2] Applying action reloadProcessId on app [kyro360](ids: [ 0, 1 ])
+[PM2] [kyro360](0) ✓
+[PM2] [kyro360](1) ✓
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360# pm2 logs --lines 30 | grep -i "not a function\|error"
+/root/.pm2/logs/kyro360-error-0.log last 30 lines:
+0|kyro360  | [WhatsApp] API returned non-success status for 918248108368: { status: 'error', message: 'Instance ID Invalidated' }
+0|kyro360  | Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+0|kyro360  | Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+0|kyro360  | Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+0|kyro360  | Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+0|kyro360  | Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+0|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+0|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+0|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+0|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+0|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+0|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+/root/.pm2/logs/kyro360-error-1.log last 30 lines:
+1|kyro360  | [WhatsApp] API returned non-success status for 918248108368: { status: 'error', message: 'Instance ID Invalidated' }
+1|kyro360  | [WhatsApp] API returned non-success status for 919999999999: { status: 'error', message: 'Instance ID Invalidated' }
+1|kyro360  | [WhatsApp] API returned non-success status for 917358337470: { status: 'error', message: 'Instance ID Invalidated' }
+1|kyro360  | Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+1|kyro360  | Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+1|kyro360  | Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+1|kyro360  | Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+1|kyro360  | Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+1|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+1|kyro360  | TypeError: T.getCustomersWithFilters is not a function
+1|kyro360  | TypeError: T.getCustomersWithFilters is not a function
