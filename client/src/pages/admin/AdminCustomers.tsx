@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,10 +21,25 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Search, Users, Loader2, Plus, Pencil, Phone, Mail, MapPin } from "lucide-react";
+import { Search, Users, Loader2, Plus, Pencil, Phone, Mail, MapPin, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { User } from "@shared/schema";
+import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
+
+type PaginatedResponse = {
+  data: User[];
+  total: number;
+};
+
+const ITEMS_PER_PAGE = 20;
 
 type CustomerForm = {
   fullName: string;
@@ -47,13 +62,42 @@ const emptyForm: CustomerForm = {
 export default function AdminCustomers() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [district, setDistrict] = useState("");
+  const [city, setCity] = useState("");
+  const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<User | null>(null);
   const [form, setForm] = useState<CustomerForm>(emptyForm);
 
-  const { data: customers, isLoading } = useQuery<User[]>({
-    queryKey: ["/api/admin/customers"],
+  const cities = district ? getCitiesForDistrict(district) : [];
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchTerm, district, city]);
+
+  useEffect(() => {
+    setCity("");
+  }, [district]);
+
+  const { data: response, isLoading } = useQuery<PaginatedResponse>({
+    queryKey: ["/api/admin/customers", searchTerm, district, city, page],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (searchTerm) params.append("search", searchTerm);
+      if (district) params.append("district", district);
+      if (city) params.append("city", city);
+      params.append("page", page.toString());
+      params.append("limit", ITEMS_PER_PAGE.toString());
+      const res = await fetch(`/api/admin/customers?${params.toString()}`);
+      if (!res.ok) throw new Error("Failed to fetch customers");
+      return res.json();
+    },
   });
+
+  const customers = response?.data || [];
+  const total = response?.total || 0;
+  const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
 
   const createMutation = useMutation({
     mutationFn: async (data: CustomerForm) => {
@@ -83,15 +127,19 @@ export default function AdminCustomers() {
     },
   });
 
-  const filteredCustomers = customers?.filter(customer => {
-    const searchLower = searchTerm.toLowerCase();
-    return (
-      customer.fullName?.toLowerCase().includes(searchLower) ||
-      customer.phoneNumber?.toLowerCase().includes(searchLower) ||
-      customer.email?.toLowerCase().includes(searchLower) ||
-      customer.city?.toLowerCase().includes(searchLower)
-    );
-  });
+  const handleSearch = () => {
+    setSearchTerm(searchInput);
+  };
+
+  const clearFilters = () => {
+    setSearchInput("");
+    setSearchTerm("");
+    setDistrict("");
+    setCity("");
+    setPage(1);
+  };
+
+  const hasActiveFilters = searchTerm || district || city;
 
   const openAddDialog = () => {
     setEditingCustomer(null);
@@ -146,30 +194,100 @@ export default function AdminCustomers() {
           </Button>
         </div>
 
-        <div className="flex gap-4 items-center">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              data-testid="input-search-customers"
-              placeholder="Search customers..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
+        <div className="flex flex-wrap gap-4 items-end">
+          <div className="flex-1 min-w-[200px] max-w-sm">
+            <Label className="text-xs text-muted-foreground mb-1 block">Search</Label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                data-testid="input-search-customers"
+                placeholder="Name, phone, email..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                className="pl-10"
+              />
+            </div>
           </div>
-          <Badge variant="secondary">{filteredCustomers?.length || 0} customers</Badge>
+          <div className="min-w-[150px]">
+            <Label className="text-xs text-muted-foreground mb-1 block">District</Label>
+            <Select value={district || "_all_"} onValueChange={(v) => setDistrict(v === "_all_" ? "" : v)}>
+              <SelectTrigger data-testid="select-district">
+                <SelectValue placeholder="All Districts" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="_all_">All Districts</SelectItem>
+                {districtsList.map((d) => (
+                  <SelectItem key={d} value={d}>{d}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="min-w-[150px]">
+            <Label className="text-xs text-muted-foreground mb-1 block">City</Label>
+            <Select value={city || "_all_"} onValueChange={(v) => setCity(v === "_all_" ? "" : v)} disabled={!district}>
+              <SelectTrigger data-testid="select-city">
+                <SelectValue placeholder="All Cities" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="_all_">All Cities</SelectItem>
+                {cities.map((c) => (
+                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button onClick={handleSearch} data-testid="button-search">
+            <Search className="w-4 h-4 mr-2" />
+            Search
+          </Button>
+          {hasActiveFilters && (
+            <Button variant="ghost" onClick={clearFilters} data-testid="button-clear-filters">
+              <X className="w-4 h-4 mr-2" />
+              Clear
+            </Button>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between">
+          <Badge variant="secondary">{total} customers</Badge>
+          {totalPages > 1 && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                data-testid="button-prev-page"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <span className="text-sm text-muted-foreground">
+                Page {page} of {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                data-testid="button-next-page"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+          )}
         </div>
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
           </div>
-        ) : !filteredCustomers?.length ? (
+        ) : !customers?.length ? (
           <Card>
             <CardContent className="py-12 text-center">
               <Users className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
               <p className="text-muted-foreground">
-                {searchTerm ? "No customers match your search" : "No customers registered yet"}
+                {hasActiveFilters ? "No customers match your filters" : "No customers registered yet"}
               </p>
             </CardContent>
           </Card>
@@ -188,7 +306,7 @@ export default function AdminCustomers() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredCustomers.map((customer) => (
+                  {customers.map((customer) => (
                     <TableRow key={customer.id} data-testid={`row-customer-${customer.id}`}>
                       <TableCell className="font-medium" data-testid={`text-customer-name-${customer.id}`}>
                         {customer.fullName || "—"}
@@ -234,6 +352,36 @@ export default function AdminCustomers() {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {totalPages > 1 && (
+          <div className="flex justify-center">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                data-testid="button-prev-page-bottom"
+              >
+                <ChevronLeft className="w-4 h-4 mr-1" />
+                Previous
+              </Button>
+              <span className="text-sm text-muted-foreground px-4">
+                Page {page} of {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                data-testid="button-next-page-bottom"
+              >
+                Next
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
+          </div>
         )}
       </div>
 

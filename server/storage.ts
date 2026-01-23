@@ -29,6 +29,8 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByPhone(phoneNumber: string): Promise<User | undefined>;
   getUsersByRole(role: string): Promise<User[]>;
+  getCustomersWithFilters(filters: { search?: string; district?: string; city?: string; page?: number; limit?: number }): Promise<{ data: User[]; total: number }>;
+  getDashboardStats(): Promise<{ totalLeads: number; newLeads: number; completedLeads: number; totalProviders: number }>;
   getCustomersByReferredProvider(providerId: number): Promise<User[]>;
   getUsersByIds(ids: string[]): Promise<User[]>;
   createUser(user: UpsertUser): Promise<User>;
@@ -249,6 +251,57 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(users).where(eq(users.role, role));
   }
 
+  async getCustomersWithFilters(filters: { search?: string; district?: string; city?: string; page?: number; limit?: number }): Promise<{ data: User[]; total: number }> {
+    const { search, district, city, page = 1, limit = 20 } = filters;
+    const conditions = [eq(users.role, "customer")];
+    
+    if (search) {
+      conditions.push(
+        or(
+          ilike(users.fullName, `%${search}%`),
+          ilike(users.phoneNumber, `%${search}%`),
+          ilike(users.email, `%${search}%`)
+        )!
+      );
+    }
+    
+    if (district) {
+      conditions.push(ilike(users.district, district));
+    }
+    
+    if (city) {
+      conditions.push(ilike(users.city, city));
+    }
+    
+    const offset = (page - 1) * limit;
+    
+    const results = await db.select().from(users).where(and(...conditions)).limit(limit).offset(offset);
+    const totalResult = await db.select({ count: sql<number>`count(*)::int` }).from(users).where(and(...conditions));
+    
+    const total = totalResult[0]?.count || 0;
+    
+    return { data: results, total };
+  }
+
+  async getDashboardStats(): Promise<{ totalLeads: number; newLeads: number; completedLeads: number; totalProviders: number }> {
+    const [leadCounts] = await db.select({
+      total: sql<number>`count(*)::int`,
+      new: sql<number>`count(*) filter (where ${leads.status} = 'new')::int`,
+      completed: sql<number>`count(*) filter (where ${leads.status} = 'completed')::int`,
+    }).from(leads);
+    
+    const [providerCount] = await db.select({
+      count: sql<number>`count(*)::int`,
+    }).from(providers);
+    
+    return {
+      totalLeads: leadCounts?.total || 0,
+      newLeads: leadCounts?.new || 0,
+      completedLeads: leadCounts?.completed || 0,
+      totalProviders: providerCount?.count || 0,
+    };
+  }
+
   async getCustomersByReferredProvider(providerId: number): Promise<User[]> {
     return await db.select().from(users).where(eq(users.referredByProviderId, String(providerId)));
   }
@@ -281,6 +334,7 @@ export class DatabaseStorage implements IStorage {
          shopCity: providers.shopCity,
          shopPinCode: providers.shopPinCode,
          shopContact: providers.shopContact,
+         gstNumber: providers.gstNumber,
          shopPhoto: providers.shopPhoto,
          bio: providers.bio,
          rating: providers.rating,
@@ -402,6 +456,7 @@ export class DatabaseStorage implements IStorage {
       shopCity: providers.shopCity,
       shopPinCode: providers.shopPinCode,
       shopContact: providers.shopContact,
+      gstNumber: providers.gstNumber,
       bio: providers.bio,
       rating: providers.rating,
       isAvailable: providers.isAvailable,

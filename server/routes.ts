@@ -1441,6 +1441,18 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(leads);
   });
 
+  // ========== ADMIN DASHBOARD STATS ==========
+  app.get("/api/admin/dashboard-stats", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const stats = await storage.getDashboardStats();
+    res.json(stats);
+  });
+
   // ========== ADMIN USER MANAGEMENT ==========
   app.get("/api/admin/customers", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
@@ -1449,8 +1461,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const user = await storage.getUser(userId);
     if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
 
-    const customers = await storage.getUsersByRole("customer");
-    res.json(customers);
+    const { search, district, city, page, limit } = req.query;
+    const result = await storage.getCustomersWithFilters({
+      search: search as string,
+      district: district as string,
+      city: city as string,
+      page: page ? parseInt(page as string) : 1,
+      limit: limit ? parseInt(limit as string) : 20,
+    });
+    res.json(result);
   });
 
   app.post("/api/admin/customers", async (req, res) => {
