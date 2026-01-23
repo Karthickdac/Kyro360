@@ -33,16 +33,24 @@ export default function CustomerHome() {
   const [city, setCity] = useState<string>("");
   const [initialDistrictSet, setInitialDistrictSet] = useState(false);
 
-  const { data: providers, isLoading } = useQuery<ProviderWithUser[]>({
-    queryKey: ["/api/providers"],
-  });
-
   useEffect(() => {
     if (user?.district && !initialDistrictSet) {
       setDistrict(user.district);
       setInitialDistrictSet(true);
     }
   }, [user?.district, initialDistrictSet]);
+
+  const { data: providers, isLoading } = useQuery<ProviderWithUser[]>({
+    queryKey: ["/api/providers", district],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (district) params.append("district", district);
+      const res = await fetch(`/api/providers?${params.toString()}`);
+      if (!res.ok) throw new Error("Failed to fetch providers");
+      return res.json();
+    },
+    enabled: initialDistrictSet || !user,
+  });
 
   const cities = useMemo(() => {
     return district ? getCitiesForDistrict(district) : [];

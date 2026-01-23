@@ -38,7 +38,7 @@ export interface IStorage {
   getProvider(id: number): Promise<Provider | undefined>;
   getProviderByUserId(userId: string): Promise<Provider | undefined>;
   getProviders(search?: string): Promise<Provider[]>;
-  getProvidersWithUsers(search?: string): Promise<(Provider & { user: User | null })[]>;
+  getProvidersWithUsers(search?: string, district?: string): Promise<(Provider & { user: User | null })[]>;
   createProvider(provider: InsertProvider): Promise<Provider>;
   updateProvider(id: number, updates: Partial<InsertProvider>): Promise<Provider>;
 
@@ -296,20 +296,35 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(providers);
   }
 
-  async getProvidersWithUsers(search?: string): Promise<(Provider & { user: User | null })[]> {
-    const query = db
-      .select({
-        provider: providers,
-        user: users,
-      })
-      .from(providers)
-      .leftJoin(users, eq(providers.userId, users.id));
+  async getProvidersWithUsers(search?: string, district?: string): Promise<(Provider & { user: User | null })[]> {
+    const conditions = [];
+    
+    if (search) {
+      conditions.push(ilike(users.username, `%${search}%`));
+    }
+    
+    if (district) {
+      conditions.push(ilike(providers.shopDistrict, district));
+    }
     
     let results;
-    if (search) {
-      results = await query.where(ilike(users.username, `%${search}%`));
+    if (conditions.length > 0) {
+      results = await db
+        .select({
+          provider: providers,
+          user: users,
+        })
+        .from(providers)
+        .leftJoin(users, eq(providers.userId, users.id))
+        .where(and(...conditions));
     } else {
-      results = await query;
+      results = await db
+        .select({
+          provider: providers,
+          user: users,
+        })
+        .from(providers)
+        .leftJoin(users, eq(providers.userId, users.id));
     }
     
     return results.map(row => ({
