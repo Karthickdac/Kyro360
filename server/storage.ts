@@ -38,7 +38,7 @@ export interface IStorage {
   getProvider(id: number): Promise<Provider | undefined>;
   getProviderByUserId(userId: string): Promise<Provider | undefined>;
   getProviders(search?: string): Promise<Provider[]>;
-  getProvidersWithUsers(search?: string, district?: string): Promise<(Provider & { user: User | null })[]>;
+  getProvidersWithUsers(filters: { search?: string; district?: string; city?: string; requestType?: string; serviceType?: string; page?: number; limit?: number }): Promise<{ data: (Provider & { user: User | null })[]; total: number }>;
   createProvider(provider: InsertProvider): Promise<Provider>;
   updateProvider(id: number, updates: Partial<InsertProvider>): Promise<Provider>;
 
@@ -296,7 +296,8 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(providers);
   }
 
-  async getProvidersWithUsers(search?: string, district?: string): Promise<(Provider & { user: User | null })[]> {
+  async getProvidersWithUsers(filters: { search?: string; district?: string; city?: string; requestType?: string; serviceType?: string; page?: number; limit?: number }): Promise<{ data: (Provider & { user: User | null })[]; total: number }> {
+    const { search, district, city, requestType, serviceType, page = 1, limit = 20 } = filters;
     const conditions = [];
     
     if (search) {
@@ -307,30 +308,53 @@ export class DatabaseStorage implements IStorage {
       conditions.push(ilike(providers.shopDistrict, district));
     }
     
-    let results;
-    if (conditions.length > 0) {
-      results = await db
-        .select({
-          provider: providers,
-          user: users,
-        })
-        .from(providers)
-        .leftJoin(users, eq(providers.userId, users.id))
-        .where(and(...conditions));
-    } else {
-      results = await db
-        .select({
-          provider: providers,
-          user: users,
-        })
-        .from(providers)
-        .leftJoin(users, eq(providers.userId, users.id));
+    if (city) {
+      conditions.push(ilike(providers.shopCity, city));
     }
     
-    return results.map(row => ({
-      ...row.provider,
-      user: row.user,
-    }));
+    if (requestType) {
+      conditions.push(sql`${providers.requestTypes} @> ARRAY[${requestType}]::text[]`);
+    }
+    
+    if (serviceType) {
+      conditions.push(sql`${providers.serviceTypes} @> ARRAY[${serviceType}]::text[]`);
+    }
+    
+    const offset = (page - 1) * limit;
+    
+    let baseQuery = db
+      .select({
+        provider: providers,
+        user: users,
+      })
+      .from(providers)
+      .leftJoin(users, eq(providers.userId, users.id));
+    
+    let countQuery = db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(providers)
+      .leftJoin(users, eq(providers.userId, users.id));
+    
+    let results;
+    let totalResult;
+    
+    if (conditions.length > 0) {
+      results = await baseQuery.where(and(...conditions)).limit(limit).offset(offset);
+      totalResult = await countQuery.where(and(...conditions));
+    } else {
+      results = await baseQuery.limit(limit).offset(offset);
+      totalResult = await countQuery;
+    }
+    
+    const total = totalResult[0]?.count || 0;
+    
+    return {
+      data: results.map(row => ({
+        ...row.provider,
+        user: row.user,
+      })),
+      total,
+    };
   }
 
   async createProvider(provider: InsertProvider): Promise<Provider> {

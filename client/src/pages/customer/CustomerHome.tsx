@@ -3,13 +3,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/AppShell";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MapPin, Star, Phone, Filter, X } from "lucide-react";
+import { MapPin, Star, Phone, Filter, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import type { Provider, User } from "@shared/schema";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 import { useAuth } from "@/hooks/use-auth";
+
+type PaginatedResponse = {
+  data: ProviderWithUser[];
+  total: number;
+};
 
 type ProviderWithUser = Provider & { user?: User };
 
@@ -25,12 +30,15 @@ const SERVICE_TYPES = [
   { value: "quotation", label: "Quotation Request" },
 ];
 
+const ITEMS_PER_PAGE = 20;
+
 export default function CustomerHome() {
   const { user } = useAuth();
   const [requestType, setRequestType] = useState<string>("");
   const [serviceType, setServiceType] = useState<string>("");
   const [district, setDistrict] = useState<string>("");
   const [city, setCity] = useState<string>("");
+  const [page, setPage] = useState(1);
   const [initialDistrictSet, setInitialDistrictSet] = useState(false);
 
   useEffect(() => {
@@ -40,17 +48,30 @@ export default function CustomerHome() {
     }
   }, [user?.district, initialDistrictSet]);
 
-  const { data: providers, isLoading } = useQuery<ProviderWithUser[]>({
-    queryKey: ["/api/providers", district],
+  useEffect(() => {
+    setPage(1);
+  }, [district, requestType, serviceType, city]);
+
+  const { data: response, isLoading } = useQuery<PaginatedResponse>({
+    queryKey: ["/api/providers", district, city, requestType, serviceType, page],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (district) params.append("district", district);
+      if (city) params.append("city", city);
+      if (requestType) params.append("requestType", requestType);
+      if (serviceType) params.append("serviceType", serviceType);
+      params.append("page", page.toString());
+      params.append("limit", ITEMS_PER_PAGE.toString());
       const res = await fetch(`/api/providers?${params.toString()}`);
       if (!res.ok) throw new Error("Failed to fetch providers");
       return res.json();
     },
     enabled: initialDistrictSet || !user,
   });
+
+  const providers = response?.data || [];
+  const totalItems = response?.total || 0;
+  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
 
   const cities = useMemo(() => {
     return district ? getCitiesForDistrict(district) : [];
@@ -72,41 +93,12 @@ export default function CustomerHome() {
 
   const filtered = useMemo(() => {
     if (!providers) return [];
-
-    let result = [...providers];
-
-    if (requestType) {
-      result = result.filter((p) => 
-        p.requestTypes?.includes(requestType)
-      );
-    }
-
-    if (serviceType) {
-      result = result.filter((p) => 
-        p.serviceTypes?.includes(serviceType)
-      );
-    }
-
-    if (district) {
-      result = result.filter((p) => 
-        p.shopDistrict?.toLowerCase() === district.toLowerCase()
-      );
-    }
-
-    if (city) {
-      result = result.filter((p) => 
-        p.shopCity?.toLowerCase() === city.toLowerCase()
-      );
-    }
-
-    result.sort((a, b) => {
+    return [...providers].sort((a, b) => {
       const ratingA = parseFloat(a.rating || "0");
       const ratingB = parseFloat(b.rating || "0");
       return ratingB - ratingA;
     });
-
-    return result;
-  }, [providers, requestType, serviceType, district, city]);
+  }, [providers]);
 
   return (
     <AppShell>
@@ -203,7 +195,7 @@ export default function CustomerHome() {
         ) : (
           <>
             <div className="text-sm text-muted-foreground">
-              {filtered.length} provider{filtered.length !== 1 ? "s" : ""} found
+              {totalItems} provider{totalItems !== 1 ? "s" : ""} found
               {hasFilters && " (filtered)"}
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -271,6 +263,39 @@ export default function CustomerHome() {
                 </div>
               )}
             </div>
+
+            {totalPages > 1 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4" data-testid="pagination">
+                <p className="text-sm text-muted-foreground" data-testid="text-pagination-info">
+                  Showing {(page - 1) * ITEMS_PER_PAGE + 1}-{Math.min(page * ITEMS_PER_PAGE, totalItems)} of {totalItems} providers
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPage(p => Math.max(1, p - 1))}
+                    disabled={page === 1}
+                    data-testid="button-pagination-prev"
+                  >
+                    <ChevronLeft className="h-4 w-4 mr-1" />
+                    Previous
+                  </Button>
+                  <span className="text-sm px-2" data-testid="text-current-page">
+                    Page {page} of {totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                    disabled={page === totalPages}
+                    data-testid="button-pagination-next"
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>

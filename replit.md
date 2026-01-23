@@ -153,6 +153,13 @@ Recommended database indexes for optimal performance:
 - `users.phone_number`
 - `leads.status`, `leads.provider_id`
 - `orders.user_id`, `orders.status`
+- `providers.shop_district` (for district-based filtering)
+
+### Pagination
+- **Items per page**: 20 (ITEMS_PER_PAGE constant)
+- **API Format**: `{ data: T[], total: number }` for paginated endpoints
+- **Query params**: `page` (1-indexed), `limit`
+- **Implemented on**: Customer providers list (/api/providers)
 
 ## End-to-End Testing
 

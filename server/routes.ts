@@ -422,8 +422,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.get("/api/providers", async (req, res) => {
     const search = req.query.search as string | undefined;
     const district = req.query.district as string | undefined;
-    const providersWithUsers = await storage.getProvidersWithUsers(search, district);
-    res.json(providersWithUsers);
+    const city = req.query.city as string | undefined;
+    const requestType = req.query.requestType as string | undefined;
+    const serviceType = req.query.serviceType as string | undefined;
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 20;
+    const result = await storage.getProvidersWithUsers({ search, district, city, requestType, serviceType, page, limit });
+    res.json(result);
   });
 
   app.get("/api/providers/me", async (req, res) => {
