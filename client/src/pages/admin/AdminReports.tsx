@@ -100,7 +100,7 @@ function CustomerReport() {
   });
 
   const columns: ReportColumn[] = [
-    { key: "id", label: "ID" },
+    { key: "_index", label: "S.No" },
     { key: "fullName", label: "Name" },
     { key: "phoneNumber", label: "Phone" },
     { key: "email", label: "Email" },
@@ -109,11 +109,13 @@ function CustomerReport() {
     { key: "createdAt", label: "Registered On", format: (v) => formatDate(v) },
   ];
 
+  const customersWithIndex = customers.map((c: any, i: number) => ({ ...c, _index: i + 1 }));
+
   const handleExportPDF = () => {
     const report: ReportData = {
       title: "Customer Report",
       columns,
-      data: customers,
+      data: customersWithIndex,
       filters: { "Date Range": fromDate && toDate ? `${fromDate} to ${toDate}` : "All", District: district !== "all" ? district : "All", City: city !== "all" ? city : "All" },
       generatedAt: new Date(),
     };
@@ -121,7 +123,7 @@ function CustomerReport() {
   };
 
   const handleExportExcel = () => {
-    const report: ReportData = { title: "Customer Report", columns, data: customers, filters: { "Date Range": fromDate && toDate ? `${fromDate} to ${toDate}` : "All", District: district !== "all" ? district : "All" }, generatedAt: new Date() };
+    const report: ReportData = { title: "Customer Report", columns, data: customersWithIndex, filters: { "Date Range": fromDate && toDate ? `${fromDate} to ${toDate}` : "All", District: district !== "all" ? district : "All" }, generatedAt: new Date() };
     exportToExcel(report);
   };
 
@@ -161,7 +163,7 @@ function CustomerReport() {
               <Table>
                 <TableHeader><TableRow>{columns.map(col => <TableHead key={col.key}>{col.label}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>
-                  {customers.map((customer: any) => (
+                  {customersWithIndex.map((customer: any) => (
                     <TableRow key={customer.id}>
                       {columns.map(col => <TableCell key={col.key}>{col.format ? col.format(customer[col.key], customer) : (customer[col.key] || "-")}</TableCell>)}
                     </TableRow>
