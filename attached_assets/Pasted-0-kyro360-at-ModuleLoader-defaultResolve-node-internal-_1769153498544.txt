@@ -1,0 +1,76 @@
+0|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:403:12)
+0|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:372:25)
+0|kyro360  |     at ModuleLoader.getModuleJob (node:internal/modules/esm/loader:249:38)
+0|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:335:34)
+0|kyro360  |     at importModuleDynamically (node:internal/modules/cjs/loader:1284:37)
+0|kyro360  |     at importModuleDynamicallyWrapper (node:internal/vm/module:429:21)
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+0|kyro360  |     at new NodeError (node:internal/errors:405:5)
+0|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:327:11)
+0|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:980:10)
+0|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1193:11)
+0|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:403:12)
+0|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:372:25)
+0|kyro360  |     at ModuleLoader.getModuleJob (node:internal/modules/esm/loader:249:38)
+0|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:335:34)
+0|kyro360  |     at importModuleDynamically (node:internal/modules/cjs/loader:1284:37)
+0|kyro360  |     at importModuleDynamicallyWrapper (node:internal/vm/module:429:21)
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+0|kyro360  |     at new NodeError (node:internal/errors:405:5)
+0|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:327:11)
+0|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:980:10)
+0|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1193:11)
+0|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:403:12)
+0|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:372:25)
+0|kyro360  |     at ModuleLoader.getModuleJob (node:internal/modules/esm/loader:249:38)
+0|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:335:34)
+0|kyro360  |     at importModuleDynamically (node:internal/modules/cjs/loader:1284:37)
+0|kyro360  |     at importModuleDynamicallyWrapper (node:internal/vm/module:429:21)
+
+/root/.pm2/logs/kyro360-out-0.log last 30 lines:
+0|kyro360  | [Email Ingestion] IMAP not configured, scheduler not started
+0|kyro360  | [Email Cleanup] IMAP not configured, scheduler not started
+0|kyro360  | 5:06:03 AM [express] serving on port 5000
+0|kyro360  | [Email Ingestion] IMAP not configured, scheduler not started
+0|kyro360  | [Email Cleanup] IMAP not configured, scheduler not started
+0|kyro360  | 7:14:32 AM [express] serving on port 5000
+0|kyro360  | [Email Ingestion] IMAP not configured, scheduler not started
+0|kyro360  | [Email Cleanup] IMAP not configured, scheduler not started
+0|kyro360  | 7:20:23 AM [express] serving on port 5000
+0|kyro360  | [Email Ingestion] IMAP not configured, scheduler not started
+0|kyro360  | [Email Cleanup] IMAP not configured, scheduler not started
+0|kyro360  | 7:23:17 AM [express] serving on port 5000
+
+/root/.pm2/logs/kyro360-error-1.log last 30 lines:
+1|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:403:12)
+1|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:372:25)
+1|kyro360  |     at ModuleLoader.getModuleJob (node:internal/modules/esm/loader:249:38)
+1|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:335:34)
+1|kyro360  |     at importModuleDynamically (node:internal/modules/cjs/loader:1284:37)
+1|kyro360  |     at importModuleDynamicallyWrapper (node:internal/vm/module:429:21)
+1|kyro360  | [OTP] Error: error: password authentication failed for user "kyro360"
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async vB.getUserByPhone (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:128446)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:21953 {
+1|kyro360  |   length: 103,
+1|kyro360  |   severity: 'FATAL',
+1|kyro360  |   code: '28P01',
+1|kyro360  |   detail: undefined,
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: undefined,
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: undefined,
+1|kyro360  |   table: undefined,
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: undefined,
+1|kyro360  |   file: 'auth.c',
+1|kyro360  |   line: '331',
+1|kyro360  |   routine: 'auth_failed'
+1|kyro360  | }
