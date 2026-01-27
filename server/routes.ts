@@ -4817,6 +4817,197 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // ==================== Support Tariffs ====================
+
+  app.get("/api/support/tariffs", async (req, res) => {
+    try {
+      const activeOnly = req.query.active === "true";
+      const tariffs = await storage.getSupportTariffs(activeOnly);
+      res.json(tariffs);
+    } catch (err) {
+      console.error("[Support] Get tariffs error:", err);
+      res.status(500).json({ message: "Failed to get tariffs" });
+    }
+  });
+
+  app.get("/api/admin/support/tariffs", requirePermission(ADMIN_PERMISSIONS.SUPPORT_VIEW), async (req, res) => {
+    try {
+      const tariffs = await storage.getSupportTariffs();
+      res.json(tariffs);
+    } catch (err) {
+      console.error("[Support] Admin get tariffs error:", err);
+      res.status(500).json({ message: "Failed to get tariffs" });
+    }
+  });
+
+  app.post("/api/admin/support/tariffs", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const tariff = await storage.createSupportTariff(req.body);
+      res.status(201).json(tariff);
+    } catch (err) {
+      console.error("[Support] Create tariff error:", err);
+      res.status(500).json({ message: "Failed to create tariff" });
+    }
+  });
+
+  app.patch("/api/admin/support/tariffs/:id", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const tariff = await storage.updateSupportTariff(id, req.body);
+      res.json(tariff);
+    } catch (err) {
+      console.error("[Support] Update tariff error:", err);
+      res.status(500).json({ message: "Failed to update tariff" });
+    }
+  });
+
+  app.delete("/api/admin/support/tariffs/:id", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteSupportTariff(id);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[Support] Delete tariff error:", err);
+      res.status(500).json({ message: "Failed to delete tariff" });
+    }
+  });
+
+  // ==================== Support Tickets ====================
+
+  app.get("/api/admin/support/tickets", requirePermission(ADMIN_PERMISSIONS.SUPPORT_VIEW), async (req, res) => {
+    try {
+      const { status, providerId, assignedTo } = req.query;
+      const tickets = await storage.getSupportTickets({
+        status: status as string,
+        providerId: providerId ? parseInt(providerId as string) : undefined,
+        assignedTo: assignedTo as string,
+      });
+      res.json(tickets);
+    } catch (err) {
+      console.error("[Support] Get tickets error:", err);
+      res.status(500).json({ message: "Failed to get tickets" });
+    }
+  });
+
+  app.get("/api/admin/support/tickets/:id", requirePermission(ADMIN_PERMISSIONS.SUPPORT_VIEW), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const ticket = await storage.getSupportTicket(id);
+      if (!ticket) return res.status(404).json({ message: "Ticket not found" });
+      res.json(ticket);
+    } catch (err) {
+      console.error("[Support] Get ticket error:", err);
+      res.status(500).json({ message: "Failed to get ticket" });
+    }
+  });
+
+  app.patch("/api/admin/support/tickets/:id", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const ticket = await storage.updateSupportTicket(id, req.body);
+      res.json(ticket);
+    } catch (err) {
+      console.error("[Support] Update ticket error:", err);
+      res.status(500).json({ message: "Failed to update ticket" });
+    }
+  });
+
+  // Provider support tickets
+  app.get("/api/support/tickets", async (req, res) => {
+    try {
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const sessionUser = req.user as any;
+      const provider = await storage.getProviderByUserId(sessionUser.claims.sub);
+      if (!provider) return res.status(403).json({ message: "Not a provider" });
+      const tickets = await storage.getProviderSupportTickets(provider.id);
+      res.json(tickets);
+    } catch (err) {
+      console.error("[Support] Get provider tickets error:", err);
+      res.status(500).json({ message: "Failed to get tickets" });
+    }
+  });
+
+  app.post("/api/support/tickets", async (req, res) => {
+    try {
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const sessionUser = req.user as any;
+      const provider = await storage.getProviderByUserId(sessionUser.claims.sub);
+      if (!provider) return res.status(403).json({ message: "Not a provider" });
+
+      // Check wallet balance
+      const tariff = await storage.getSupportTariff(req.body.tariffId);
+      if (!tariff) return res.status(400).json({ message: "Invalid tariff" });
+
+      const wallet = await storage.getOrCreateWallet(provider.id);
+      if (parseFloat(wallet.balance) < parseFloat(tariff.price as string)) {
+        return res.status(400).json({ message: "Insufficient wallet balance" });
+      }
+
+      const ticket = await storage.createSupportTicket({
+        ...req.body,
+        providerId: provider.id,
+        status: "pending",
+      });
+      res.status(201).json(ticket);
+    } catch (err) {
+      console.error("[Support] Create ticket error:", err);
+      res.status(500).json({ message: "Failed to create ticket" });
+    }
+  });
+
+  // ==================== Support Appointments ====================
+
+  app.get("/api/support/tickets/:ticketId/appointments", async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.ticketId);
+      const appointments = await storage.getSupportAppointments(ticketId);
+      res.json(appointments);
+    } catch (err) {
+      console.error("[Support] Get appointments error:", err);
+      res.status(500).json({ message: "Failed to get appointments" });
+    }
+  });
+
+  app.post("/api/support/tickets/:ticketId/appointments", async (req, res) => {
+    try {
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const sessionUser = req.user as any;
+      const ticketId = parseInt(req.params.ticketId);
+      const appointment = await storage.createSupportAppointment({
+        ...req.body,
+        ticketId,
+        proposedBy: sessionUser.claims.sub,
+        status: "proposed",
+      });
+      res.status(201).json(appointment);
+    } catch (err) {
+      console.error("[Support] Create appointment error:", err);
+      res.status(500).json({ message: "Failed to create appointment" });
+    }
+  });
+
+  app.patch("/api/support/appointments/:id", async (req, res) => {
+    try {
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const id = parseInt(req.params.id);
+      const appointment = await storage.updateSupportAppointment(id, req.body);
+      res.json(appointment);
+    } catch (err) {
+      console.error("[Support] Update appointment error:", err);
+      res.status(500).json({ message: "Failed to update appointment" });
+    }
+  });
+
+  app.get("/api/admin/support/appointments/upcoming", requirePermission(ADMIN_PERMISSIONS.SUPPORT_VIEW), async (_req, res) => {
+    try {
+      const appointments = await storage.getUpcomingAppointments();
+      res.json(appointments);
+    } catch (err) {
+      console.error("[Support] Get upcoming appointments error:", err);
+      res.status(500).json({ message: "Failed to get appointments" });
+    }
+  });
+
   // Start email ingestion scheduler (auto-sync every 15 minutes)
   startEmailIngestionScheduler();
 
