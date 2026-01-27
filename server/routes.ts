@@ -4034,8 +4034,9 @@ _Powered by Kyro 360_`;
         keyId: process.env.RAZORPAY_KEY_ID,
       });
     } catch (err: any) {
-      console.error("[WALLET RECHARGE] Create order error:", err);
-      res.status(500).json({ message: "Failed to create payment order" });
+      console.error("[WALLET RECHARGE] Create order error:", err?.error || err?.message || err);
+      const errorMsg = err?.error?.description || err?.message || "Failed to create payment order";
+      res.status(500).json({ message: errorMsg });
     }
   });
 
