@@ -1,0 +1,75 @@
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360/android# cd /home/kyro360/htdocs/www.kyro360.com/kyro360
+
+# Remove and re-add android platform
+npx cap rm android
+npx cap add android
+
+# Sync again
+npx cap sync android
+
+# Now build
+cd android
+./gradlew assembleDebug
+Usage: cap [options] [command] <command>
+
+Options:
+  -V, --version                             output the version number
+  -h, --help                                output usage information
+
+Commands:
+  create [options] [directory] [name] [id]  Creates a new Capacitor project
+  init [options] [appName] [appId]          Initializes a new Capacitor project in the current directory
+  serve                                     Serves a Capacitor Progressive Web App in the browser
+  sync [options] [platform]                 copy + update
+  update [options] [platform]               updates the native plugins and dependencies based in package.json
+  copy [platform]                           copies the web app build into the native app
+  open [platform]                           opens the native project workspace (xcode for iOS)
+  add [platform]                            add a native platform project
+  ls [platform]                             list installed Cordova and Capacitor plugins
+  doctor [platform]                         checks the current setup for common errors
+  plugin:generate                           start a new Capacitor plugin
+  
+  Unknown command rm.
+
+[error] "android" platform already exists.
+      To add a new "android" platform, please remove "/home/kyro360/htdocs/www.kyro360.com/kyro360/android" and run this command again.
+      WARNING! your native IDE project will be completely removed.
+✔ Copying web assets from www to android/app/src/main/assets/public in 2.52ms
+✖ Copying native bridge: ENOENT: no such file or directory, lstat '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/@capacitor/core/native-bridge.js'
+✖ copy: ENOENT: no such file or directory, lstat '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/@capacitor/core/native-bridge.js'
+[error] [Error: ENOENT: no such file or directory, lstat '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/@capacitor/core/native-bridge.js'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'lstat',
+  path: '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/@capacitor/core/native-bridge.js'
+}
+✔ Updating Android plugins in 32.52ms
+  Found 0 Capacitor plugins for android:
+✔ Copying web assets from www to android/app/src/main/assets/public in 669.47μp
+✖ Copying native bridge: ENOENT: no such file or directory, lstat '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/@capacitor/core/native-bridge.js'
+✖ copy: ENOENT: no such file or directory, lstat '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/@capacitor/core/native-bridge.js'
+✖ update android: ENOENT: no such file or directory, lstat '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/@capacitor/core/native-bridge.js'
+[error] [Error: ENOENT: no such file or directory, lstat '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/@capacitor/core/native-bridge.js'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'lstat',
+  path: '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/@capacitor/core/native-bridge.js'
+}
+
+> Configure project :app
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Script '/home/kyro360/htdocs/www.kyro360.com/kyro360/android/app/capacitor.build.gradle' line: 10
+
+* What went wrong:
+A problem occurred evaluating script.
+> Could not read script '/home/kyro360/htdocs/www.kyro360.com/kyro360/android/capacitor-cordova-android-plugins/cordova.variables.gradle' as it does not exist.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
