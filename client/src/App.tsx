@@ -54,6 +54,7 @@ import AdminReports from "@/pages/admin/AdminReports";
 import AdminSupportTariffs from "@/pages/admin/AdminSupportTariffs";
 import AdminSupportQueue from "@/pages/admin/AdminSupportQueue";
 import AdminSupportDashboard from "@/pages/admin/AdminSupportDashboard";
+import AdminSupportTeam from "@/pages/admin/AdminSupportTeam";
 
 import SupportDashboard from "@/pages/support/SupportDashboard";
 import NewSupportRequest from "@/pages/support/NewSupportRequest";
@@ -224,6 +225,9 @@ function Router() {
       </Route>
       <Route path="/admin/support-dashboard">
         <ProtectedRoute component={AdminSupportDashboard} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/support-team">
+        <ProtectedRoute component={AdminSupportTeam} allowedRoles={["admin"]} />
       </Route>
 
       {/* Support Portal Routes (for partners on support.kyro360.com) */}

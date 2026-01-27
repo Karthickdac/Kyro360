@@ -4938,7 +4938,23 @@ _Powered by Kyro 360_`;
       if (!req.user) return res.status(401).json({ message: "Not authenticated" });
       const sessionUser = req.user as any;
       const ticketId = parseInt(req.params.id);
-      const { startTime, endTime } = req.body;
+      const { startTime, endTime, assignedToUserId } = req.body;
+
+      const assignTo = assignedToUserId || sessionUser.claims.sub;
+
+      // Validate team member if specified
+      if (assignedToUserId) {
+        const teamMember = await storage.getSupportTeamMemberByUserId(assignedToUserId);
+        if (!teamMember) {
+          return res.status(400).json({ message: "Invalid team member" });
+        }
+        if (teamMember.status !== "active" || !teamMember.isAvailable) {
+          return res.status(400).json({ message: "Team member is not available" });
+        }
+        if (teamMember.currentTicketCount >= teamMember.maxConcurrentTickets) {
+          return res.status(400).json({ message: "Team member has reached maximum ticket capacity" });
+        }
+      }
 
       // Create appointment
       const appointment = await storage.createSupportAppointment({
@@ -4953,8 +4969,12 @@ _Powered by Kyro 360_`;
       await storage.updateSupportTicket(ticketId, {
         status: "scheduled",
         scheduledAt: new Date(startTime),
-        assignedTo: sessionUser.claims.sub,
+        assignedTo: assignTo,
       });
+
+      // Update team member ticket count if assigned to a team member
+      // Always try to increment - the function handles non-existent team members gracefully
+      await storage.incrementTeamMemberTicketCount(assignTo);
 
       res.status(201).json(appointment);
     } catch (err) {
@@ -5034,6 +5054,11 @@ _Powered by Kyro 360_`;
         walletTransactionId: transaction.id,
       });
 
+      // Decrement team member ticket count if assigned
+      if (ticket.assignedTo) {
+        await storage.decrementTeamMemberTicketCount(ticket.assignedTo);
+      }
+
       res.json({ message: "Ticket completed", amountCharged: tariff.price });
     } catch (err) {
       console.error("[Support] Complete ticket error:", err);
@@ -5050,6 +5075,11 @@ _Powered by Kyro 360_`;
       if (!ticket) return res.status(404).json({ message: "Ticket not found" });
       if (ticket.status === "completed" || ticket.status === "cancelled") {
         return res.status(400).json({ message: "Cannot cancel completed or already cancelled ticket" });
+      }
+
+      // Decrement team member ticket count if assigned
+      if (ticket.assignedTo) {
+        await storage.decrementTeamMemberTicketCount(ticket.assignedTo);
       }
 
       await storage.updateSupportTicket(ticketId, {
@@ -5073,6 +5103,110 @@ _Powered by Kyro 360_`;
     } catch (err) {
       console.error("[Support] Dashboard stats error:", err);
       res.status(500).json({ message: "Failed to get dashboard stats" });
+    }
+  });
+
+  // Support Team Management
+  app.get("/api/admin/support/team", requirePermission(ADMIN_PERMISSIONS.SUPPORT_VIEW), async (req, res) => {
+    try {
+      const members = await storage.getSupportTeamMembers();
+      res.json(members);
+    } catch (err) {
+      console.error("[Support] Get team members error:", err);
+      res.status(500).json({ message: "Failed to get team members" });
+    }
+  });
+
+  app.get("/api/admin/support/team/available-admins", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const admins = await storage.getAdminUsersForSupportTeam();
+      res.json(admins);
+    } catch (err) {
+      console.error("[Support] Get available admins error:", err);
+      res.status(500).json({ message: "Failed to get available admins" });
+    }
+  });
+
+  app.get("/api/admin/support/team/available", requirePermission(ADMIN_PERMISSIONS.SUPPORT_VIEW), async (req, res) => {
+    try {
+      const members = await storage.getAvailableSupportTeamMembers();
+      res.json(members);
+    } catch (err) {
+      console.error("[Support] Get available team members error:", err);
+      res.status(500).json({ message: "Failed to get available team members" });
+    }
+  });
+
+  app.get("/api/admin/support/team/:id", requirePermission(ADMIN_PERMISSIONS.SUPPORT_VIEW), async (req, res) => {
+    try {
+      const member = await storage.getSupportTeamMember(parseInt(req.params.id));
+      if (!member) return res.status(404).json({ message: "Team member not found" });
+      res.json(member);
+    } catch (err) {
+      console.error("[Support] Get team member error:", err);
+      res.status(500).json({ message: "Failed to get team member" });
+    }
+  });
+
+  app.post("/api/admin/support/team", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const { userId, displayName, specializations, maxConcurrentTickets, notes } = req.body;
+      if (!userId || !displayName) {
+        return res.status(400).json({ message: "User ID and display name are required" });
+      }
+      const existing = await storage.getSupportTeamMemberByUserId(userId);
+      if (existing) {
+        return res.status(400).json({ message: "This user is already a team member" });
+      }
+      const member = await storage.createSupportTeamMember({
+        userId,
+        displayName,
+        specializations: specializations || [],
+        maxConcurrentTickets: maxConcurrentTickets || 5,
+        notes,
+        status: 'active',
+        isAvailable: true,
+        averageRating: null,
+      });
+      res.json(member);
+    } catch (err) {
+      console.error("[Support] Create team member error:", err);
+      res.status(500).json({ message: "Failed to create team member" });
+    }
+  });
+
+  app.patch("/api/admin/support/team/:id", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { displayName, specializations, status, isAvailable, maxConcurrentTickets, notes } = req.body;
+      const member = await storage.updateSupportTeamMember(id, {
+        displayName,
+        specializations,
+        status,
+        isAvailable,
+        maxConcurrentTickets,
+        notes,
+      });
+      res.json(member);
+    } catch (err) {
+      console.error("[Support] Update team member error:", err);
+      res.status(500).json({ message: "Failed to update team member" });
+    }
+  });
+
+  app.delete("/api/admin/support/team/:id", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const member = await storage.getSupportTeamMember(id);
+      if (!member) return res.status(404).json({ message: "Team member not found" });
+      if ((member.currentTicketCount || 0) > 0) {
+        return res.status(400).json({ message: "Cannot remove team member with active tickets" });
+      }
+      await storage.deleteSupportTeamMember(id);
+      res.json({ message: "Team member removed" });
+    } catch (err) {
+      console.error("[Support] Delete team member error:", err);
+      res.status(500).json({ message: "Failed to remove team member" });
     }
   });
 

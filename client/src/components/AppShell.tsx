@@ -75,6 +75,7 @@ const adminNav: NavItem[] = [
   { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" />, permission: "plans:view" },
   { label: "Support Dashboard", href: "/admin/support-dashboard", icon: <Headphones className="w-4 h-4" />, permission: "support:view" },
   { label: "Support Queue", href: "/admin/support-queue", icon: <Video className="w-4 h-4" />, permission: "support:view" },
+  { label: "Support Team", href: "/admin/support-team", icon: <Users className="w-4 h-4" />, permission: "support:view" },
   { label: "Support Tariffs", href: "/admin/support-tariffs", icon: <Settings className="w-4 h-4" />, permission: "support:view" },
   { label: "Roles", href: "/admin/roles", icon: <Settings className="w-4 h-4" />, permission: "roles:view" },
   { label: "Payment Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" />, permission: "settings:view" },

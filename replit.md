@@ -196,3 +196,12 @@ npx playwright show-report       # View test report
    - Shows only providers in matching area for easier assignment
    - Files changed: `server/storage.ts`, `client/src/pages/admin/AdminLeads.tsx`
    - Deploy command: `npm run build && pm2 reload all`
+
+2. **Support Team Management System**
+   - Added `supportTeamMembers` table to track specialized admin users handling support
+   - CRUD operations for team members with specializations, availability status, and ticket limits
+   - Admin can add/remove team members, edit details, toggle availability, view statistics
+   - Team member assignment integrated into ticket scheduling workflow
+   - Automatic ticket counting: increments on assignment, decrements on completion/cancellation
+   - Files changed: `shared/schema.ts`, `server/storage.ts`, `server/routes.ts`, `client/src/pages/admin/AdminSupportTeam.tsx`, `client/src/pages/admin/AdminSupportQueue.tsx`
+   - Deploy command: `npm run db:push && npm run build && pm2 reload all`

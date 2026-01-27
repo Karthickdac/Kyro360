@@ -97,6 +97,19 @@ const PRIORITY_COLORS: Record<string, string> = {
   low: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200",
 };
 
+interface SupportTeamMember {
+  id: number;
+  userId: string;
+  specializations: string[] | null;
+  status: string;
+  isAvailable: boolean;
+  maxConcurrentTickets: number;
+  currentTicketCount: number;
+  totalTicketsHandled: number;
+  createdAt: string;
+  userName: string;
+}
+
 export default function AdminSupportQueue() {
   const { toast } = useToast();
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -106,6 +119,7 @@ export default function AdminSupportQueue() {
   const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
   const [scheduleDate, setScheduleDate] = useState<Date | undefined>(new Date());
   const [scheduleTime, setScheduleTime] = useState("10:00");
+  const [selectedTeamMemberId, setSelectedTeamMemberId] = useState<string>("");
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [completeDialogOpen, setCompleteDialogOpen] = useState(false);
@@ -137,17 +151,35 @@ export default function AdminSupportQueue() {
     },
   });
 
+  const { data: teamMembers = [] } = useQuery<SupportTeamMember[]>({
+    queryKey: ["/api/admin/support/team"],
+    queryFn: async () => {
+      const response = await fetch("/api/admin/support/team", {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to fetch team members");
+      return response.json();
+    },
+  });
+
+  const availableTeamMembers = teamMembers.filter(
+    (m) => m.status === "active" && m.isAvailable && m.currentTicketCount < m.maxConcurrentTickets
+  );
+
   const scheduleMutation = useMutation({
-    mutationFn: async (data: { ticketId: number; startTime: Date; endTime: Date }) => {
+    mutationFn: async (data: { ticketId: number; startTime: Date; endTime: Date; assignedToUserId?: string }) => {
       return apiRequest("POST", `/api/admin/support/tickets/${data.ticketId}/schedule`, {
         startTime: data.startTime.toISOString(),
         endTime: data.endTime.toISOString(),
+        assignedToUserId: data.assignedToUserId,
       });
     },
     onSuccess: () => {
       toast({ title: "Appointment scheduled", description: "The support session has been scheduled." });
       setScheduleDialogOpen(false);
+      setSelectedTeamMemberId("");
       queryClient.invalidateQueries({ queryKey: ["/api/admin/support/tickets"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/support/team"] });
     },
     onError: () => {
       toast({ title: "Error", description: "Failed to schedule appointment", variant: "destructive" });
@@ -221,7 +253,12 @@ export default function AdminSupportQueue() {
     const startTime = new Date(scheduleDate);
     startTime.setHours(hours, minutes, 0, 0);
     const endTime = addMinutes(startTime, selectedTicket.tariffDuration);
-    scheduleMutation.mutate({ ticketId: selectedTicket.id, startTime, endTime });
+    scheduleMutation.mutate({ 
+      ticketId: selectedTicket.id, 
+      startTime, 
+      endTime,
+      assignedToUserId: selectedTeamMemberId || undefined 
+    });
   };
 
   const pendingCount = tickets.filter((t) => t.status === "pending").length;
@@ -540,7 +577,10 @@ export default function AdminSupportQueue() {
         </CardContent>
       </Card>
 
-      <Dialog open={scheduleDialogOpen} onOpenChange={setScheduleDialogOpen}>
+      <Dialog open={scheduleDialogOpen} onOpenChange={(open) => {
+        setScheduleDialogOpen(open);
+        if (!open) setSelectedTeamMemberId("");
+      }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Schedule Support Session</DialogTitle>
@@ -568,6 +608,27 @@ export default function AdminSupportQueue() {
                 className="mt-2"
                 data-testid="input-schedule-time"
               />
+            </div>
+            <div>
+              <Label>Assign To (Optional)</Label>
+              <Select value={selectedTeamMemberId} onValueChange={setSelectedTeamMemberId}>
+                <SelectTrigger className="mt-2" data-testid="select-team-member">
+                  <SelectValue placeholder="Assign to yourself" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Assign to me</SelectItem>
+                  {availableTeamMembers.map((member) => (
+                    <SelectItem key={member.userId} value={member.userId}>
+                      {member.userName} ({member.currentTicketCount}/{member.maxConcurrentTickets} tickets)
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {availableTeamMembers.length === 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  No available team members. Ticket will be assigned to you.
+                </p>
+              )}
             </div>
             <p className="text-sm text-muted-foreground">
               Session duration: {selectedTicket?.tariffDuration} minutes

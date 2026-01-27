@@ -3,7 +3,7 @@ import {
   users, providers, services, leads, leadActivities, products, orders, orderItems, providerReviews, conversations, messages,
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
   quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests, billingSettings, labourers, adminRoles, adminUserRoles,
-  systemSettings, supportTariffs, supportTickets, supportAppointments,
+  systemSettings, supportTariffs, supportTickets, supportAppointments, supportTeamMembers,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
@@ -20,7 +20,8 @@ import {
   type AdminRole, type InsertAdminRole, type AdminUserRole, type InsertAdminUserRole,
   type SystemSetting, type InsertSystemSetting,
   type SupportTariff, type InsertSupportTariff, type SupportTicket, type InsertSupportTicket,
-  type SupportAppointment, type InsertSupportAppointment
+  type SupportAppointment, type InsertSupportAppointment,
+  type SupportTeamMember, type InsertSupportTeamMember
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray, gte, lte } from "drizzle-orm";
@@ -274,6 +275,18 @@ export interface IStorage {
     recentTickets: (SupportTicket & { providerName?: string; tariffName?: string })[];
     topProviders: { providerId: number; providerName: string; ticketCount: number }[];
   }>;
+
+  // Support Team Members
+  getSupportTeamMembers(): Promise<(SupportTeamMember & { username?: string; email?: string })[]>;
+  getSupportTeamMember(id: number): Promise<(SupportTeamMember & { username?: string; email?: string }) | undefined>;
+  getSupportTeamMemberByUserId(userId: string): Promise<SupportTeamMember | undefined>;
+  createSupportTeamMember(member: InsertSupportTeamMember): Promise<SupportTeamMember>;
+  updateSupportTeamMember(id: number, updates: Partial<SupportTeamMember>): Promise<SupportTeamMember>;
+  deleteSupportTeamMember(id: number): Promise<void>;
+  getAvailableSupportTeamMembers(): Promise<(SupportTeamMember & { username?: string })[]>;
+  incrementTeamMemberTicketCount(userId: string): Promise<void>;
+  decrementTeamMemberTicketCount(userId: string): Promise<void>;
+  getAdminUsersForSupportTeam(): Promise<{ id: string; username: string | null; firstName: string | null; lastName: string | null }[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2750,7 +2763,7 @@ export class DatabaseStorage implements IStorage {
       .slice(0, 10)
       .map(ticket => ({
         ...ticket,
-        providerName: providerMap.get(ticket.providerId)?.businessName || undefined,
+        providerName: providerMap.get(ticket.providerId)?.shopName || undefined,
         tariffName: tariffMap.get(ticket.tariffId)?.name || undefined,
       }));
 
@@ -2761,7 +2774,7 @@ export class DatabaseStorage implements IStorage {
     const topProviders = Object.entries(providerCounts)
       .map(([providerId, ticketCount]) => ({
         providerId: parseInt(providerId),
-        providerName: providerMap.get(parseInt(providerId))?.businessName || 'Unknown',
+        providerName: providerMap.get(parseInt(providerId))?.shopName || 'Unknown',
         ticketCount,
       }))
       .sort((a, b) => b.ticketCount - a.ticketCount)
@@ -2781,6 +2794,102 @@ export class DatabaseStorage implements IStorage {
       recentTickets,
       topProviders,
     };
+  }
+
+  async getSupportTeamMembers(): Promise<(SupportTeamMember & { username?: string; email?: string })[]> {
+    const members = await db.select().from(supportTeamMembers).orderBy(supportTeamMembers.displayName);
+    const enriched = await Promise.all(members.map(async (m) => {
+      const user = await this.getUser(m.userId);
+      return {
+        ...m,
+        username: user?.username || undefined,
+        email: user?.email || undefined,
+      };
+    }));
+    return enriched;
+  }
+
+  async getSupportTeamMember(id: number): Promise<(SupportTeamMember & { username?: string; email?: string }) | undefined> {
+    const [member] = await db.select().from(supportTeamMembers).where(eq(supportTeamMembers.id, id));
+    if (!member) return undefined;
+    const user = await this.getUser(member.userId);
+    return {
+      ...member,
+      username: user?.username || undefined,
+      email: user?.email || undefined,
+    };
+  }
+
+  async getSupportTeamMemberByUserId(userId: string): Promise<SupportTeamMember | undefined> {
+    const [member] = await db.select().from(supportTeamMembers).where(eq(supportTeamMembers.userId, userId));
+    return member;
+  }
+
+  async createSupportTeamMember(member: InsertSupportTeamMember): Promise<SupportTeamMember> {
+    const [created] = await db.insert(supportTeamMembers).values(member).returning();
+    return created;
+  }
+
+  async updateSupportTeamMember(id: number, updates: Partial<SupportTeamMember>): Promise<SupportTeamMember> {
+    const [updated] = await db.update(supportTeamMembers)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(supportTeamMembers.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteSupportTeamMember(id: number): Promise<void> {
+    await db.delete(supportTeamMembers).where(eq(supportTeamMembers.id, id));
+  }
+
+  async getAvailableSupportTeamMembers(): Promise<(SupportTeamMember & { username?: string })[]> {
+    const members = await db.select().from(supportTeamMembers)
+      .where(and(
+        eq(supportTeamMembers.status, 'active'),
+        eq(supportTeamMembers.isAvailable, true)
+      ))
+      .orderBy(supportTeamMembers.currentTicketCount);
+    const enriched = await Promise.all(members.map(async (m) => {
+      const user = await this.getUser(m.userId);
+      return {
+        ...m,
+        username: user?.username || undefined,
+      };
+    }));
+    return enriched.filter(m => (m.currentTicketCount || 0) < (m.maxConcurrentTickets || 5));
+  }
+
+  async incrementTeamMemberTicketCount(userId: string): Promise<void> {
+    await db.update(supportTeamMembers)
+      .set({ 
+        currentTicketCount: sql`${supportTeamMembers.currentTicketCount} + 1`,
+        totalTicketsHandled: sql`${supportTeamMembers.totalTicketsHandled} + 1`,
+        updatedAt: new Date()
+      })
+      .where(eq(supportTeamMembers.userId, userId));
+  }
+
+  async decrementTeamMemberTicketCount(userId: string): Promise<void> {
+    await db.update(supportTeamMembers)
+      .set({ 
+        currentTicketCount: sql`GREATEST(0, ${supportTeamMembers.currentTicketCount} - 1)`,
+        updatedAt: new Date()
+      })
+      .where(eq(supportTeamMembers.userId, userId));
+  }
+
+  async getAdminUsersForSupportTeam(): Promise<{ id: string; username: string | null; firstName: string | null; lastName: string | null }[]> {
+    const adminUsers = await db.select({
+      id: users.id,
+      username: users.username,
+      firstName: users.firstName,
+      lastName: users.lastName,
+    }).from(users).where(eq(users.role, 'admin'));
+    
+    const existingMembers = await db.select({ userId: supportTeamMembers.userId }).from(supportTeamMembers);
+    const existingUserIds = new Set(existingMembers.map(m => m.userId));
+    
+    return adminUsers.filter(u => !existingUserIds.has(u.id));
   }
 }
 
