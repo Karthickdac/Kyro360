@@ -1,0 +1,52 @@
+
+# Set SDK path
+echo "sdk.dir=$HOME/android-sdk" > android/local.properties
+
+# Build
+cd android && /opt/gradle/bin/gradle assembleDebug
+✔ Adding native android project in android in 36.11ms
+✔ add in 36.52ms
+✔ Copying web assets from www to android/app/src/main/assets/public in 969.81μs
+✔ Creating capacitor.config.json in android/app/src/main/assets in 539.55μs
+✖ copy android - failed!
+[error] Error: ENOENT: no such file or directory, mkdir
+        '/home/kyro360/htdocs/www.kyro360.com/kyro360/android/app/src/main/assets/public'
+✔ Updating Android plugins in 18.22ms
+✔ Copying web assets from www to android/app/src/main/assets/public in 948.80μs
+✔ Creating capacitor.config.json in android/app/src/main/assets in 398.54μs
+✖ copy android - failed!
+✖ update android - failed!
+[error] Error: ENOENT: no such file or directory, mkdir
+        '/home/kyro360/htdocs/www.kyro360.com/kyro360/android/app/src/main/assets/public'
+mkdir: cannot create directory ‘android/app/src/main/assets/public’: File exists
+✔ Copying web assets from www to android/app/src/main/assets/public in 2.68ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 888.70μs
+✖ copy android - failed!
+[error] Error: ENOENT: no such file or directory, mkdir
+        '/home/kyro360/htdocs/www.kyro360.com/kyro360/android/app/src/main/assets/public'
+✔ Updating Android plugins in 19.37ms
+✔ Copying web assets from www to android/app/src/main/assets/public in 958.35μs
+✔ Creating capacitor.config.json in android/app/src/main/assets in 411.80μs
+✖ copy android - failed!
+✖ update android - failed!
+[error] Error: ENOENT: no such file or directory, mkdir
+        '/home/kyro360/htdocs/www.kyro360.com/kyro360/android/app/src/main/assets/public'
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Settings file '/home/kyro360/htdocs/www.kyro360.com/kyro360/android/settings.gradle' line: 5
+
+* What went wrong:
+A problem occurred evaluating settings 'android'.
+> Could not read script '/home/kyro360/htdocs/www.kyro360.com/kyro360/android/capacitor.settings.gradle' as it does not exist.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 544ms
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360/android# 
+
