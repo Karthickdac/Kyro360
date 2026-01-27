@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { AppShell } from "@/components/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -266,11 +267,12 @@ export default function AdminSupportQueue() {
   const inProgressCount = tickets.filter((t) => t.status === "in_progress").length;
 
   return (
-    <div className="p-6 space-y-6" data-testid="admin-support-queue">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold" data-testid="text-page-title">Support Queue</h1>
-          <p className="text-muted-foreground">Manage remote support requests from partners</p>
+    <AppShell>
+      <div className="p-6 space-y-6" data-testid="admin-support-queue">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">Support Queue</h1>
+            <p className="text-muted-foreground">Manage remote support requests from partners</p>
         </div>
         <Button onClick={() => refetch()} variant="outline" data-testid="button-refresh">
           <RefreshCw className="w-4 h-4 mr-2" />
@@ -731,5 +733,6 @@ export default function AdminSupportQueue() {
         </DialogContent>
       </Dialog>
     </div>
+    </AppShell>
   );
 }
