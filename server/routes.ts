@@ -128,6 +128,14 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json({ status: "ok", app: "Kyro 360" });
   });
 
+  // Portal detection for subdomain routing
+  app.get("/api/portal", (req, res) => {
+    res.json({
+      subdomain: req.subdomain || 'main',
+      isSupportPortal: req.isSupportPortal || false,
+    });
+  });
+
   // ========== AUTH ==========
   app.post("/api/auth/otp/send", async (req, res) => {
     try {

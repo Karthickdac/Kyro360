@@ -4,6 +4,15 @@ import { serveStatic } from "./static";
 import { createServer } from "http";
 import { storage } from "./storage";
 
+declare global {
+  namespace Express {
+    interface Request {
+      subdomain?: string;
+      isSupportPortal?: boolean;
+    }
+  }
+}
+
 async function ensureAdminPhones() {
   const adminPhones = process.env.ADMIN_PHONES?.split(",").map(p => p.trim()).filter(Boolean) || [];
   
@@ -45,6 +54,23 @@ app.use(
 );
 
 app.use(express.urlencoded({ extended: false, limit: '10mb' }));
+
+// Subdomain detection middleware for support.kyro360.com
+app.use((req, _res, next) => {
+  const host = req.get('host') || '';
+  const hostname = host.split(':')[0]; // Remove port if present
+  
+  // Check if this is the support subdomain
+  if (hostname.startsWith('support.') || hostname === 'support') {
+    req.subdomain = 'support';
+    req.isSupportPortal = true;
+  } else {
+    req.subdomain = 'main';
+    req.isSupportPortal = false;
+  }
+  
+  next();
+});
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
