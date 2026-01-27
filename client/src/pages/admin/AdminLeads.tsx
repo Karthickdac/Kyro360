@@ -31,6 +31,7 @@ interface LeadWithDetails extends Lead {
   customerName?: string;
   customerPhone?: string;
   customerCity?: string;
+  customerDistrict?: string;
   providerName?: string;
   providerPhone?: string;
 }
@@ -369,10 +370,10 @@ export default function AdminLeads() {
                                   <span data-testid={`text-customer-phone-${lead.id}`}>{lead.customerPhone}</span>
                                 </div>
                               )}
-                              {lead.customerCity && (
+                              {(lead.customerDistrict || lead.customerCity) && (
                                 <div className="flex items-center gap-2">
                                   <MapPin className="w-3 h-3 text-muted-foreground" />
-                                  <span>{lead.customerCity}</span>
+                                  <span>{[lead.customerDistrict, lead.customerCity].filter(Boolean).join(', ')}</span>
                                 </div>
                               )}
                             </div>
@@ -454,21 +455,42 @@ export default function AdminLeads() {
                         
                         {lead.status === "new" && (
                           <div className="space-y-2">
-                            <Select
-                              value={selectedProvider[lead.id] || ""}
-                              onValueChange={(value) => setSelectedProvider({ ...selectedProvider, [lead.id]: value })}
-                            >
-                              <SelectTrigger data-testid={`select-provider-${lead.id}`}>
-                                <SelectValue placeholder="Select provider" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {providers?.map((p) => (
-                                  <SelectItem key={p.id} value={String(p.id)}>
-                                    {p.shopName || `Provider #${p.id}`}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            {(() => {
+                              const filteredProviders = providers?.filter(p => {
+                                if (!lead.customerDistrict && !lead.customerCity) return true;
+                                const matchDistrict = !lead.customerDistrict || p.shopDistrict?.toLowerCase() === lead.customerDistrict?.toLowerCase();
+                                const matchCity = !lead.customerCity || p.shopCity?.toLowerCase() === lead.customerCity?.toLowerCase();
+                                return matchDistrict || matchCity;
+                              });
+                              return (
+                                <>
+                                  {lead.customerDistrict && (
+                                    <p className="text-xs text-muted-foreground">
+                                      Showing providers in {lead.customerDistrict}{lead.customerCity ? `, ${lead.customerCity}` : ''}
+                                    </p>
+                                  )}
+                                  <Select
+                                    value={selectedProvider[lead.id] || ""}
+                                    onValueChange={(value) => setSelectedProvider({ ...selectedProvider, [lead.id]: value })}
+                                  >
+                                    <SelectTrigger data-testid={`select-provider-${lead.id}`}>
+                                      <SelectValue placeholder="Select provider" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {filteredProviders?.length === 0 ? (
+                                        <div className="p-2 text-sm text-muted-foreground">No providers in this area</div>
+                                      ) : (
+                                        filteredProviders?.map((p) => (
+                                          <SelectItem key={p.id} value={String(p.id)}>
+                                            {p.shopName || `Provider #${p.id}`} - {p.shopDistrict}{p.shopCity ? `, ${p.shopCity}` : ''}
+                                          </SelectItem>
+                                        ))
+                                      )}
+                                    </SelectContent>
+                                  </Select>
+                                </>
+                              );
+                            })()}
                             <Button
                               className="w-full"
                               onClick={() => {

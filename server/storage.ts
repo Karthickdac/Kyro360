@@ -70,7 +70,7 @@ export interface IStorage {
   createLead(lead: InsertLead): Promise<Lead>;
   updateLead(id: number, updates: Partial<Lead>): Promise<Lead>;
   createLeadFromCall(customerId: string, providerId: number, description: string): Promise<Lead>;
-  getLeadsWithDetails(): Promise<(Lead & { customerName?: string; customerPhone?: string; customerCity?: string; providerName?: string; providerPhone?: string })[]>;
+  getLeadsWithDetails(): Promise<(Lead & { customerName?: string; customerPhone?: string; customerCity?: string; customerDistrict?: string; providerName?: string; providerPhone?: string })[]>;
   
   // Lead Activities
   getLeadActivities(leadId: number): Promise<(LeadActivity & { userName?: string })[]>;
@@ -678,13 +678,14 @@ export class DatabaseStorage implements IStorage {
     return newLead;
   }
 
-  async getLeadsWithDetails(): Promise<(Lead & { customerName?: string; customerPhone?: string; customerCity?: string; providerName?: string; providerPhone?: string })[]> {
+  async getLeadsWithDetails(): Promise<(Lead & { customerName?: string; customerPhone?: string; customerCity?: string; customerDistrict?: string; providerName?: string; providerPhone?: string })[]> {
     const allLeads = await db.select().from(leads).orderBy(desc(leads.createdAt));
     
     const result = await Promise.all(allLeads.map(async (lead) => {
       let customerName: string | undefined;
       let customerPhone: string | undefined;
       let customerCity: string | undefined;
+      let customerDistrict: string | undefined;
       let providerName: string | undefined;
       let providerPhone: string | undefined;
 
@@ -694,6 +695,7 @@ export class DatabaseStorage implements IStorage {
           customerName = customer.fullName || customer.username || undefined;
           customerPhone = customer.phoneNumber || undefined;
           customerCity = customer.city || undefined;
+          customerDistrict = customer.district || undefined;
         }
       }
 
@@ -710,6 +712,7 @@ export class DatabaseStorage implements IStorage {
         customerName,
         customerPhone,
         customerCity,
+        customerDistrict,
         providerName,
         providerPhone,
       };
