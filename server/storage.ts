@@ -258,6 +258,22 @@ export interface IStorage {
   createSupportAppointment(appointment: InsertSupportAppointment): Promise<SupportAppointment>;
   updateSupportAppointment(id: number, updates: Partial<SupportAppointment>): Promise<SupportAppointment>;
   getUpcomingAppointments(userId?: string): Promise<(SupportAppointment & { ticketNumber?: string; providerName?: string })[]>;
+
+  // Support Dashboard Stats
+  getSupportDashboardStats(): Promise<{
+    totalTickets: number;
+    pendingTickets: number;
+    completedTickets: number;
+    inProgressTickets: number;
+    totalRevenue: number;
+    averageSessionMinutes: number;
+    ticketsByStatus: { status: string; count: number }[];
+    ticketsByCategory: { category: string; count: number }[];
+    revenueByMonth: { month: string; amount: number }[];
+    ticketsByMonth: { month: string; count: number }[];
+    recentTickets: (SupportTicket & { providerName?: string; tariffName?: string })[];
+    topProviders: { providerId: number; providerName: string; ticketCount: number }[];
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2646,6 +2662,125 @@ export class DatabaseStorage implements IStorage {
     }));
 
     return enriched;
+  }
+
+  async getSupportDashboardStats(): Promise<{
+    totalTickets: number;
+    pendingTickets: number;
+    completedTickets: number;
+    inProgressTickets: number;
+    totalRevenue: number;
+    averageSessionMinutes: number;
+    ticketsByStatus: { status: string; count: number }[];
+    ticketsByCategory: { category: string; count: number }[];
+    revenueByMonth: { month: string; amount: number }[];
+    ticketsByMonth: { month: string; count: number }[];
+    recentTickets: (SupportTicket & { providerName?: string; tariffName?: string })[];
+    topProviders: { providerId: number; providerName: string; ticketCount: number }[];
+  }> {
+    const allTickets = await db.select().from(supportTickets);
+    const allTariffs = await db.select().from(supportTariffs);
+    const allProviders = await db.select().from(providers);
+
+    const tariffMap = new Map(allTariffs.map(t => [t.id, t]));
+    const providerMap = new Map(allProviders.map(p => [p.id, p]));
+
+    const totalTickets = allTickets.length;
+    const pendingTickets = allTickets.filter(t => t.status === 'pending').length;
+    const completedTickets = allTickets.filter(t => t.status === 'completed').length;
+    const inProgressTickets = allTickets.filter(t => t.status === 'in_progress').length;
+
+    let totalRevenue = 0;
+    let totalSessionMinutes = 0;
+    let sessionCount = 0;
+
+    for (const ticket of allTickets) {
+      if (ticket.status === 'completed') {
+        const tariff = tariffMap.get(ticket.tariffId);
+        if (tariff) {
+          totalRevenue += parseFloat(tariff.price || '0');
+          totalSessionMinutes += tariff.durationMinutes;
+          sessionCount++;
+        }
+      }
+    }
+
+    const averageSessionMinutes = sessionCount > 0 ? Math.round(totalSessionMinutes / sessionCount) : 0;
+
+    const statusCounts: Record<string, number> = {};
+    for (const ticket of allTickets) {
+      statusCounts[ticket.status] = (statusCounts[ticket.status] || 0) + 1;
+    }
+    const ticketsByStatus = Object.entries(statusCounts).map(([status, count]) => ({ status, count }));
+
+    const categoryCounts: Record<string, number> = {};
+    for (const ticket of allTickets) {
+      const tariff = tariffMap.get(ticket.tariffId);
+      if (tariff) {
+        categoryCounts[tariff.category] = (categoryCounts[tariff.category] || 0) + 1;
+      }
+    }
+    const ticketsByCategory = Object.entries(categoryCounts).map(([category, count]) => ({ category, count }));
+
+    const monthRevenue: Record<string, number> = {};
+    const monthTickets: Record<string, number> = {};
+    for (const ticket of allTickets) {
+      const month = ticket.createdAt ? new Date(ticket.createdAt).toISOString().slice(0, 7) : '';
+      if (month) {
+        monthTickets[month] = (monthTickets[month] || 0) + 1;
+        if (ticket.status === 'completed') {
+          const tariff = tariffMap.get(ticket.tariffId);
+          if (tariff) {
+            monthRevenue[month] = (monthRevenue[month] || 0) + parseFloat(tariff.price || '0');
+          }
+        }
+      }
+    }
+    const revenueByMonth = Object.entries(monthRevenue)
+      .map(([month, amount]) => ({ month, amount }))
+      .sort((a, b) => a.month.localeCompare(b.month))
+      .slice(-12);
+    const ticketsByMonth = Object.entries(monthTickets)
+      .map(([month, count]) => ({ month, count }))
+      .sort((a, b) => a.month.localeCompare(b.month))
+      .slice(-12);
+
+    const recentTickets = allTickets
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+      .slice(0, 10)
+      .map(ticket => ({
+        ...ticket,
+        providerName: providerMap.get(ticket.providerId)?.businessName || undefined,
+        tariffName: tariffMap.get(ticket.tariffId)?.name || undefined,
+      }));
+
+    const providerCounts: Record<number, number> = {};
+    for (const ticket of allTickets) {
+      providerCounts[ticket.providerId] = (providerCounts[ticket.providerId] || 0) + 1;
+    }
+    const topProviders = Object.entries(providerCounts)
+      .map(([providerId, ticketCount]) => ({
+        providerId: parseInt(providerId),
+        providerName: providerMap.get(parseInt(providerId))?.businessName || 'Unknown',
+        ticketCount,
+      }))
+      .sort((a, b) => b.ticketCount - a.ticketCount)
+      .slice(0, 5);
+
+    return {
+      totalTickets,
+      pendingTickets,
+      completedTickets,
+      inProgressTickets,
+      totalRevenue,
+      averageSessionMinutes,
+      ticketsByStatus,
+      ticketsByCategory,
+      revenueByMonth,
+      ticketsByMonth,
+      recentTickets,
+      topProviders,
+    };
   }
 }
 

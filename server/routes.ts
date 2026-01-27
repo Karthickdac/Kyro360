@@ -5065,6 +5065,17 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // Support Dashboard Stats
+  app.get("/api/admin/support/dashboard-stats", requirePermission(ADMIN_PERMISSIONS.SUPPORT_VIEW), async (req, res) => {
+    try {
+      const stats = await storage.getSupportDashboardStats();
+      res.json(stats);
+    } catch (err) {
+      console.error("[Support] Dashboard stats error:", err);
+      res.status(500).json({ message: "Failed to get dashboard stats" });
+    }
+  });
+
   // Provider support tickets
   app.get("/api/support/tickets", async (req, res) => {
     try {
