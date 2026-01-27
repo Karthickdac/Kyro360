@@ -404,6 +404,57 @@ export const labourers = pgTable("labourers", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Remote Support Tariffs - Admin configurable pricing
+export const supportTariffs = pgTable("support_tariffs", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  category: text("category").notNull(), // installation, configuration, cloud_setup, password_reset, network, recording, mobile_setup, other
+  description: text("description"),
+  durationMinutes: integer("duration_minutes").notNull().default(30),
+  price: numeric("price").notNull(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Remote Support Tickets
+export const supportTickets = pgTable("support_tickets", {
+  id: serial("id").primaryKey(),
+  ticketNumber: varchar("ticket_number", { length: 20 }).notNull().unique(),
+  providerId: integer("provider_id").references(() => providers.id).notNull(),
+  tariffId: integer("tariff_id").references(() => supportTariffs.id).notNull(),
+  status: text("status").notNull().default("pending"), // pending, scheduled, in_progress, completed, cancelled
+  description: text("description").notNull(),
+  attachments: text("attachments").array(), // URLs of attached images/files
+  priority: text("priority").notNull().default("normal"), // urgent, high, normal, low
+  assignedTo: varchar("assigned_to").references(() => users.id), // Admin user assigned
+  scheduledAt: timestamp("scheduled_at"),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  cancelledAt: timestamp("cancelled_at"),
+  cancellationReason: text("cancellation_reason"),
+  resolution: text("resolution"), // Notes about how it was resolved
+  amountCharged: numeric("amount_charged"),
+  walletTransactionId: integer("wallet_transaction_id").references(() => walletTransactions.id),
+  roomId: varchar("room_id", { length: 100 }), // For video call room
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Support Appointments - Time slots for remote support
+export const supportAppointments = pgTable("support_appointments", {
+  id: serial("id").primaryKey(),
+  ticketId: integer("ticket_id").references(() => supportTickets.id).notNull(),
+  proposedBy: varchar("proposed_by").references(() => users.id).notNull(), // Who proposed this time
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  status: text("status").notNull().default("proposed"), // proposed, confirmed, rescheduled, completed, cancelled, no_show
+  confirmedAt: timestamp("confirmed_at"),
+  rescheduleReason: text("reschedule_reason"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   providerProfile: one(providers, {
@@ -598,6 +649,9 @@ export const insertWalletTransactionSchema = createInsertSchema(walletTransactio
 export const insertPayoutRequestSchema = createInsertSchema(payoutRequests).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertBillingSettingSchema = createInsertSchema(billingSettings).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertLabourerSchema = createInsertSchema(labourers).omit({ id: true, createdAt: true, updatedAt: true, submittedAt: true, reviewedAt: true, reviewedBy: true, status: true });
+export const insertSupportTariffSchema = createInsertSchema(supportTariffs).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertSupportTicketSchema = createInsertSchema(supportTickets).omit({ id: true, createdAt: true, updatedAt: true, ticketNumber: true });
+export const insertSupportAppointmentSchema = createInsertSchema(supportAppointments).omit({ id: true, createdAt: true });
 
 // System Settings - Admin configurable settings for SMS, WhatsApp, etc.
 export const systemSettings = pgTable("system_settings", {
@@ -695,6 +749,12 @@ export type BillingSetting = typeof billingSettings.$inferSelect;
 export type InsertBillingSetting = z.infer<typeof insertBillingSettingSchema>;
 export type Labourer = typeof labourers.$inferSelect;
 export type InsertLabourer = z.infer<typeof insertLabourerSchema>;
+export type SupportTariff = typeof supportTariffs.$inferSelect;
+export type InsertSupportTariff = z.infer<typeof insertSupportTariffSchema>;
+export type SupportTicket = typeof supportTickets.$inferSelect;
+export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
+export type SupportAppointment = typeof supportAppointments.$inferSelect;
+export type InsertSupportAppointment = z.infer<typeof insertSupportAppointmentSchema>;
 export type AdminRole = typeof adminRoles.$inferSelect;
 export type InsertAdminRole = z.infer<typeof insertAdminRoleSchema>;
 export type AdminUserRole = typeof adminUserRoles.$inferSelect;
@@ -751,6 +811,10 @@ export const ADMIN_PERMISSIONS = {
   // Settings
   SETTINGS_VIEW: "settings:view",
   SETTINGS_MANAGE: "settings:manage",
+  
+  // Remote Support
+  SUPPORT_VIEW: "support:view",
+  SUPPORT_MANAGE: "support:manage",
   
   // Admin Roles (Super Admin only)
   ROLES_VIEW: "roles:view",
