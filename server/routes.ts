@@ -4920,6 +4920,151 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // Get appointments for a ticket (admin)
+  app.get("/api/admin/support/tickets/:id/appointments", requirePermission(ADMIN_PERMISSIONS.SUPPORT_VIEW), async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const appointments = await storage.getSupportAppointments(ticketId);
+      res.json(appointments);
+    } catch (err) {
+      console.error("[Support] Get appointments error:", err);
+      res.status(500).json({ message: "Failed to get appointments" });
+    }
+  });
+
+  // Schedule a support session
+  app.post("/api/admin/support/tickets/:id/schedule", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const sessionUser = req.user as any;
+      const ticketId = parseInt(req.params.id);
+      const { startTime, endTime } = req.body;
+
+      // Create appointment
+      const appointment = await storage.createSupportAppointment({
+        ticketId,
+        proposedBy: sessionUser.claims.sub,
+        startTime: new Date(startTime),
+        endTime: new Date(endTime),
+        status: "confirmed",
+      });
+
+      // Update ticket status
+      await storage.updateSupportTicket(ticketId, {
+        status: "scheduled",
+        scheduledAt: new Date(startTime),
+        assignedTo: sessionUser.claims.sub,
+      });
+
+      res.status(201).json(appointment);
+    } catch (err) {
+      console.error("[Support] Schedule session error:", err);
+      res.status(500).json({ message: "Failed to schedule session" });
+    }
+  });
+
+  // Start a support session (generates room ID)
+  app.post("/api/admin/support/tickets/:id/start", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const ticket = await storage.getSupportTicket(ticketId);
+      if (!ticket) return res.status(404).json({ message: "Ticket not found" });
+      if (ticket.status !== "scheduled") {
+        return res.status(400).json({ message: "Ticket must be scheduled before starting" });
+      }
+
+      // Generate a room ID for the video call
+      const roomId = `support-${ticketId}-${Date.now()}`;
+
+      // Update ticket status
+      await storage.updateSupportTicket(ticketId, {
+        status: "in_progress",
+        startedAt: new Date(),
+        roomId,
+      });
+
+      res.json({ roomId, ticketId });
+    } catch (err) {
+      console.error("[Support] Start session error:", err);
+      res.status(500).json({ message: "Failed to start session" });
+    }
+  });
+
+  // Complete a support ticket
+  app.post("/api/admin/support/tickets/:id/complete", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const { resolution } = req.body;
+      const ticket = await storage.getSupportTicket(ticketId);
+      if (!ticket) return res.status(404).json({ message: "Ticket not found" });
+      if (ticket.status !== "in_progress") {
+        return res.status(400).json({ message: "Ticket must be in progress to complete" });
+      }
+
+      // Get tariff price
+      const tariff = await storage.getSupportTariff(ticket.tariffId);
+      if (!tariff) return res.status(400).json({ message: "Tariff not found" });
+
+      // Deduct from wallet
+      const wallet = await storage.getOrCreateWallet(ticket.providerId);
+      const newBalance = parseFloat(wallet.balance) - parseFloat(tariff.price as string);
+      if (newBalance < 0) {
+        return res.status(400).json({ message: "Insufficient wallet balance" });
+      }
+
+      // Create wallet transaction
+      const transaction = await storage.createWalletTransaction({
+        walletId: wallet.id,
+        type: "debit",
+        amount: tariff.price as string,
+        description: `Remote Support: ${tariff.name} (Ticket #${ticket.ticketNumber})`,
+        referenceType: "support_ticket",
+        referenceId: ticketId,
+      });
+
+      // Update wallet balance
+      await storage.updateWalletBalance(wallet.id, newBalance.toString());
+
+      // Update ticket
+      await storage.updateSupportTicket(ticketId, {
+        status: "completed",
+        completedAt: new Date(),
+        resolution,
+        amountCharged: tariff.price as string,
+        walletTransactionId: transaction.id,
+      });
+
+      res.json({ message: "Ticket completed", amountCharged: tariff.price });
+    } catch (err) {
+      console.error("[Support] Complete ticket error:", err);
+      res.status(500).json({ message: "Failed to complete ticket" });
+    }
+  });
+
+  // Cancel a support ticket
+  app.post("/api/admin/support/tickets/:id/cancel", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const { reason } = req.body;
+      const ticket = await storage.getSupportTicket(ticketId);
+      if (!ticket) return res.status(404).json({ message: "Ticket not found" });
+      if (ticket.status === "completed" || ticket.status === "cancelled") {
+        return res.status(400).json({ message: "Cannot cancel completed or already cancelled ticket" });
+      }
+
+      await storage.updateSupportTicket(ticketId, {
+        status: "cancelled",
+        cancelledAt: new Date(),
+        cancellationReason: reason,
+      });
+
+      res.json({ message: "Ticket cancelled" });
+    } catch (err) {
+      console.error("[Support] Cancel ticket error:", err);
+      res.status(500).json({ message: "Failed to cancel ticket" });
+    }
+  });
+
   // Provider support tickets
   app.get("/api/support/tickets", async (req, res) => {
     try {
