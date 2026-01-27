@@ -1,0 +1,42 @@
+home/kyro360/htdocs/www.kyro360.com/kyro360# pm2 delete all
+pm2 start /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs --name kyro360
+pm2 logs --lines 30
+[PM2] Applying action deleteProcessId on app [all](ids: [ 0, 1 ])
+[PM2] [kyro360](0) ✓
+[PM2] [kyro360](1) ✓
+┌────┬───────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name      │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+└────┴───────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+[PM2][ERROR] Script not found: /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs
+[TAILING] Tailing last 30 lines for [all] processes (change the value with --lines option)
+/root/.pm2/pm2.log last 30 lines:
+PM2        | 2026-01-27T14:57:36: PM2 log: App [kyro360:0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-27T14:57:36: PM2 log: pid=193775 msg=process killed
+PM2        | 2026-01-27T14:57:36: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-01-27T14:57:36: PM2 log: App [kyro360:0] online
+PM2        | 2026-01-27T14:57:36: PM2 log: Stopping app:kyro360 id:1
+PM2        | 2026-01-27T14:57:36: PM2 log: App name:kyro360 id:1 disconnected
+PM2        | 2026-01-27T14:57:36: PM2 log: App [kyro360:1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-27T14:57:36: PM2 log: pid=193787 msg=process killed
+PM2        | 2026-01-27T14:57:36: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-27T14:57:36: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-27T14:58:24: PM2 log: Stopping app:kyro360 id:0
+PM2        | 2026-01-27T14:58:24: PM2 log: App name:kyro360 id:0 disconnected
+PM2        | 2026-01-27T14:58:24: PM2 log: App [kyro360:0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-27T14:58:24: PM2 log: pid=194265 msg=process killed
+PM2        | 2026-01-27T14:58:24: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-01-27T14:58:24: PM2 log: App [kyro360:0] online
+PM2        | 2026-01-27T14:58:24: PM2 log: Stopping app:kyro360 id:1
+PM2        | 2026-01-27T14:58:24: PM2 log: App name:kyro360 id:1 disconnected
+PM2        | 2026-01-27T14:58:24: PM2 log: App [kyro360:1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-27T14:58:24: PM2 log: pid=194277 msg=process killed
+PM2        | 2026-01-27T14:58:24: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-27T14:58:24: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-27T15:00:32: PM2 log: Stopping app:kyro360 id:0
+PM2        | 2026-01-27T15:00:32: PM2 log: Stopping app:kyro360 id:1
+PM2        | 2026-01-27T15:00:32: PM2 log: App name:kyro360 id:0 disconnected
+PM2        | 2026-01-27T15:00:32: PM2 log: App [kyro360:0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-27T15:00:32: PM2 log: App name:kyro360 id:1 disconnected
+PM2        | 2026-01-27T15:00:32: PM2 log: App [kyro360:1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-27T15:00:32: PM2 log: pid=194301 msg=process killed
+PM2        | 2026-01-27T15:00:32: PM2 log: pid=194313 msg=process killed
