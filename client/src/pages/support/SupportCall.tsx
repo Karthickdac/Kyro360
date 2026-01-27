@@ -19,8 +19,7 @@ import {
   Maximize,
   Minimize,
   Loader2,
-  Copy,
-  Check,
+  AlertCircle,
 } from "lucide-react";
 
 interface TicketDetails {
@@ -29,8 +28,10 @@ interface TicketDetails {
   roomId: string | null;
   status: string;
   providerName: string;
+  providerPhone: string;
   shopName: string;
   tariffName: string;
+  tariffCategory: string;
   description: string;
 }
 
@@ -42,15 +43,13 @@ export default function SupportCall() {
   const isAdmin = user?.role === "admin";
 
   const [peer, setPeer] = useState<Peer | null>(null);
-  const [peerId, setPeerId] = useState<string>("");
-  const [remotePeerId, setRemotePeerId] = useState<string>("");
   const [isConnected, setIsConnected] = useState(false);
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [callStatus, setCallStatus] = useState<"idle" | "calling" | "connected" | "ended">("idle");
+  const [callStatus, setCallStatus] = useState<"initializing" | "waiting" | "calling" | "connected" | "ended">("initializing");
+  const [peerReady, setPeerReady] = useState(false);
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -59,7 +58,7 @@ export default function SupportCall() {
   const currentCallRef = useRef<MediaConnection | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { data: ticket, isLoading } = useQuery<TicketDetails>({
+  const { data: ticket, isLoading, refetch } = useQuery<TicketDetails>({
     queryKey: ["/api/support/tickets", ticketId, "call"],
     queryFn: async () => {
       const endpoint = isAdmin
@@ -70,18 +69,24 @@ export default function SupportCall() {
       return response.json();
     },
     enabled: !!ticketId,
+    refetchInterval: callStatus === "waiting" ? 5000 : false,
   });
 
   useEffect(() => {
-    const newPeer = new Peer();
+    if (!ticket?.roomId) return;
+
+    const myPeerId = isAdmin ? `admin-${ticket.roomId}` : `provider-${ticket.roomId}`;
+    const newPeer = new Peer(myPeerId);
 
     newPeer.on("open", (id) => {
-      setPeerId(id);
-      console.log("[PeerJS] My peer ID:", id);
+      console.log("[PeerJS] Connected with peer ID:", id);
+      setPeerReady(true);
+      setCallStatus("waiting");
     });
 
     newPeer.on("call", async (call) => {
       console.log("[PeerJS] Incoming call from:", call.peer);
+      setCallStatus("calling");
       try {
         if (!localStreamRef.current) {
           const stream = await navigator.mediaDevices.getUserMedia({
@@ -119,7 +124,7 @@ export default function SupportCall() {
         console.error("[PeerJS] Failed to answer call:", err);
         toast({
           title: "Camera/Mic Error",
-          description: "Failed to access camera or microphone",
+          description: "Failed to access camera or microphone. Please check permissions.",
           variant: "destructive",
         });
       }
@@ -127,7 +132,15 @@ export default function SupportCall() {
 
     newPeer.on("error", (err) => {
       console.error("[PeerJS] Peer error:", err);
-      toast({ title: "Connection Error", description: err.message, variant: "destructive" });
+      if (err.type === "unavailable-id") {
+        toast({
+          title: "Session Busy",
+          description: "Another user is already connected to this session.",
+          variant: "destructive",
+        });
+      } else {
+        toast({ title: "Connection Error", description: err.message, variant: "destructive" });
+      }
     });
 
     setPeer(newPeer);
@@ -141,7 +154,7 @@ export default function SupportCall() {
       }
       newPeer.destroy();
     };
-  }, [toast]);
+  }, [ticket?.roomId, isAdmin, toast]);
 
   const startLocalStream = useCallback(async () => {
     try {
@@ -158,7 +171,7 @@ export default function SupportCall() {
       console.error("Failed to get media stream:", err);
       toast({
         title: "Permission Error",
-        description: "Please allow camera and microphone access",
+        description: "Please allow camera and microphone access in your browser settings.",
         variant: "destructive",
       });
       return null;
@@ -166,18 +179,19 @@ export default function SupportCall() {
   }, [toast]);
 
   const callPeer = useCallback(async () => {
-    if (!peer || !remotePeerId) {
-      toast({ title: "Error", description: "Please enter a peer ID to call", variant: "destructive" });
+    if (!peer || !ticket?.roomId) {
+      toast({ title: "Error", description: "Connection not ready", variant: "destructive" });
       return;
     }
 
+    const remotePeerId = isAdmin ? `provider-${ticket.roomId}` : `admin-${ticket.roomId}`;
     setCallStatus("calling");
 
     let stream = localStreamRef.current;
     if (!stream) {
       stream = await startLocalStream();
       if (!stream) {
-        setCallStatus("idle");
+        setCallStatus("waiting");
         return;
       }
     }
@@ -201,10 +215,10 @@ export default function SupportCall() {
 
     call.on("error", (err) => {
       console.error("[PeerJS] Call error:", err);
-      toast({ title: "Call Error", description: err.message, variant: "destructive" });
-      setCallStatus("idle");
+      toast({ title: "Call Error", description: "Could not connect to participant. They may not be online yet.", variant: "destructive" });
+      setCallStatus("waiting");
     });
-  }, [peer, remotePeerId, startLocalStream, toast]);
+  }, [peer, ticket?.roomId, isAdmin, startLocalStream, toast]);
 
   const endCall = useCallback(() => {
     if (currentCallRef.current) {
@@ -270,10 +284,10 @@ export default function SupportCall() {
           }
         };
         setIsScreenSharing(true);
-        toast({ title: "Screen sharing started", description: "Your screen is now visible to the other participant" });
+        toast({ title: "Screen sharing started", description: "Your screen is now visible to the other participant." });
       } catch (err) {
         console.error("Screen share error:", err);
-        toast({ title: "Screen Share Error", description: "Failed to start screen sharing", variant: "destructive" });
+        toast({ title: "Screen Share Error", description: "Failed to start screen sharing.", variant: "destructive" });
       }
     }
   }, [isScreenSharing, toast]);
@@ -289,17 +303,56 @@ export default function SupportCall() {
     }
   }, []);
 
-  const copyPeerId = useCallback(() => {
-    navigator.clipboard.writeText(peerId);
-    setCopied(true);
-    toast({ title: "Copied", description: "Your ID has been copied to clipboard" });
-    setTimeout(() => setCopied(false), 2000);
-  }, [peerId, toast]);
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]" data-testid="loading-call">
         <Loader2 className="w-8 h-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!ticket) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+        <AlertCircle className="w-12 h-12 text-destructive" />
+        <h2 className="text-xl font-semibold">Ticket Not Found</h2>
+        <p className="text-muted-foreground">The support ticket could not be loaded.</p>
+        <Button onClick={() => navigate(isAdmin ? "/admin/support-queue" : "/support")}>
+          Go Back
+        </Button>
+      </div>
+    );
+  }
+
+  if (ticket.status !== "in_progress") {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4" data-testid="session-not-started">
+        <AlertCircle className="w-12 h-12 text-yellow-500" />
+        <h2 className="text-xl font-semibold">Session Not Started</h2>
+        <p className="text-muted-foreground text-center max-w-md">
+          {isAdmin 
+            ? "Please start the session from the Support Queue before joining the call."
+            : "The admin has not started the session yet. Please wait for the scheduled time."}
+        </p>
+        <div className="flex items-center gap-2">
+          <Badge>{ticket.status.replace(/_/g, " ")}</Badge>
+        </div>
+        <Button onClick={() => navigate(isAdmin ? "/admin/support-queue" : "/support")}>
+          Go Back
+        </Button>
+      </div>
+    );
+  }
+
+  if (!ticket.roomId) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+        <AlertCircle className="w-12 h-12 text-destructive" />
+        <h2 className="text-xl font-semibold">Session Error</h2>
+        <p className="text-muted-foreground">No room ID found for this session.</p>
+        <Button onClick={() => navigate(isAdmin ? "/admin/support-queue" : "/support")}>
+          Go Back
+        </Button>
       </div>
     );
   }
@@ -309,14 +362,15 @@ export default function SupportCall() {
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold" data-testid="text-call-title">
-            Support Call - Ticket #{ticket?.ticketNumber}
+            Support Call - Ticket #{ticket.ticketNumber}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {ticket?.tariffName} - {ticket?.providerName || ticket?.shopName}
+            {ticket.tariffName} - {isAdmin ? `${ticket.providerName} (${ticket.shopName})` : "Admin Support"}
           </p>
         </div>
-        <Badge className={callStatus === "connected" ? "bg-green-500" : "bg-gray-500"}>
-          {callStatus === "idle" && "Ready"}
+        <Badge className={callStatus === "connected" ? "bg-green-500" : callStatus === "calling" ? "bg-yellow-500" : "bg-gray-500"}>
+          {callStatus === "initializing" && "Initializing..."}
+          {callStatus === "waiting" && "Waiting for participant"}
           {callStatus === "calling" && "Calling..."}
           {callStatus === "connected" && "Connected"}
           {callStatus === "ended" && "Call Ended"}
@@ -334,8 +388,14 @@ export default function SupportCall() {
               data-testid="video-remote"
             />
             {!isConnected && (
-              <div className="absolute inset-0 flex items-center justify-center text-white">
-                <p>Waiting for participant to join...</p>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-2">
+                {callStatus === "initializing" && <Loader2 className="w-8 h-8 animate-spin" />}
+                <p>
+                  {callStatus === "initializing" && "Setting up connection..."}
+                  {callStatus === "waiting" && "Waiting for participant to join..."}
+                  {callStatus === "calling" && "Calling participant..."}
+                  {callStatus === "ended" && "Call has ended"}
+                </p>
               </div>
             )}
             <div className="absolute bottom-4 right-4 w-32 h-24 md:w-48 md:h-36 bg-black rounded-lg overflow-hidden border-2 border-white shadow-lg">
@@ -347,6 +407,11 @@ export default function SupportCall() {
                 className="w-full h-full object-cover"
                 data-testid="video-local"
               />
+              {!localStreamRef.current && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-800 text-white text-xs">
+                  Camera off
+                </div>
+              )}
             </div>
           </div>
 
@@ -371,6 +436,7 @@ export default function SupportCall() {
               variant={isScreenSharing ? "default" : "outline"}
               size="icon"
               onClick={toggleScreenShare}
+              disabled={!isConnected}
               data-testid="button-toggle-screen"
             >
               {isScreenSharing ? <MonitorOff className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
@@ -392,86 +458,84 @@ export default function SupportCall() {
                 <PhoneOff className="w-5 h-5 mr-2" />
                 End Call
               </Button>
-            ) : callStatus === "idle" ? (
+            ) : callStatus === "waiting" ? (
               <Button
                 onClick={callPeer}
-                disabled={!remotePeerId}
+                disabled={!peerReady}
                 data-testid="button-start-call"
               >
                 <Phone className="w-5 h-5 mr-2" />
-                Start Call
+                Call Participant
               </Button>
-            ) : (
+            ) : callStatus === "calling" ? (
               <Button variant="outline" disabled>
                 <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                {callStatus === "calling" ? "Calling..." : "Reconnecting..."}
+                Calling...
               </Button>
-            )}
+            ) : callStatus === "ended" ? (
+              <Button
+                onClick={() => navigate(isAdmin ? "/admin/support-queue" : "/support")}
+                data-testid="button-leave"
+              >
+                Leave Session
+              </Button>
+            ) : null}
           </div>
         </div>
 
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Your Call ID</CardTitle>
+              <CardTitle className="text-base">Session Info</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 p-2 bg-muted rounded text-sm font-mono break-all">
-                  {peerId || "Connecting..."}
-                </code>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={copyPeerId}
-                  disabled={!peerId}
-                  data-testid="button-copy-id"
-                >
-                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                </Button>
+            <CardContent className="text-sm space-y-3">
+              <div>
+                <span className="text-muted-foreground">Ticket:</span>{" "}
+                <span className="font-mono font-medium">{ticket.ticketNumber}</span>
               </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Share this ID with the other participant so they can call you
-              </p>
+              <div>
+                <span className="text-muted-foreground">Service:</span>{" "}
+                <span className="font-medium">{ticket.tariffName}</span>
+              </div>
+              {isAdmin && (
+                <>
+                  <div>
+                    <span className="text-muted-foreground">Partner:</span>{" "}
+                    <span className="font-medium">{ticket.providerName}</span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Phone:</span>{" "}
+                    <span className="font-medium">{ticket.providerPhone}</span>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Call Participant</CardTitle>
+              <CardTitle className="text-base">Issue Description</CardTitle>
             </CardHeader>
-            <CardContent>
-              <input
-                type="text"
-                value={remotePeerId}
-                onChange={(e) => setRemotePeerId(e.target.value)}
-                placeholder="Enter participant's ID"
-                className="w-full p-2 border rounded text-sm"
-                data-testid="input-remote-peer-id"
-              />
-              <p className="text-xs text-muted-foreground mt-2">
-                Enter the other participant's ID to initiate the call
-              </p>
+            <CardContent className="text-sm">
+              <p>{ticket.description}</p>
             </CardContent>
           </Card>
 
-          {ticket && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Issue Details</CardTitle>
-              </CardHeader>
-              <CardContent className="text-sm space-y-2">
-                <div>
-                  <span className="text-muted-foreground">Service:</span>{" "}
-                  <span className="font-medium">{ticket.tariffName}</span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Description:</span>
-                  <p className="mt-1">{ticket.description}</p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Connection Status</CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm space-y-2">
+              <div className="flex items-center gap-2">
+                <div className={`w-2 h-2 rounded-full ${peerReady ? "bg-green-500" : "bg-yellow-500"}`} />
+                <span>{peerReady ? "Connected to server" : "Connecting..."}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className={`w-2 h-2 rounded-full ${isConnected ? "bg-green-500" : "bg-gray-400"}`} />
+                <span>{isConnected ? "Peer connected" : "Waiting for peer"}</span>
+              </div>
+            </CardContent>
+          </Card>
 
           <Button
             variant="outline"

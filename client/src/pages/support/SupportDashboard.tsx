@@ -42,6 +42,14 @@ const statusIcons: Record<string, React.ReactNode> = {
   cancelled: <XCircle className="h-4 w-4" />,
 };
 
+const formatScheduledTime = (dateStr: string) => {
+  const date = new Date(dateStr);
+  return date.toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+};
+
 export default function SupportDashboard() {
   const { data: tickets = [], isLoading: loadingTickets } = useQuery<SupportTicket[]>({
     queryKey: ["/api/support/tickets"],
@@ -60,8 +68,8 @@ export default function SupportDashboard() {
   }
 
   const activeTariffs = tariffs.filter(t => t.isActive);
-  const pendingTickets = tickets.filter(t => t.status === "pending" || t.status === "scheduled");
-  const recentTickets = tickets.slice(0, 5);
+  const activeTickets = tickets.filter(t => ["pending", "scheduled", "in_progress"].includes(t.status));
+  const recentTickets = tickets.slice(0, 10);
 
   return (
     <div className="container mx-auto py-8 px-4">
@@ -78,7 +86,7 @@ export default function SupportDashboard() {
         </Link>
       </div>
 
-      {pendingTickets.length > 0 && (
+      {activeTickets.length > 0 && (
         <Card className="mb-8 border-blue-500/50 bg-blue-500/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -88,7 +96,7 @@ export default function SupportDashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {pendingTickets.map((ticket) => (
+              {activeTickets.map((ticket) => (
                 <div
                   key={ticket.id}
                   className="flex items-center justify-between p-3 rounded-lg bg-background border"
@@ -101,14 +109,25 @@ export default function SupportDashboard() {
                     </Badge>
                     <div>
                       <p className="font-medium">{ticket.ticketNumber}</p>
-                      <p className="text-sm text-muted-foreground">{ticket.description}</p>
+                      <p className="text-sm text-muted-foreground line-clamp-1">{ticket.description}</p>
+                      {ticket.scheduledAt && ticket.status === "scheduled" && (
+                        <p className="text-xs text-primary">Scheduled: {formatScheduledTime(ticket.scheduledAt)}</p>
+                      )}
                     </div>
                   </div>
-                  <Link href={`/support/ticket/${ticket.id}`}>
-                    <Button variant="outline" size="sm" data-testid={`button-view-ticket-${ticket.id}`}>
-                      View Details
-                    </Button>
-                  </Link>
+                  {ticket.status === "in_progress" ? (
+                    <Link href={`/support/call/${ticket.id}`}>
+                      <Button size="sm" data-testid={`button-join-call-${ticket.id}`}>
+                        <Video className="h-4 w-4 mr-2" />
+                        Join Call
+                      </Button>
+                    </Link>
+                  ) : (
+                    <div className="text-sm text-muted-foreground">
+                      {ticket.status === "pending" && "Waiting for admin"}
+                      {ticket.status === "scheduled" && "Session scheduled"}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -183,7 +202,7 @@ export default function SupportDashboard() {
               {recentTickets.map((ticket) => (
                 <div
                   key={ticket.id}
-                  className="flex items-center justify-between p-3 rounded-lg border hover-elevate"
+                  className="flex items-center justify-between p-3 rounded-lg border"
                   data-testid={`ticket-history-${ticket.id}`}
                 >
                   <div className="flex items-center gap-3">
@@ -193,15 +212,18 @@ export default function SupportDashboard() {
                     <div>
                       <p className="font-medium">{ticket.ticketNumber}</p>
                       <p className="text-sm text-muted-foreground">
-                        {new Date(ticket.createdAt).toLocaleDateString()}
+                        {new Date(ticket.createdAt).toLocaleDateString()} - {ticket.status.replace("_", " ")}
                       </p>
                     </div>
                   </div>
-                  <Link href={`/support/ticket/${ticket.id}`}>
-                    <Button variant="ghost" size="sm" data-testid={`button-view-history-${ticket.id}`}>
-                      View
-                    </Button>
-                  </Link>
+                  {ticket.status === "in_progress" && (
+                    <Link href={`/support/call/${ticket.id}`}>
+                      <Button size="sm" data-testid={`button-join-history-${ticket.id}`}>
+                        <Video className="h-4 w-4 mr-2" />
+                        Join
+                      </Button>
+                    </Link>
+                  )}
                 </div>
               ))}
             </div>

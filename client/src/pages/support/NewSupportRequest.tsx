@@ -49,10 +49,13 @@ export default function NewSupportRequest() {
       const res = await apiRequest("POST", "/api/support/tickets", data);
       return res.json();
     },
-    onSuccess: (ticket: any) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/support/tickets"] });
-      toast({ title: "Support request created successfully" });
-      navigate(`/support/ticket/${ticket.id}`);
+      toast({ 
+        title: "Support request created successfully",
+        description: "You will be notified when an admin schedules your session."
+      });
+      navigate("/support");
     },
     onError: (error: any) => {
       toast({

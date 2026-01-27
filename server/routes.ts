@@ -5132,7 +5132,17 @@ _Powered by Kyro 360_`;
 
   app.get("/api/support/tickets/:ticketId/appointments", async (req, res) => {
     try {
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const sessionUser = req.user as any;
+      const provider = await storage.getProviderByUserId(sessionUser.claims.sub);
+      if (!provider) return res.status(403).json({ message: "Not a provider" });
+
       const ticketId = parseInt(req.params.ticketId);
+      const ticket = await storage.getSupportTicket(ticketId);
+      if (!ticket || ticket.providerId !== provider.id) {
+        return res.status(403).json({ message: "Not authorized to view this ticket" });
+      }
+
       const appointments = await storage.getSupportAppointments(ticketId);
       res.json(appointments);
     } catch (err) {
