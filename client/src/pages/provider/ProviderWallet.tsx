@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,8 +16,14 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Loader2, Wallet, ArrowDownCircle, ArrowUpCircle, Clock, CheckCircle, XCircle, CreditCard } from "lucide-react";
+import { Loader2, Wallet, ArrowDownCircle, ArrowUpCircle, Clock, CheckCircle, XCircle, CreditCard, Plus } from "lucide-react";
 import { format } from "date-fns";
+
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
 
 type WalletData = {
   wallet: {
@@ -41,6 +47,8 @@ type WalletData = {
 export default function ProviderWallet() {
   const { toast } = useToast();
   const [payoutOpen, setPayoutOpen] = useState(false);
+  const [rechargeOpen, setRechargeOpen] = useState(false);
+  const [rechargeAmount, setRechargeAmount] = useState("");
   const [payoutMethod, setPayoutMethod] = useState<"bank_transfer" | "upi">("bank_transfer");
   const [payoutAmount, setPayoutAmount] = useState("");
   const [bankDetails, setBankDetails] = useState({
@@ -49,6 +57,16 @@ export default function ProviderWallet() {
     bankIfsc: "",
   });
   const [upiId, setUpiId] = useState("");
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    document.body.appendChild(script);
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
 
   const { data: walletData, isLoading } = useQuery<WalletData>({
     queryKey: ["/api/wallet"],
@@ -68,6 +86,73 @@ export default function ProviderWallet() {
       toast({ title: "Failed to request payout", description: error.message, variant: "destructive" });
     },
   });
+
+  const rechargeOrderMutation = useMutation({
+    mutationFn: async (amount: number) => {
+      const res = await apiRequest("POST", "/api/wallet/recharge/create-order", { amount });
+      return res.json() as Promise<{ orderId: string; amount: number; currency: string; keyId: string }>;
+    },
+    onError: (error: any) => {
+      toast({ title: "Failed to initiate recharge", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const verifyRechargeMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("POST", "/api/wallet/recharge/verify", data);
+    },
+    onSuccess: () => {
+      toast({ title: "Wallet recharged successfully!" });
+      setRechargeOpen(false);
+      setRechargeAmount("");
+      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Payment verification failed", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleRecharge = async () => {
+    const amount = parseFloat(rechargeAmount);
+    if (isNaN(amount) || amount < 100) {
+      toast({ title: "Minimum recharge amount is ₹100", variant: "destructive" });
+      return;
+    }
+
+    try {
+      const orderData = await rechargeOrderMutation.mutateAsync(amount);
+      
+      const options = {
+        key: orderData.keyId,
+        amount: orderData.amount * 100,
+        currency: orderData.currency,
+        name: "Kyro 360",
+        description: "Wallet Recharge",
+        order_id: orderData.orderId,
+        handler: function (response: any) {
+          verifyRechargeMutation.mutate({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
+        },
+        prefill: {},
+        theme: {
+          color: "#3399cc",
+        },
+        modal: {
+          ondismiss: function () {
+            toast({ title: "Payment cancelled", variant: "destructive" });
+          },
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (error) {
+      console.error("Recharge error:", error);
+    }
+  };
 
   const handlePayoutSubmit = () => {
     const data: any = {
@@ -124,13 +209,74 @@ export default function ProviderWallet() {
             <h1 className="text-2xl font-bold">My Wallet</h1>
             <p className="text-muted-foreground">Track your earnings and request payouts</p>
           </div>
-          <Dialog open={payoutOpen} onOpenChange={setPayoutOpen}>
-            <DialogTrigger asChild>
-              <Button data-testid="button-request-payout" disabled={balance <= 0}>
-                <CreditCard className="w-4 h-4 mr-2" />
-                Request Payout
-              </Button>
-            </DialogTrigger>
+          <div className="flex gap-2">
+            <Dialog open={rechargeOpen} onOpenChange={setRechargeOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" data-testid="button-recharge">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Recharge
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Recharge Wallet</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div>
+                    <Label>Current Balance</Label>
+                    <p className="text-2xl font-bold text-green-600">₹{balance.toLocaleString("en-IN")}</p>
+                  </div>
+                  <div>
+                    <Label htmlFor="rechargeAmount">Recharge Amount (Min ₹100)</Label>
+                    <Input
+                      id="rechargeAmount"
+                      type="number"
+                      placeholder="Enter amount"
+                      value={rechargeAmount}
+                      onChange={(e) => setRechargeAmount(e.target.value)}
+                      min={100}
+                      data-testid="input-recharge-amount"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    {[500, 1000, 2000, 5000].map((amt) => (
+                      <Button
+                        key={amt}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setRechargeAmount(amt.toString())}
+                        data-testid={`button-quick-amount-${amt}`}
+                      >
+                        ₹{amt}
+                      </Button>
+                    ))}
+                  </div>
+                  <Button
+                    onClick={handleRecharge}
+                    disabled={
+                      rechargeOrderMutation.isPending ||
+                      verifyRechargeMutation.isPending ||
+                      !rechargeAmount ||
+                      parseFloat(rechargeAmount) < 100
+                    }
+                    className="w-full"
+                    data-testid="button-submit-recharge"
+                  >
+                    {(rechargeOrderMutation.isPending || verifyRechargeMutation.isPending) && (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    )}
+                    Pay ₹{rechargeAmount || "0"}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+            <Dialog open={payoutOpen} onOpenChange={setPayoutOpen}>
+              <DialogTrigger asChild>
+                <Button data-testid="button-request-payout" disabled={balance <= 0}>
+                  <CreditCard className="w-4 h-4 mr-2" />
+                  Request Payout
+                </Button>
+              </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Request Payout</DialogTitle>
@@ -233,6 +379,7 @@ export default function ProviderWallet() {
               </div>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

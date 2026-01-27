@@ -3968,6 +3968,225 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // ========== WALLET RECHARGE ==========
+
+  // In-memory store for pending recharge orders (in production, use database)
+  const pendingRechargeOrders = new Map<string, { providerId: number; amount: number; createdAt: Date }>();
+
+  // Clean up old pending orders periodically (older than 30 mins)
+  setInterval(() => {
+    const thirtyMinsAgo = new Date(Date.now() - 30 * 60 * 1000);
+    for (const [orderId, data] of pendingRechargeOrders.entries()) {
+      if (data.createdAt < thirtyMinsAgo) {
+        pendingRechargeOrders.delete(orderId);
+      }
+    }
+  }, 5 * 60 * 1000);
+
+  // Create Razorpay order for wallet recharge
+  app.post("/api/wallet/recharge/create-order", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    if (!provider) {
+      return res.status(403).json({ message: "Only providers can recharge wallet" });
+    }
+
+    try {
+      const schema = z.object({
+        amount: z.number().min(100, "Minimum recharge amount is ₹100"),
+      });
+      const { amount } = schema.parse(req.body);
+
+      if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+        return res.status(500).json({ message: "Payment gateway not configured" });
+      }
+
+      const razorpay = new Razorpay({
+        key_id: process.env.RAZORPAY_KEY_ID,
+        key_secret: process.env.RAZORPAY_KEY_SECRET,
+      });
+
+      const order = await razorpay.orders.create({
+        amount: amount * 100, // Amount in paise
+        currency: "INR",
+        receipt: `wallet_${provider.id}_${Date.now()}`,
+        notes: {
+          providerId: provider.id.toString(),
+          type: "wallet_recharge",
+        },
+      });
+
+      // Store order details server-side for verification
+      pendingRechargeOrders.set(order.id, {
+        providerId: provider.id,
+        amount: amount,
+        createdAt: new Date(),
+      });
+
+      res.json({
+        orderId: order.id,
+        amount: amount,
+        currency: "INR",
+        keyId: process.env.RAZORPAY_KEY_ID,
+      });
+    } catch (err: any) {
+      console.error("[WALLET RECHARGE] Create order error:", err);
+      res.status(500).json({ message: "Failed to create payment order" });
+    }
+  });
+
+  // Verify wallet recharge payment
+  app.post("/api/wallet/recharge/verify", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const provider = await storage.getProviderByUserId(user.claims.sub);
+    if (!provider) {
+      return res.status(403).json({ message: "Only providers can recharge wallet" });
+    }
+
+    try {
+      const schema = z.object({
+        razorpay_order_id: z.string(),
+        razorpay_payment_id: z.string(),
+        razorpay_signature: z.string(),
+      });
+      const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = schema.parse(req.body);
+
+      // Verify order exists in our server-side store
+      const orderDetails = pendingRechargeOrders.get(razorpay_order_id);
+      if (!orderDetails) {
+        return res.status(400).json({ message: "Order not found or already processed" });
+      }
+
+      // Verify provider owns this order
+      if (orderDetails.providerId !== provider.id) {
+        return res.status(403).json({ message: "Order does not belong to you" });
+      }
+
+      // Verify signature
+      const body = razorpay_order_id + "|" + razorpay_payment_id;
+      const expectedSignature = crypto
+        .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || "")
+        .update(body.toString())
+        .digest("hex");
+
+      if (expectedSignature !== razorpay_signature) {
+        return res.status(400).json({ message: "Invalid payment signature" });
+      }
+
+      // Use server-stored amount, not client-provided
+      const amount = orderDetails.amount;
+
+      // Remove order from pending (idempotency - can't process twice)
+      pendingRechargeOrders.delete(razorpay_order_id);
+
+      // Credit wallet
+      const wallet = await storage.getOrCreateWallet(provider.id);
+      const newBalance = parseFloat(wallet.balance) + amount;
+
+      await storage.updateWallet(provider.id, {
+        balance: newBalance.toString(),
+      });
+
+      // Record transaction
+      await storage.createWalletTransaction({
+        walletId: wallet.id,
+        type: "credit",
+        amount: amount.toString(),
+        description: `Wallet recharge via Razorpay (${razorpay_payment_id})`,
+        balanceAfter: newBalance.toString(),
+      });
+
+      res.json({ success: true, newBalance: newBalance.toString() });
+    } catch (err: any) {
+      console.error("[WALLET RECHARGE] Verify error:", err);
+      res.status(400).json({ message: err.message || "Payment verification failed" });
+    }
+  });
+
+  // Admin adds balance to partner wallet
+  app.post("/api/admin/partners/:id/add-balance", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    const providerId = parseInt(req.params.id);
+    const provider = await storage.getProvider(providerId);
+    if (!provider) {
+      return res.status(404).json({ message: "Partner not found" });
+    }
+
+    try {
+      const schema = z.object({
+        amount: z.number().min(1, "Amount must be at least ₹1"),
+        reason: z.string().min(1, "Reason is required"),
+      });
+      const { amount, reason } = schema.parse(req.body);
+
+      const wallet = await storage.getOrCreateWallet(provider.id);
+      const newBalance = parseFloat(wallet.balance) + amount;
+
+      await storage.updateWallet(provider.id, {
+        balance: newBalance.toString(),
+      });
+
+      // Record transaction
+      await storage.createWalletTransaction({
+        walletId: wallet.id,
+        type: "credit",
+        amount: amount.toString(),
+        description: `Admin credit: ${reason}`,
+        balanceAfter: newBalance.toString(),
+      });
+
+      res.json({ success: true, newBalance: newBalance.toString() });
+    } catch (err: any) {
+      console.error("[ADMIN WALLET] Add balance error:", err);
+      res.status(400).json({ message: err.message || "Failed to add balance" });
+    }
+  });
+
+  // Admin gets partner wallet details
+  app.get("/api/admin/partners/:id/wallet", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin only" });
+    }
+
+    const providerId = parseInt(req.params.id);
+    const provider = await storage.getProvider(providerId);
+    if (!provider) {
+      return res.status(404).json({ message: "Partner not found" });
+    }
+
+    try {
+      const wallet = await storage.getOrCreateWallet(provider.id);
+      const transactions = await storage.getWalletTransactions(wallet.id);
+      res.json({ wallet, transactions, provider: { id: provider.id, shopName: provider.shopName } });
+    } catch (err: any) {
+      console.error("[ADMIN WALLET] Get error:", err);
+      res.status(500).json({ message: "Failed to fetch wallet" });
+    }
+  });
+
   // ========== BILLING SETTINGS ==========
   
   // Get all billing settings (admin only)
@@ -4948,7 +5167,7 @@ _Powered by Kyro 360_`;
         if (teamMember.status !== "active" || !teamMember.isAvailable) {
           return res.status(400).json({ message: "Team member is not available" });
         }
-        if (teamMember.currentTicketCount >= teamMember.maxConcurrentTickets) {
+        if ((teamMember.currentTicketCount ?? 0) >= (teamMember.maxConcurrentTickets ?? 5)) {
           return res.status(400).json({ message: "Team member has reached maximum ticket capacity" });
         }
       }
@@ -5035,12 +5254,13 @@ _Powered by Kyro 360_`;
         type: "debit",
         amount: tariff.price as string,
         description: `Remote Support: ${tariff.name} (Ticket #${ticket.ticketNumber})`,
-        referenceType: "support_ticket",
-        referenceId: ticketId,
+        balanceAfter: newBalance.toString(),
       });
 
       // Update wallet balance
-      await storage.updateWalletBalance(wallet.id, newBalance.toString());
+      await storage.updateWallet(ticket.providerId!, {
+        balance: newBalance.toString(),
+      });
 
       // Update ticket
       await storage.updateSupportTicket(ticketId, {

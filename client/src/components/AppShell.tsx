@@ -22,6 +22,11 @@ interface NavItem {
   permission?: string;
 }
 
+interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
 interface Notification {
   id: number;
   userId: string;
@@ -62,27 +67,60 @@ const providerNav: NavItem[] = [
   { label: "Profile", href: "/provider/profile", icon: <User className="w-4 h-4" /> },
 ];
 
-const adminNav: NavItem[] = [
-  { label: "Dashboard", href: "/admin", icon: <LayoutDashboard className="w-4 h-4" />, permission: "dashboard:view" },
-  { label: "Customers", href: "/admin/customers", icon: <User className="w-4 h-4" />, permission: "customers:view" },
-  { label: "Partners", href: "/admin/partners", icon: <User className="w-4 h-4" />, permission: "partners:view" },
-  { label: "Products", href: "/admin/products", icon: <Package className="w-4 h-4" />, permission: "products:view" },
-  { label: "Orders", href: "/admin/orders", icon: <ClipboardList className="w-4 h-4" />, permission: "orders:view" },
-  { label: "Leads", href: "/admin/leads", icon: <ShoppingBag className="w-4 h-4" />, permission: "leads:view" },
-  { label: "Billing", href: "/admin/billing", icon: <Receipt className="w-4 h-4" />, permission: "billing:view" },
-  { label: "NVRs", href: "/admin/nvrs", icon: <HardDrive className="w-4 h-4" />, permission: "nvrs:view" },
-  { label: "NVR Issues", href: "/admin/nvr-issues", icon: <AlertTriangle className="w-4 h-4" />, permission: "nvr_issues:view" },
-  { label: "Worker Approvals", href: "/admin/labour-approvals", icon: <Users className="w-4 h-4" />, permission: "workers:view" },
-  { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" />, permission: "plans:view" },
-  { label: "Support Dashboard", href: "/admin/support-dashboard", icon: <Headphones className="w-4 h-4" />, permission: "support:view" },
-  { label: "Support Queue", href: "/admin/support-queue", icon: <Video className="w-4 h-4" />, permission: "support:view" },
-  { label: "Support Team", href: "/admin/support-team", icon: <Users className="w-4 h-4" />, permission: "support:view" },
-  { label: "Support Tariffs", href: "/admin/support-tariffs", icon: <Settings className="w-4 h-4" />, permission: "support:view" },
-  { label: "Roles", href: "/admin/roles", icon: <Settings className="w-4 h-4" />, permission: "roles:view" },
-  { label: "Payment Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" />, permission: "settings:view" },
-  { label: "SMS/WhatsApp", href: "/admin/system-settings", icon: <MessageSquare className="w-4 h-4" />, permission: "settings:view" },
-  { label: "Reports", href: "/admin/reports", icon: <BarChart3 className="w-4 h-4" />, permission: "dashboard:view" },
+const adminNavGroups: NavGroup[] = [
+  {
+    label: "Overview",
+    items: [
+      { label: "Dashboard", href: "/admin", icon: <LayoutDashboard className="w-4 h-4" />, permission: "dashboard:view" },
+      { label: "Reports", href: "/admin/reports", icon: <BarChart3 className="w-4 h-4" />, permission: "dashboard:view" },
+    ],
+  },
+  {
+    label: "Users",
+    items: [
+      { label: "Customers", href: "/admin/customers", icon: <User className="w-4 h-4" />, permission: "customers:view" },
+      { label: "Partners", href: "/admin/partners", icon: <User className="w-4 h-4" />, permission: "partners:view" },
+      { label: "Worker Approvals", href: "/admin/labour-approvals", icon: <Users className="w-4 h-4" />, permission: "workers:view" },
+    ],
+  },
+  {
+    label: "Business",
+    items: [
+      { label: "Products", href: "/admin/products", icon: <Package className="w-4 h-4" />, permission: "products:view" },
+      { label: "Orders", href: "/admin/orders", icon: <ClipboardList className="w-4 h-4" />, permission: "orders:view" },
+      { label: "Leads", href: "/admin/leads", icon: <ShoppingBag className="w-4 h-4" />, permission: "leads:view" },
+      { label: "Billing", href: "/admin/billing", icon: <Receipt className="w-4 h-4" />, permission: "billing:view" },
+      { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" />, permission: "plans:view" },
+    ],
+  },
+  {
+    label: "NVR Management",
+    items: [
+      { label: "NVRs", href: "/admin/nvrs", icon: <HardDrive className="w-4 h-4" />, permission: "nvrs:view" },
+      { label: "NVR Issues", href: "/admin/nvr-issues", icon: <AlertTriangle className="w-4 h-4" />, permission: "nvr_issues:view" },
+    ],
+  },
+  {
+    label: "Support",
+    items: [
+      { label: "Support Dashboard", href: "/admin/support-dashboard", icon: <Headphones className="w-4 h-4" />, permission: "support:view" },
+      { label: "Support Queue", href: "/admin/support-queue", icon: <Video className="w-4 h-4" />, permission: "support:view" },
+      { label: "Support Team", href: "/admin/support-team", icon: <Users className="w-4 h-4" />, permission: "support:view" },
+      { label: "Support Tariffs", href: "/admin/support-tariffs", icon: <Settings className="w-4 h-4" />, permission: "support:view" },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      { label: "Roles", href: "/admin/roles", icon: <Settings className="w-4 h-4" />, permission: "roles:view" },
+      { label: "Payment Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" />, permission: "settings:view" },
+      { label: "SMS/WhatsApp", href: "/admin/system-settings", icon: <MessageSquare className="w-4 h-4" />, permission: "settings:view" },
+    ],
+  },
 ];
+
+// Flatten for simple navigation (for support team members who need flat list)
+const adminNav: NavItem[] = adminNavGroups.flatMap(g => g.items);
 
 function NotificationBell({ unreadCount, isMobile = false }: { unreadCount: number; isMobile?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -243,7 +281,29 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   };
 
+  const getFilteredAdminNavGroups = (): NavGroup[] => {
+    if (!adminPermissions) return [];
+    // Support team members can only access support-related pages
+    if (adminPermissions.isSupportTeamMember && !adminPermissions.isSuperAdmin) {
+      return [{
+        label: "Support",
+        items: adminNav.filter(item => 
+          SUPPORT_TEAM_ALLOWED_ROUTE_PREFIXES.some(prefix => item.href.startsWith(prefix))
+        ),
+      }];
+    }
+    if (adminPermissions.isSuperAdmin) return adminNavGroups;
+    return adminNavGroups.map(group => ({
+      ...group,
+      items: group.items.filter(item =>
+        !item.permission || adminPermissions.permissions.includes(item.permission)
+      ),
+    })).filter(group => group.items.length > 0);
+  };
+
   const nav = user?.role === "admin" ? getFilteredAdminNav() : user?.role === "provider" ? providerNav : customerNav;
+  const navGroups = user?.role === "admin" ? getFilteredAdminNavGroups() : null;
+  const isAdmin = user?.role === "admin";
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -260,20 +320,41 @@ export function AppShell({ children }: { children: ReactNode }) {
             <NotificationBell unreadCount={unreadCount} />
           </div>
         </div>
-        <nav className="flex-1 p-4 space-y-1">
-          {nav.map((item) => (
-            <Link 
-              key={item.href} 
-              href={item.href}
-              className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
-                location === item.href ? "bg-white/10" : "hover:bg-white/5"
-              }`}
-              data-testid={`nav-${item.label.toLowerCase().replace(/\s/g, "-")}`}
-            >
-              {item.icon}
-              {item.label}
-            </Link>
-          ))}
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          {isAdmin && navGroups ? (
+            navGroups.map((group) => (
+              <div key={group.label} className="mb-4">
+                <p className="px-3 py-1 text-xs font-semibold text-white/50 uppercase tracking-wider">{group.label}</p>
+                {group.items.map((item) => (
+                  <Link 
+                    key={item.href} 
+                    href={item.href}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+                      location === item.href ? "bg-white/10" : "hover:bg-white/5"
+                    }`}
+                    data-testid={`nav-${item.label.toLowerCase().replace(/\s/g, "-")}`}
+                  >
+                    {item.icon}
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            ))
+          ) : (
+            nav.map((item) => (
+              <Link 
+                key={item.href} 
+                href={item.href}
+                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+                  location === item.href ? "bg-white/10" : "hover:bg-white/5"
+                }`}
+                data-testid={`nav-${item.label.toLowerCase().replace(/\s/g, "-")}`}
+              >
+                {item.icon}
+                {item.label}
+              </Link>
+            ))
+          )}
         </nav>
         <div className="p-4 border-t border-white/10">
           <Button variant="ghost" className="w-full justify-start text-white" onClick={() => logout()} data-testid="button-logout">
@@ -302,20 +383,41 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Mobile Nav */}
         {mobileOpen && (
-          <nav className="md:hidden bg-[#0f1c3f] text-white p-4 space-y-1">
-            {nav.map((item) => (
-              <Link 
-                key={item.href} 
-                href={item.href}
-                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm ${
-                  location === item.href ? "bg-white/10" : ""
-                }`}
-                onClick={() => setMobileOpen(false)}
-              >
-                {item.icon}
-                {item.label}
-              </Link>
-            ))}
+          <nav className="md:hidden bg-[#0f1c3f] text-white p-4 space-y-1 max-h-[70vh] overflow-y-auto">
+            {isAdmin && navGroups ? (
+              navGroups.map((group) => (
+                <div key={group.label} className="mb-3">
+                  <p className="px-3 py-1 text-xs font-semibold text-white/50 uppercase tracking-wider">{group.label}</p>
+                  {group.items.map((item) => (
+                    <Link 
+                      key={item.href} 
+                      href={item.href}
+                      className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm ${
+                        location === item.href ? "bg-white/10" : ""
+                      }`}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {item.icon}
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              ))
+            ) : (
+              nav.map((item) => (
+                <Link 
+                  key={item.href} 
+                  href={item.href}
+                  className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm ${
+                    location === item.href ? "bg-white/10" : ""
+                  }`}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {item.icon}
+                  {item.label}
+                </Link>
+              ))
+            )}
             <Button variant="ghost" className="w-full justify-start text-white mt-4" onClick={() => logout()}>
               <LogOut className="w-4 h-4 mr-2" />
               Logout
