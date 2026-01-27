@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Phone, Video, Plus, Clock, CheckCircle, XCircle, AlertCircle } from "lucide-react";
 import { Link } from "wouter";
+import { AppShell } from "@/components/AppShell";
 
 interface SupportTicket {
   id: number;
@@ -61,9 +62,11 @@ export default function SupportDashboard() {
 
   if (loadingTickets || loadingTariffs) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
+      <AppShell>
+        <div className="flex items-center justify-center min-h-screen">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      </AppShell>
     );
   }
 
@@ -72,7 +75,8 @@ export default function SupportDashboard() {
   const recentTickets = tickets.slice(0, 10);
 
   return (
-    <div className="container mx-auto py-8 px-4">
+    <AppShell>
+      <div className="container mx-auto py-8 px-4">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold">Remote Technical Support</h1>
@@ -230,6 +234,7 @@ export default function SupportDashboard() {
           )}
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </AppShell>
   );
 }

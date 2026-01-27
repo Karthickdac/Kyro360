@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { AppShell } from "@/components/AppShell";
 import {
   Video,
   VideoOff,
@@ -305,60 +306,69 @@ export default function SupportCall() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]" data-testid="loading-call">
-        <Loader2 className="w-8 h-8 animate-spin" />
-      </div>
+      <AppShell>
+        <div className="flex items-center justify-center min-h-[400px]" data-testid="loading-call">
+          <Loader2 className="w-8 h-8 animate-spin" />
+        </div>
+      </AppShell>
     );
   }
 
   if (!ticket) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <AlertCircle className="w-12 h-12 text-destructive" />
-        <h2 className="text-xl font-semibold">Ticket Not Found</h2>
-        <p className="text-muted-foreground">The support ticket could not be loaded.</p>
-        <Button onClick={() => navigate(isAdmin ? "/admin/support-queue" : "/support")}>
-          Go Back
-        </Button>
-      </div>
+      <AppShell>
+        <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+          <AlertCircle className="w-12 h-12 text-destructive" />
+          <h2 className="text-xl font-semibold">Ticket Not Found</h2>
+          <p className="text-muted-foreground">The support ticket could not be loaded.</p>
+          <Button onClick={() => navigate(isAdmin ? "/admin/support-queue" : "/support")}>
+            Go Back
+          </Button>
+        </div>
+      </AppShell>
     );
   }
 
   if (ticket.status !== "in_progress") {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4" data-testid="session-not-started">
-        <AlertCircle className="w-12 h-12 text-yellow-500" />
-        <h2 className="text-xl font-semibold">Session Not Started</h2>
-        <p className="text-muted-foreground text-center max-w-md">
-          {isAdmin 
-            ? "Please start the session from the Support Queue before joining the call."
-            : "The admin has not started the session yet. Please wait for the scheduled time."}
-        </p>
-        <div className="flex items-center gap-2">
-          <Badge>{ticket.status.replace(/_/g, " ")}</Badge>
+      <AppShell>
+        <div className="flex flex-col items-center justify-center min-h-[400px] gap-4" data-testid="session-not-started">
+          <AlertCircle className="w-12 h-12 text-yellow-500" />
+          <h2 className="text-xl font-semibold">Session Not Started</h2>
+          <p className="text-muted-foreground text-center max-w-md">
+            {isAdmin 
+              ? "Please start the session from the Support Queue before joining the call."
+              : "The admin has not started the session yet. Please wait for the scheduled time."}
+          </p>
+          <div className="flex items-center gap-2">
+            <Badge>{ticket.status.replace(/_/g, " ")}</Badge>
+          </div>
+          <Button onClick={() => navigate(isAdmin ? "/admin/support-queue" : "/support")}>
+            Go Back
+          </Button>
         </div>
-        <Button onClick={() => navigate(isAdmin ? "/admin/support-queue" : "/support")}>
-          Go Back
-        </Button>
-      </div>
+      </AppShell>
     );
   }
 
   if (!ticket.roomId) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <AlertCircle className="w-12 h-12 text-destructive" />
-        <h2 className="text-xl font-semibold">Session Error</h2>
-        <p className="text-muted-foreground">No room ID found for this session.</p>
-        <Button onClick={() => navigate(isAdmin ? "/admin/support-queue" : "/support")}>
-          Go Back
-        </Button>
-      </div>
+      <AppShell>
+        <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+          <AlertCircle className="w-12 h-12 text-destructive" />
+          <h2 className="text-xl font-semibold">Session Error</h2>
+          <p className="text-muted-foreground">No room ID found for this session.</p>
+          <Button onClick={() => navigate(isAdmin ? "/admin/support-queue" : "/support")}>
+            Go Back
+          </Button>
+        </div>
+      </AppShell>
     );
   }
 
   return (
-    <div className="p-4 md:p-6 max-w-6xl mx-auto" data-testid="support-call-page">
+    <AppShell>
+      <div className="p-4 md:p-6 max-w-6xl mx-auto" data-testid="support-call-page">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold" data-testid="text-call-title">
@@ -547,6 +557,7 @@ export default function SupportCall() {
           </Button>
         </div>
       </div>
-    </div>
+      </div>
+    </AppShell>
   );
 }

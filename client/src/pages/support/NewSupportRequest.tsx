@@ -10,6 +10,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Loader2, ArrowLeft, Video, Phone, Clock, Wallet } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { AppShell } from "@/components/AppShell";
 
 interface SupportTariff {
   id: number;
@@ -90,14 +91,17 @@ export default function NewSupportRequest() {
 
   if (loadingTariffs || loadingWallet) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
+      <AppShell>
+        <div className="flex items-center justify-center min-h-screen">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      </AppShell>
     );
   }
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-4xl">
+    <AppShell>
+      <div className="container mx-auto py-8 px-4 max-w-4xl">
       <Link href="/support">
         <Button variant="ghost" className="mb-4" data-testid="button-back">
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -239,6 +243,7 @@ export default function NewSupportRequest() {
           </Button>
         </div>
       </div>
-    </div>
+      </div>
+    </AppShell>
   );
 }
