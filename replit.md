@@ -187,3 +187,12 @@ npx playwright show-report       # View test report
 - Use `data-testid` attributes for element selection
 - Tests run against `http://localhost:5000`
 - Playwright auto-starts the dev server when running tests
+
+## Pending VPS Deployment Changes
+
+### January 27, 2026
+1. **Lead Assignment - Provider Filtering by Location**
+   - Admin leads page now filters provider dropdown by customer's district and city
+   - Shows only providers in matching area for easier assignment
+   - Files changed: `server/storage.ts`, `client/src/pages/admin/AdminLeads.tsx`
+   - Deploy command: `npm run build && pm2 reload all`
