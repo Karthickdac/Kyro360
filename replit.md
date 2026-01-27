@@ -203,5 +203,7 @@ npx playwright show-report       # View test report
    - Admin can add/remove team members, edit details, toggle availability, view statistics
    - Team member assignment integrated into ticket scheduling workflow
    - Automatic ticket counting: increments on assignment, decrements on completion/cancellation
-   - Files changed: `shared/schema.ts`, `server/storage.ts`, `server/routes.ts`, `client/src/pages/admin/AdminSupportTeam.tsx`, `client/src/pages/admin/AdminSupportQueue.tsx`
+   - **Restricted Access**: Support team members can only access Support Dashboard and Support Queue pages
+   - Navigation filtered for support team members; route guards prevent direct URL access to other admin pages
+   - Files changed: `shared/schema.ts`, `server/storage.ts`, `server/routes.ts`, `client/src/pages/admin/AdminSupportTeam.tsx`, `client/src/pages/admin/AdminSupportQueue.tsx`, `client/src/components/AppShell.tsx`, `client/src/App.tsx`
    - Deploy command: `npm run db:push && npm run build && pm2 reload all`

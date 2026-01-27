@@ -201,7 +201,13 @@ interface AdminPermissions {
   role: { name: string; displayName: string } | null;
   permissions: string[];
   isSuperAdmin: boolean;
+  isSupportTeamMember: boolean;
 }
+
+const SUPPORT_TEAM_ALLOWED_ROUTE_PREFIXES = [
+  "/admin/support-dashboard",
+  "/admin/support-queue",
+];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -224,6 +230,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const getFilteredAdminNav = (): NavItem[] => {
     if (!adminPermissions) return [];
+    // Support team members can only access support-related pages
+    if (adminPermissions.isSupportTeamMember && !adminPermissions.isSuperAdmin) {
+      return adminNav.filter(item => 
+        SUPPORT_TEAM_ALLOWED_ROUTE_PREFIXES.some(prefix => item.href.startsWith(prefix))
+      );
+    }
     if (adminPermissions.isSuperAdmin) return adminNav;
     return adminNav.filter(item => 
       !item.permission || adminPermissions.permissions.includes(item.permission)

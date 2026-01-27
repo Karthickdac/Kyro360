@@ -4494,10 +4494,15 @@ _Powered by Kyro 360_`;
     const userRole = await storage.getUserAdminRole(user.claims.sub);
     const permissions = await storage.getUserPermissions(user.claims.sub);
     
+    // Check if user is a support team member (restricted access)
+    const supportTeamMember = await storage.getSupportTeamMemberByUserId(user.claims.sub);
+    const isSupportTeamMember = !!supportTeamMember && supportTeamMember.status === "active";
+    
     res.json({
       role: userRole?.role || null,
       permissions,
       isSuperAdmin: userRole?.role.name === "super_admin",
+      isSupportTeamMember,
     });
   });
 

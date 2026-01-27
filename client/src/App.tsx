@@ -1,6 +1,6 @@
 import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
@@ -65,9 +65,24 @@ import Checkout from "@/pages/Checkout";
 import PaymentSuccess from "@/pages/PaymentSuccess";
 import PaymentFailed from "@/pages/PaymentFailed";
 
+const SUPPORT_TEAM_ALLOWED_ROUTES = [
+  "/admin/support-dashboard",
+  "/admin/support-queue",
+];
+
+interface AdminPermissions {
+  isSupportTeamMember: boolean;
+  isSuperAdmin: boolean;
+}
+
 function ProtectedRoute({ component: Component, allowedRoles }: { component: React.ComponentType; allowedRoles?: string[] }) {
   const { user, isLoading } = useAuth();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
+
+  const { data: adminPermissions, isLoading: permissionsLoading } = useQuery<AdminPermissions>({
+    queryKey: ["/api/admin/me/permissions"],
+    enabled: user?.role === "admin",
+  });
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -77,7 +92,23 @@ function ProtectedRoute({ component: Component, allowedRoles }: { component: Rea
     }
   }, [isLoading, user, allowedRoles, setLocation]);
 
-  if (isLoading) {
+  // Check support team member restrictions for admin routes
+  const isAllowedRouteForSupportTeam = (path: string): boolean => {
+    const pathWithoutQuery = path.split("?")[0];
+    return SUPPORT_TEAM_ALLOWED_ROUTES.some(route => pathWithoutQuery.startsWith(route));
+  };
+
+  useEffect(() => {
+    if (user?.role === "admin" && adminPermissions && !permissionsLoading) {
+      if (adminPermissions.isSupportTeamMember && !adminPermissions.isSuperAdmin) {
+        if (location.startsWith("/admin") && !isAllowedRouteForSupportTeam(location)) {
+          setLocation("/admin/support-dashboard");
+        }
+      }
+    }
+  }, [user, adminPermissions, permissionsLoading, location, setLocation]);
+
+  if (isLoading || (user?.role === "admin" && permissionsLoading)) {
     return (
       <div className="h-screen flex items-center justify-center bg-background">
         <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
@@ -87,6 +118,13 @@ function ProtectedRoute({ component: Component, allowedRoles }: { component: Rea
 
   if (!user || (allowedRoles && !allowedRoles.includes(user.role))) {
     return null;
+  }
+
+  // Block support team members from non-support routes
+  if (user.role === "admin" && adminPermissions?.isSupportTeamMember && !adminPermissions?.isSuperAdmin) {
+    if (location.startsWith("/admin") && !isAllowedRouteForSupportTeam(location)) {
+      return null;
+    }
   }
 
   return <Component />;
