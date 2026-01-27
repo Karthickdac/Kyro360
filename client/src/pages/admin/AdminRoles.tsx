@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { 
   Shield, 
@@ -9,7 +9,8 @@ import {
   Users,
   Check,
   X,
-  UserPlus
+  UserPlus,
+  Search
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,12 @@ export default function AdminRoles() {
     permissions: [] as string[],
   });
   const [selectedRoleId, setSelectedRoleId] = useState<string>("");
+  const [showAddAdminDialog, setShowAddAdminDialog] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<User[]>([]);
+  const [selectedNewAdmin, setSelectedNewAdmin] = useState<User | null>(null);
+  const [newAdminRoleId, setNewAdminRoleId] = useState<string>("");
+  const [isSearching, setIsSearching] = useState(false);
 
   const { data: roles = [], isLoading: rolesLoading } = useQuery<AdminRole[]>({
     queryKey: ["/api/admin/roles"],
@@ -155,6 +162,56 @@ export default function AdminRoles() {
       toast({ variant: "destructive", description: error.message || "Failed to assign role" });
     },
   });
+
+  const promoteUserMutation = useMutation({
+    mutationFn: async ({ userId, adminRoleId }: { userId: string; adminRoleId: number }) => {
+      return await apiRequest("POST", "/api/admin/users/promote", { userId, adminRoleId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      setShowAddAdminDialog(false);
+      setSelectedNewAdmin(null);
+      setNewAdminRoleId("");
+      setSearchQuery("");
+      setSearchResults([]);
+      toast({ description: "User promoted to admin successfully" });
+    },
+    onError: (error: any) => {
+      toast({ variant: "destructive", description: error.message || "Failed to promote user" });
+    },
+  });
+
+  useEffect(() => {
+    const searchUsers = async () => {
+      if (searchQuery.length < 2) {
+        setSearchResults([]);
+        return;
+      }
+      setIsSearching(true);
+      try {
+        const response = await fetch(`/api/admin/users/search?q=${encodeURIComponent(searchQuery)}`);
+        if (response.ok) {
+          const data = await response.json();
+          setSearchResults(data);
+        }
+      } catch (err) {
+        console.error("Search failed:", err);
+      } finally {
+        setIsSearching(false);
+      }
+    };
+
+    const debounce = setTimeout(searchUsers, 300);
+    return () => clearTimeout(debounce);
+  }, [searchQuery]);
+
+  const handlePromoteUser = () => {
+    if (!selectedNewAdmin || !newAdminRoleId) return;
+    promoteUserMutation.mutate({
+      userId: selectedNewAdmin.id,
+      adminRoleId: parseInt(newAdminRoleId),
+    });
+  };
 
   const resetRoleForm = () => {
     setRoleForm({
@@ -374,9 +431,17 @@ export default function AdminRoles() {
 
           <TabsContent value="users" className="mt-6">
             <Card>
-              <CardHeader>
-                <CardTitle>Admin Users</CardTitle>
-                <CardDescription>Assign roles to admin users</CardDescription>
+              <CardHeader className="flex flex-row items-center justify-between gap-4">
+                <div>
+                  <CardTitle>Admin Users</CardTitle>
+                  <CardDescription>Manage admin users and their roles</CardDescription>
+                </div>
+                {isSuperAdmin && (
+                  <Button onClick={() => setShowAddAdminDialog(true)} data-testid="button-add-admin">
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    Add Admin User
+                  </Button>
+                )}
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -573,6 +638,118 @@ export default function AdminRoles() {
               >
                 {assignRoleMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Assign Role
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={showAddAdminDialog} onOpenChange={(open) => {
+          setShowAddAdminDialog(open);
+          if (!open) {
+            setSearchQuery("");
+            setSearchResults([]);
+            setSelectedNewAdmin(null);
+            setNewAdminRoleId("");
+          }
+        }}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Add Admin User</DialogTitle>
+              <DialogDescription>
+                Search for an existing user and promote them to admin with a specific role
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Search User</Label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search by phone or name..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10"
+                    data-testid="input-search-user"
+                  />
+                </div>
+                {isSearching && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                    Searching...
+                  </div>
+                )}
+              </div>
+
+              {searchResults.length > 0 && !selectedNewAdmin && (
+                <div className="border rounded-lg max-h-48 overflow-y-auto">
+                  {searchResults.map((user) => (
+                    <div
+                      key={user.id}
+                      className="p-3 hover-elevate cursor-pointer border-b last:border-b-0"
+                      onClick={() => setSelectedNewAdmin(user)}
+                      data-testid={`search-result-${user.id}`}
+                    >
+                      <div className="font-medium">{user.fullName || user.username || "User"}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {user.phoneNumber} • {user.role}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {selectedNewAdmin && (
+                <div className="p-3 border rounded-lg bg-muted/50">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-medium">{selectedNewAdmin.fullName || selectedNewAdmin.username || "User"}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {selectedNewAdmin.phoneNumber} • Current role: {selectedNewAdmin.role}
+                      </div>
+                    </div>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setSelectedNewAdmin(null)}
+                      data-testid="button-clear-selection"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {selectedNewAdmin && (
+                <div className="space-y-2">
+                  <Label>Assign Role</Label>
+                  <Select value={newAdminRoleId} onValueChange={setNewAdminRoleId}>
+                    <SelectTrigger data-testid="select-new-admin-role">
+                      <SelectValue placeholder="Choose a role..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {roles.map((role) => (
+                        <SelectItem key={role.id} value={role.id.toString()}>
+                          {role.displayName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
+
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setShowAddAdminDialog(false)} data-testid="button-cancel-add-admin">
+                Cancel
+              </Button>
+              <Button
+                onClick={handlePromoteUser}
+                disabled={!selectedNewAdmin || !newAdminRoleId || promoteUserMutation.isPending}
+                data-testid="button-confirm-add-admin"
+              >
+                {promoteUserMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                Add Admin
               </Button>
             </DialogFooter>
           </DialogContent>

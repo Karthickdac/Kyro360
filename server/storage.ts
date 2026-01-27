@@ -32,6 +32,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByPhone(phoneNumber: string): Promise<User | undefined>;
   getUsersByRole(role: string): Promise<User[]>;
+  getAllUsers(): Promise<User[]>;
   getCustomersWithFilters(filters: { search?: string; district?: string; city?: string; page?: number; limit?: number }): Promise<{ data: User[]; total: number }>;
   getDashboardStats(): Promise<{
     totalLeads: number;
@@ -374,6 +375,10 @@ export class DatabaseStorage implements IStorage {
 
   async getUsersByRole(role: string): Promise<User[]> {
     return await db.select().from(users).where(eq(users.role, role));
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users);
   }
 
   async getCustomersWithFilters(filters: { search?: string; district?: string; city?: string; page?: number; limit?: number }): Promise<{ data: User[]; total: number }> {

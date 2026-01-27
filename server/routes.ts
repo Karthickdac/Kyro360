@@ -4811,6 +4811,63 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // Search users to promote to admin
+  app.get("/api/admin/users/search", requirePermission(ADMIN_PERMISSIONS.ROLES_MANAGE), async (req, res) => {
+    try {
+      const query = (req.query.q as string || "").trim();
+      if (!query || query.length < 2) {
+        return res.json([]);
+      }
+      const allUsers = await storage.getAllUsers();
+      const results = allUsers
+        .filter(u => u.role !== "admin")
+        .filter(u => 
+          u.phoneNumber?.includes(query) || 
+          u.fullName?.toLowerCase().includes(query.toLowerCase()) ||
+          u.username?.toLowerCase().includes(query.toLowerCase())
+        )
+        .slice(0, 10);
+      res.json(results);
+    } catch (err: any) {
+      console.error("[RBAC] Search users error:", err);
+      res.status(500).json({ message: "Failed to search users" });
+    }
+  });
+
+  // Promote user to admin
+  app.post("/api/admin/users/promote", requirePermission(ADMIN_PERMISSIONS.ROLES_MANAGE), async (req, res) => {
+    try {
+      const schema = z.object({
+        userId: z.string(),
+        adminRoleId: z.number(),
+      });
+      const { userId, adminRoleId } = schema.parse(req.body);
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      if (user.role === "admin") {
+        return res.status(400).json({ message: "User is already an admin" });
+      }
+
+      const role = await storage.getAdminRole(adminRoleId);
+      if (!role) {
+        return res.status(404).json({ message: "Role not found" });
+      }
+
+      await storage.updateUser(userId, { role: "admin" });
+      
+      const currentUser = req.user as any;
+      await storage.assignAdminRole(userId, adminRoleId, currentUser.claims.sub);
+
+      res.json({ message: "User promoted to admin successfully" });
+    } catch (err: any) {
+      console.error("[RBAC] Promote user error:", err);
+      res.status(500).json({ message: err.message || "Failed to promote user" });
+    }
+  });
+
   // Assign role to admin user (super admin only)
   app.post("/api/admin/users/:userId/role", requirePermission(ADMIN_PERMISSIONS.ROLES_MANAGE), async (req, res) => {
     const currentUser = req.user as any;
