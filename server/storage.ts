@@ -3,7 +3,7 @@ import {
   users, providers, services, leads, leadActivities, products, orders, orderItems, providerReviews, conversations, messages,
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
   quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests, billingSettings, labourers, adminRoles, adminUserRoles,
-  systemSettings,
+  systemSettings, supportTariffs, supportTickets, supportAppointments,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
@@ -18,7 +18,9 @@ import {
   type BillingSetting, type InsertBillingSetting,
   type Labourer, type InsertLabourer,
   type AdminRole, type InsertAdminRole, type AdminUserRole, type InsertAdminUserRole,
-  type SystemSetting, type InsertSystemSetting
+  type SystemSetting, type InsertSystemSetting,
+  type SupportTariff, type InsertSupportTariff, type SupportTicket, type InsertSupportTicket,
+  type SupportAppointment, type InsertSupportAppointment
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray, gte, lte } from "drizzle-orm";
@@ -234,6 +236,27 @@ export interface IStorage {
   getSystemSetting(category: string, key: string): Promise<SystemSetting | undefined>;
   updateSystemSetting(category: string, key: string, value: string, updatedBy: string): Promise<SystemSetting>;
   createSystemSetting(setting: InsertSystemSetting): Promise<SystemSetting>;
+
+  // Support Tariffs
+  getSupportTariffs(activeOnly?: boolean): Promise<SupportTariff[]>;
+  getSupportTariff(id: number): Promise<SupportTariff | undefined>;
+  createSupportTariff(tariff: InsertSupportTariff): Promise<SupportTariff>;
+  updateSupportTariff(id: number, updates: Partial<InsertSupportTariff>): Promise<SupportTariff>;
+  deleteSupportTariff(id: number): Promise<void>;
+
+  // Support Tickets
+  getSupportTickets(filters?: { status?: string; providerId?: number; assignedTo?: string }): Promise<(SupportTicket & { providerName?: string; tariffName?: string; assignedName?: string })[]>;
+  getSupportTicket(id: number): Promise<(SupportTicket & { providerName?: string; tariffName?: string; assignedName?: string }) | undefined>;
+  getSupportTicketByNumber(ticketNumber: string): Promise<SupportTicket | undefined>;
+  createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
+  updateSupportTicket(id: number, updates: Partial<SupportTicket>): Promise<SupportTicket>;
+  getProviderSupportTickets(providerId: number): Promise<SupportTicket[]>;
+
+  // Support Appointments
+  getSupportAppointments(ticketId: number): Promise<SupportAppointment[]>;
+  createSupportAppointment(appointment: InsertSupportAppointment): Promise<SupportAppointment>;
+  updateSupportAppointment(id: number, updates: Partial<SupportAppointment>): Promise<SupportAppointment>;
+  getUpcomingAppointments(userId?: string): Promise<(SupportAppointment & { ticketNumber?: string; providerName?: string })[]>;
 }
 
 export class DatabaseStorage implements IStorage {
