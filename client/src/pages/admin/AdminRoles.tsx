@@ -62,6 +62,7 @@ const PERMISSION_GROUPS = {
   "NVR Issues": ["nvr_issues:view", "nvr_issues:manage"],
   "Workers": ["workers:view", "workers:manage"],
   "Plans": ["plans:view", "plans:manage"],
+  "Remote Support": ["support:view", "support:manage"],
   "Settings": ["settings:view", "settings:manage"],
   "Roles": ["roles:view", "roles:manage"],
 };
