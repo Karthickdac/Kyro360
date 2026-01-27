@@ -1,0 +1,55 @@
+Last login: Tue Jan 27 09:49:34 2026 from 169.254.0.1
+root@srv1286649:~# cd /home/kyro360/htdocs/www.kyro360.com/kyro360
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
+
+> rest-express@1.0.0 build
+> tsx script/build.ts
+
+building client...
+vite v7.3.0 building client environment for production...
+✓ 2959 modules transformed.
+../dist/public/index.html                              2.13 kB │ gzip:   0.82 kB
+../dist/public/assets/index-BA9Rj7JZ.css              89.19 kB │ gzip:  14.78 kB
+../dist/public/assets/purify.es-Bzr520pe.js           22.45 kB │ gzip:   8.63 kB
+../dist/public/assets/index.es-CdOSVRdG.js           158.58 kB │ gzip:  52.93 kB
+../dist/public/assets/html2canvas.esm-DXEQVQnt.js    201.04 kB │ gzip:  47.43 kB
+../dist/public/assets/index-CMNP6oBN.js            2,076.93 kB │ gzip: 584.27 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 16.76s
+building server...
+
+  dist/index.cjs  4.7mb ⚠️
+
+⚡ Done in 1174ms
+[error] Capacitor could not find the web assets directory "/home/kyro360/htdocs/www.kyro360.com/kyro360/www".
+    Please create it and make sure it has an index.html file. You can change
+    the path of this directory in capacitor.config.json (webDir option).
+    You may need to compile the web assets for your app (typically 'npm run build').
+    More info: https://capacitorjs.com/docs/basics/building-your-app
+
+> Configure project :app
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+> Configure project :capacitor-cordova-android-plugins
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Could not determine the dependencies of task ':app:compileDebugJavaWithJavac'.
+> SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable or by setting the sdk.dir path in your project's local properties file at '/home/kyro360/htdocs/www.kyro360.com/kyro360/android/local.properties'.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 25s
