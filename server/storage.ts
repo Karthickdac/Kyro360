@@ -2478,6 +2478,139 @@ export class DatabaseStorage implements IStorage {
   async getAllProviders(): Promise<any[]> {
     return db.select().from(providers).orderBy(providers.id);
   }
+
+  // ==================== Support Tariffs ====================
+
+  async getSupportTariffs(activeOnly?: boolean): Promise<SupportTariff[]> {
+    if (activeOnly) {
+      return db.select().from(supportTariffs).where(eq(supportTariffs.isActive, true)).orderBy(supportTariffs.category, supportTariffs.name);
+    }
+    return db.select().from(supportTariffs).orderBy(supportTariffs.category, supportTariffs.name);
+  }
+
+  async getSupportTariff(id: number): Promise<SupportTariff | undefined> {
+    const [tariff] = await db.select().from(supportTariffs).where(eq(supportTariffs.id, id));
+    return tariff;
+  }
+
+  async createSupportTariff(tariff: InsertSupportTariff): Promise<SupportTariff> {
+    const [created] = await db.insert(supportTariffs).values(tariff).returning();
+    return created;
+  }
+
+  async updateSupportTariff(id: number, updates: Partial<InsertSupportTariff>): Promise<SupportTariff> {
+    const [updated] = await db.update(supportTariffs).set({ ...updates, updatedAt: new Date() }).where(eq(supportTariffs.id, id)).returning();
+    return updated;
+  }
+
+  async deleteSupportTariff(id: number): Promise<void> {
+    await db.update(supportTariffs).set({ isActive: false }).where(eq(supportTariffs.id, id));
+  }
+
+  // ==================== Support Tickets ====================
+
+  async getSupportTickets(filters?: { status?: string; providerId?: number; assignedTo?: string }): Promise<(SupportTicket & { providerName?: string; tariffName?: string; assignedName?: string })[]> {
+    const conditions: any[] = [];
+    if (filters?.status) conditions.push(eq(supportTickets.status, filters.status));
+    if (filters?.providerId) conditions.push(eq(supportTickets.providerId, filters.providerId));
+    if (filters?.assignedTo) conditions.push(eq(supportTickets.assignedTo, filters.assignedTo));
+
+    const tickets = conditions.length > 0
+      ? await db.select().from(supportTickets).where(and(...conditions)).orderBy(desc(supportTickets.createdAt))
+      : await db.select().from(supportTickets).orderBy(desc(supportTickets.createdAt));
+
+    const enriched = await Promise.all(tickets.map(async (ticket) => {
+      const [provider] = await db.select({ user: users }).from(providers).innerJoin(users, eq(providers.userId, users.id)).where(eq(providers.id, ticket.providerId));
+      const tariff = await this.getSupportTariff(ticket.tariffId);
+      const assignedUser = ticket.assignedTo ? await this.getUser(ticket.assignedTo) : undefined;
+      return {
+        ...ticket,
+        providerName: provider?.user?.fullName || 'Unknown',
+        tariffName: tariff?.name || 'Unknown',
+        assignedName: assignedUser?.fullName || undefined,
+      };
+    }));
+
+    return enriched;
+  }
+
+  async getSupportTicket(id: number): Promise<(SupportTicket & { providerName?: string; tariffName?: string; assignedName?: string }) | undefined> {
+    const [ticket] = await db.select().from(supportTickets).where(eq(supportTickets.id, id));
+    if (!ticket) return undefined;
+
+    const [provider] = await db.select({ user: users }).from(providers).innerJoin(users, eq(providers.userId, users.id)).where(eq(providers.id, ticket.providerId));
+    const tariff = await this.getSupportTariff(ticket.tariffId);
+    const assignedUser = ticket.assignedTo ? await this.getUser(ticket.assignedTo) : undefined;
+
+    return {
+      ...ticket,
+      providerName: provider?.user?.fullName || 'Unknown',
+      tariffName: tariff?.name || 'Unknown',
+      assignedName: assignedUser?.fullName || undefined,
+    };
+  }
+
+  async getSupportTicketByNumber(ticketNumber: string): Promise<SupportTicket | undefined> {
+    const [ticket] = await db.select().from(supportTickets).where(eq(supportTickets.ticketNumber, ticketNumber));
+    return ticket;
+  }
+
+  async createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket> {
+    // Generate ticket number
+    const now = new Date();
+    const prefix = `SUP${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const existingCount = await db.select({ count: sql<number>`count(*)::int` }).from(supportTickets).where(ilike(supportTickets.ticketNumber, `${prefix}%`));
+    const ticketNumber = `${prefix}${String((existingCount[0]?.count || 0) + 1).padStart(4, '0')}`;
+
+    const [created] = await db.insert(supportTickets).values({ ...ticket, ticketNumber }).returning();
+    return created;
+  }
+
+  async updateSupportTicket(id: number, updates: Partial<SupportTicket>): Promise<SupportTicket> {
+    const [updated] = await db.update(supportTickets).set({ ...updates, updatedAt: new Date() }).where(eq(supportTickets.id, id)).returning();
+    return updated;
+  }
+
+  async getProviderSupportTickets(providerId: number): Promise<SupportTicket[]> {
+    return db.select().from(supportTickets).where(eq(supportTickets.providerId, providerId)).orderBy(desc(supportTickets.createdAt));
+  }
+
+  // ==================== Support Appointments ====================
+
+  async getSupportAppointments(ticketId: number): Promise<SupportAppointment[]> {
+    return db.select().from(supportAppointments).where(eq(supportAppointments.ticketId, ticketId)).orderBy(desc(supportAppointments.createdAt));
+  }
+
+  async createSupportAppointment(appointment: InsertSupportAppointment): Promise<SupportAppointment> {
+    const [created] = await db.insert(supportAppointments).values(appointment).returning();
+    return created;
+  }
+
+  async updateSupportAppointment(id: number, updates: Partial<SupportAppointment>): Promise<SupportAppointment> {
+    const [updated] = await db.update(supportAppointments).set(updates).where(eq(supportAppointments.id, id)).returning();
+    return updated;
+  }
+
+  async getUpcomingAppointments(userId?: string): Promise<(SupportAppointment & { ticketNumber?: string; providerName?: string })[]> {
+    const now = new Date();
+    const appointments = await db.select().from(supportAppointments)
+      .where(and(
+        eq(supportAppointments.status, 'confirmed'),
+        gte(supportAppointments.startTime, now)
+      ))
+      .orderBy(supportAppointments.startTime);
+
+    const enriched = await Promise.all(appointments.map(async (apt) => {
+      const ticket = await this.getSupportTicket(apt.ticketId);
+      return {
+        ...apt,
+        ticketNumber: ticket?.ticketNumber,
+        providerName: ticket?.providerName,
+      };
+    }));
+
+    return enriched;
+  }
 }
 
 export const storage = new DatabaseStorage();
