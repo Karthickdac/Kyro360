@@ -1,0 +1,31 @@
+un `npm audit` for details.
+[fatal] The Capacitor CLI requires NodeJS >=22.0.0
+        Please install the latest LTS version.
+^[[6~^[[6~^[[6~^[[6~^[[6~
+> rest-express@1.0.0 build
+> tsx script/build.ts
+
+^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~building client...
+^[[6~^[[6~^[[6~vite v7.3.0 building client environment for production...
+^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[transforming (1) src/main.tsx^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~^[[6~✓ 2959 modules transformed.
+../dist/public/index.html                              2.13 kB │ gzip:   0.82 kB
+../dist/public/assets/index-BA9Rj7JZ.css              89.19 kB │ gzip:  14.78 kB
+../dist/public/assets/purify.es-Bzr520pe.js           22.45 kB │ gzip:   8.63 kB
+../dist/public/assets/index.es-CdOSVRdG.js           158.58 kB │ gzip:  52.93 kB
+../dist/public/assets/html2canvas.esm-DXEQVQnt.js    201.04 kB │ gzip:  47.43 kB
+../dist/public/assets/index-CMNP6oBN.js            2,076.93 kB │ gzip: 584.27 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 13.77s
+building server...
+
+  dist/index.cjs  4.7mb ⚠️
+
+⚡ Done in 597ms
+[fatal] The Capacitor CLI requires NodeJS >=22.0.0
+        Please install the latest LTS version.
+-bash: android/local.properties: No such file or directory
+-bash: cd: android: No such file or directory
