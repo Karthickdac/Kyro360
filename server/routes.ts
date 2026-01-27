@@ -161,7 +161,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         });
       }
 
-      // Send OTP based on channel setting (whatsapp, sms, or both)
+      // Send OTP with auto-fallback: SMS primary → WhatsApp secondary
       const { sendOTP: sendOtpViaWhatsApp } = await import("./services/whatsapp");
       const { sendOtpViaSms } = await import("./services/sms");
       
@@ -169,37 +169,45 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       let smsSent = false;
       const deliveryMethods: string[] = [];
       
-      if (otpChannel === "whatsapp" || otpChannel === "both") {
+      // Auto-fallback logic: SMS is always primary, WhatsApp is always fallback
+      // For "sms" channel: try SMS first, fallback to WhatsApp if SMS fails
+      // For "whatsapp" channel: try WhatsApp only
+      // For "both" channel: try SMS first, fallback to WhatsApp if SMS fails
+      
+      if (otpChannel === "sms" || otpChannel === "both") {
+        // Try SMS first (primary)
+        smsSent = await sendOtpViaSms(phoneNumber, otp, expiryMinutes);
+        if (smsSent) {
+          deliveryMethods.push("SMS");
+        } else {
+          // SMS failed, try WhatsApp as fallback
+          console.log(`[OTP] SMS failed for ${phoneNumber}, trying WhatsApp fallback...`);
+          whatsappSent = await sendOtpViaWhatsApp(phoneNumber, otp, expiryMinutes);
+          if (whatsappSent) deliveryMethods.push("WhatsApp (fallback)");
+        }
+      } else if (otpChannel === "whatsapp") {
+        // WhatsApp only channel
         whatsappSent = await sendOtpViaWhatsApp(phoneNumber, otp, expiryMinutes);
         if (whatsappSent) deliveryMethods.push("WhatsApp");
       }
       
-      if (otpChannel === "sms" || otpChannel === "both") {
-        smsSent = await sendOtpViaSms(phoneNumber, otp, expiryMinutes);
-        if (smsSent) deliveryMethods.push("SMS");
-      }
-      
       const sent = whatsappSent || smsSent;
       const methodsUsed = deliveryMethods.length > 0 ? deliveryMethods.join(" and ") : null;
-      const isAdmin = user?.role === "admin";
       
-      console.log(`[OTP] OTP for ${phoneNumber}: ${otp}, Channel: ${otpChannel}, WhatsApp: ${whatsappSent}, SMS: ${smsSent}, IsAdmin: ${isAdmin}`);
+      console.log(`[OTP] OTP for ${phoneNumber}: ${otp}, Channel: ${otpChannel}, WhatsApp: ${whatsappSent}, SMS: ${smsSent}`);
       
-      // Admin users can proceed even if OTP send fails (they use fixed OTP from settings)
-      if (!sent && !isAdmin) {
-        return res.status(500).json({ 
-          success: false, 
-          message: `Failed to send OTP. Please check ${otpChannel === "both" ? "WhatsApp and SMS" : otpChannel} configuration.`,
-          channel: otpChannel
-        });
+      // All users can proceed even if OTP send fails (they can use fixed OTP from settings)
+      // This allows login via admin default OTP when SMS/WhatsApp both fail
+      if (!sent) {
+        console.log(`[OTP] Both SMS and WhatsApp failed for ${phoneNumber}, user can use default OTP: ${adminFixedOtp}`);
       }
       
       res.json({ 
         success: true, 
         isNewUser, 
-        message: isAdmin && !sent ? `Admin login - use fixed OTP from settings` : `OTP sent via ${methodsUsed}`,
+        message: sent ? `OTP sent via ${methodsUsed}` : `OTP delivery failed. Please use the default OTP or contact support.`,
         channel: otpChannel,
-        adminBypass: isAdmin && !sent
+        fallbackUsed: !sent
       });
     } catch (err) {
       console.error("[OTP] Error:", err);
@@ -220,17 +228,21 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         return res.status(400).json({ message: "User not found. Please request OTP first." });
       }
 
-      // Get admin fixed OTP from system settings (only applies to admin users)
+      // Get admin fixed OTP from system settings (applies to ALL users as fallback)
       const otpSettings = await storage.getSystemSettings("otp");
       const adminFixedOtp = otpSettings.find(s => s.settingKey === "admin_fixed_otp")?.settingValue;
       
-      // Check if OTP matches: either the stored OTP, or admin fixed OTP for admin users only
-      const isAdminFixedOtp = user.role === "admin" && adminFixedOtp && otp === adminFixedOtp;
-      const isValidOtp = user.otp === otp || isAdminFixedOtp;
+      // Check if OTP matches: stored OTP, OR admin fixed OTP (for all users as fallback)
+      const isDefaultOtp = adminFixedOtp && otp === adminFixedOtp;
+      const isValidOtp = user.otp === otp || isDefaultOtp;
       
-      // Check expiry only for non-admin-fixed OTP
-      if (!isValidOtp || (!isAdminFixedOtp && (!user.otpExpiresAt || user.otpExpiresAt < new Date()))) {
+      // Check expiry only for non-default OTP
+      if (!isValidOtp || (!isDefaultOtp && (!user.otpExpiresAt || user.otpExpiresAt < new Date()))) {
         return res.status(400).json({ message: "Invalid or expired OTP" });
+      }
+      
+      if (isDefaultOtp) {
+        console.log(`[OTP] User ${phoneNumber} logged in using default OTP`);
       }
 
       await storage.updateUser(user.id, { otp: null, otpExpiresAt: null });
