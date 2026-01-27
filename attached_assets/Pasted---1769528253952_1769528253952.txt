@@ -1,0 +1,47 @@
+                                                                                                                                                                               
+0|kyro360  | 
+0|kyro360  | SyntaxError: Invalid or unexpected token
+0|kyro360  |     at wrapSafe (node:internal/modules/cjs/loader:1638:18)
+0|kyro360  |     at Module._compile (node:internal/modules/cjs/loader:1680:20)
+0|kyro360  |     at Object..js (node:internal/modules/cjs/loader:1839:10)
+0|kyro360  |     at Module.load (node:internal/modules/cjs/loader:1441:32)
+0|kyro360  |     at Function._load (node:internal/modules/cjs/loader:1263:12)
+0|kyro360  |     at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+0|kyro360  |     at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+0|kyro360  |     at cjsLoader (node:internal/modules/esm/translators:309:5)
+0|kyro360  |     at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:202:7)
+0|kyro360  |     at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+0|kyro360  | 2026-01-27T15:31:46: Error: DATABASE_URL must be set. Did you forget to provision a database?
+0|kyro360  | 2026-01-27T15:31:46:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:130868
+0|kyro360  | 2026-01-27T15:31:46:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+0|kyro360  | 2026-01-27T15:31:46:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:131060
+0|kyro360  | 2026-01-27T15:31:46:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+0|kyro360  | 2026-01-27T15:31:46:     at Object.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:5420)
+0|kyro360  | 2026-01-27T15:31:46:     at Module._compile (node:internal/modules/cjs/loader:1706:14)
+0|kyro360  | 2026-01-27T15:31:46:     at Object..js (node:internal/modules/cjs/loader:1839:10)
+0|kyro360  | 2026-01-27T15:31:46:     at Module.load (node:internal/modules/cjs/loader:1441:32)
+0|kyro360  | 2026-01-27T15:31:46:     at Function._load (node:internal/modules/cjs/loader:1263:12)
+0|kyro360  | 2026-01-27T15:31:46:     at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+0|kyro360  | 2026-01-27T15:33:21: Error: DATABASE_URL must be set. Did you forget to provision a database?
+0|kyro360  | 2026-01-27T15:33:21:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:130868
+0|kyro360  | 2026-01-27T15:33:21:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+0|kyro360  | 2026-01-27T15:33:21:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:131060
+0|kyro360  | 2026-01-27T15:33:21:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+0|kyro360  | 2026-01-27T15:33:21:     at Object.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:5420)
+0|kyro360  | 2026-01-27T15:33:21:     at Module._compile (node:internal/modules/cjs/loader:1706:14)
+0|kyro360  | 2026-01-27T15:33:21:     at Object..js (node:internal/modules/cjs/loader:1839:10)
+0|kyro360  | 2026-01-27T15:33:21:     at Module.load (node:internal/modules/cjs/loader:1441:32)
+0|kyro360  | 2026-01-27T15:33:21:     at Function._load (node:internal/modules/cjs/loader:1263:12)
+0|kyro360  | 2026-01-27T15:33:21:     at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+0|kyro360  | 2026-01-27T15:37:07: Error: DATABASE_URL must be set. Did you forget to provision a database?
+0|kyro360  | 2026-01-27T15:37:07:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:130868
+0|kyro360  | 2026-01-27T15:37:07:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+0|kyro360  | 2026-01-27T15:37:07:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:131060
+0|kyro360  | 2026-01-27T15:37:07:     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:230
+0|kyro360  | 2026-01-27T15:37:07:     at Object.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:5420)
+0|kyro360  | 2026-01-27T15:37:07:     at Module._compile (node:internal/modules/cjs/loader:1706:14)
+0|kyro360  | 2026-01-27T15:37:07:     at Object..js (node:internal/modules/cjs/loader:1839:10)
+0|kyro360  | 2026-01-27T15:37:07:     at Module.load (node:internal/modules/cjs/loader:1441:32)
+0|kyro360  | 2026-01-27T15:37:07:     at Function._load (node:internal/modules/cjs/loader:1263:12)
+0|kyro360  | 2026-01-27T15:37:07:     at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+
