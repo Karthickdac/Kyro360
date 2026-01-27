@@ -23,7 +23,11 @@ interface SupportTariff {
 }
 
 interface WalletInfo {
-  balance: string;
+  wallet: {
+    id: number;
+    balance: string;
+  };
+  transactions: any[];
 }
 
 export default function NewSupportRequest() {
@@ -70,7 +74,7 @@ export default function NewSupportRequest() {
   const activeTariffs = tariffs.filter(t => t.isActive);
   const categories = Array.from(new Set(activeTariffs.map(t => t.category)));
   const selectedTariffData = activeTariffs.find(t => t.id === selectedTariff);
-  const walletBalance = parseFloat(wallet?.balance || "0");
+  const walletBalance = parseFloat(wallet?.wallet?.balance || "0");
   const hasInsufficientBalance = selectedTariffData && walletBalance < parseFloat(selectedTariffData.price);
 
   const handleSubmit = () => {
