@@ -57,6 +57,7 @@ const providerNav: NavItem[] = [
   { label: "NVR Management", href: "/provider/nvrs", icon: <HardDrive className="w-4 h-4" /> },
   { label: "NVR Issues", href: "/provider/nvr-issues", icon: <AlertTriangle className="w-4 h-4" /> },
   { label: "Workers", href: "/provider/labourers", icon: <Users className="w-4 h-4" /> },
+  { label: "Technical Support", href: "/support", icon: <Headphones className="w-4 h-4" /> },
   { label: "Messages", href: "/provider/messages", icon: <MessageCircle className="w-4 h-4" /> },
   { label: "Profile", href: "/provider/profile", icon: <User className="w-4 h-4" /> },
 ];
