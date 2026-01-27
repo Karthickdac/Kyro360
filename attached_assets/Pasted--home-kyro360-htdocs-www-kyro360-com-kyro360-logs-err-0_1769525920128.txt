@@ -1,0 +1,64 @@
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-0.log last 30 lines:
+0|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+0|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+0|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+0|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+0|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+0|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+0|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:283:11)
+0|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:952:10)
+0|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+0|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+0|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+0|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+0|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+0|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+0|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+0|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+0|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:283:11)
+0|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:952:10)
+0|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+0|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+0|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+0|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+0|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+0|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+0|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+0|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-1.log last 30 lines:
+1|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+1|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+1|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+1|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+1|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+1|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+1|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:283:11)
+1|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:952:10)
+1|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+1|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+1|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+1|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+1|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+1|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+1|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+1|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+1|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:283:11)
+1|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:952:10)
+1|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+1|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+1|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+1|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+1|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+1|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+1|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+1|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
