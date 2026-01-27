@@ -3741,12 +3741,8 @@ _Powered by Kyro 360_`;
       return res.status(403).json({ message: "Only providers have wallets" });
     }
 
-    if (!provider.subscriptionActive) {
-      return res.status(403).json({ 
-        message: "Active subscription required to access wallet",
-        subscriptionRequired: true 
-      });
-    }
+    // Note: Wallet access is allowed without subscription for support payments
+    // Subscription check removed to allow providers to pay for technical support
 
     try {
       const wallet = await storage.getOrCreateWallet(provider.id);
