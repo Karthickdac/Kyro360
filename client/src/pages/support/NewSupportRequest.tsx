@@ -42,7 +42,7 @@ export default function NewSupportRequest() {
   const [callType] = useState<"video" | "audio">(defaultType as "video" | "audio");
 
   const { data: tariffs = [], isLoading: loadingTariffs } = useQuery<SupportTariff[]>({
-    queryKey: ["/api/support/tariffs", { active: true }],
+    queryKey: ["/api/support/tariffs?active=true"],
   });
 
   const { data: wallet, isLoading: loadingWallet } = useQuery<WalletInfo>({
