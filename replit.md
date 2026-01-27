@@ -188,6 +188,23 @@ npx playwright show-report       # View test report
 - Tests run against `http://localhost:5000`
 - Playwright auto-starts the dev server when running tests
 
+### Wallet Features
+- **Provider Wallet Recharge**: Razorpay payment gateway integration for wallet recharge
+  - Minimum recharge amount: ₹100
+  - Quick amount buttons: ₹500, ₹1000, ₹2000, ₹5000
+  - Server-side order validation with in-memory pending order store
+  - Secure signature verification and idempotency checks
+- **Admin Manual Balance**: Admins can add balance to partner wallets with reason tracking
+
+### Admin Portal
+- **Grouped Navigation**: Admin sidebar menus organized into 6 collapsible categories:
+  - Overview (Dashboard)
+  - Users (Customers, Partners, Support Team)
+  - Business (Products, Orders, Leads, Quotations, Subscriptions)
+  - NVR Management (NVR Issues)
+  - Support (Support Dashboard, Support Queue)
+  - Settings (System Settings)
+
 ## Pending VPS Deployment Changes
 
 ### January 27, 2026
@@ -207,3 +224,17 @@ npx playwright show-report       # View test report
    - Navigation filtered for support team members; route guards prevent direct URL access to other admin pages
    - Files changed: `shared/schema.ts`, `server/storage.ts`, `server/routes.ts`, `client/src/pages/admin/AdminSupportTeam.tsx`, `client/src/pages/admin/AdminSupportQueue.tsx`, `client/src/components/AppShell.tsx`, `client/src/App.tsx`
    - Deploy command: `npm run db:push && npm run build && pm2 reload all`
+
+3. **Wallet Recharge with Razorpay**
+   - Razorpay payment gateway integration for provider wallet recharge
+   - Server-side order validation with secure signature verification
+   - Admin can manually add balance to partner wallets with reason tracking
+   - Files changed: `server/routes.ts`, `client/src/pages/provider/ProviderWallet.tsx`
+   - Environment variables required: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
+   - Deploy command: `npm run build && pm2 reload all`
+
+4. **Admin Sidebar Grouping**
+   - Admin sidebar menus grouped into 6 logical categories for better organization
+   - Uses Collapsible component for expandable menu groups
+   - Files changed: `client/src/components/AppShell.tsx`
+   - Deploy command: `npm run build && pm2 reload all`
