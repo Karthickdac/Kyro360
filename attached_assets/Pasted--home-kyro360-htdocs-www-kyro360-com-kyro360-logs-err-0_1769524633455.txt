@@ -1,0 +1,102 @@
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-0.log last 50 lines:
+0|kyro360  |   [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: site.ping4sms.com:443, timeout: 10000ms)
+0|kyro360  |       at onConnectTimeout (node:internal/deps/undici/undici:2718:28)
+0|kyro360  |       at Immediate._onImmediate (node:internal/deps/undici/undici:2699:11)
+0|kyro360  |       at process.processImmediate (node:internal/timers:483:21) {
+0|kyro360  |     code: 'UND_ERR_CONNECT_TIMEOUT',
+0|kyro360  |     [Symbol(undici.error.UND_ERR)]: true,
+0|kyro360  |     [Symbol(undici.error.UND_ERR_CONNECT_TIMEOUT)]: true
+0|kyro360  |   }
+0|kyro360  | }
+0|kyro360  | 2026-01-27T07:51:06: [SMS] Error sending message: TypeError: fetch failed
+0|kyro360  |     at node:internal/deps/undici/undici:14902:13
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+0|kyro360  |     at async wI (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:2572)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:22730 {
+0|kyro360  |   [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: site.ping4sms.com:443, timeout: 10000ms)
+0|kyro360  |       at onConnectTimeout (node:internal/deps/undici/undici:2718:28)
+0|kyro360  |       at Immediate._onImmediate (node:internal/deps/undici/undici:2699:11)
+0|kyro360  |       at process.processImmediate (node:internal/timers:483:21) {
+0|kyro360  |     code: 'UND_ERR_CONNECT_TIMEOUT',
+0|kyro360  |     [Symbol(undici.error.UND_ERR)]: true,
+0|kyro360  |     [Symbol(undici.error.UND_ERR_CONNECT_TIMEOUT)]: true
+0|kyro360  |   }
+0|kyro360  | }
+0|kyro360  | 2026-01-27T14:27:19: [SMS] Error sending message: TypeError: fetch failed
+0|kyro360  |     at node:internal/deps/undici/undici:14902:13
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+0|kyro360  |     at async SI (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:2572)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:22764 {
+0|kyro360  |   [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: site.ping4sms.com:443, timeout: 10000ms)
+0|kyro360  |       at onConnectTimeout (node:internal/deps/undici/undici:2718:28)
+0|kyro360  |       at Immediate._onImmediate (node:internal/deps/undici/undici:2699:11)
+0|kyro360  |       at process.processImmediate (node:internal/timers:483:21) {
+0|kyro360  |     code: 'UND_ERR_CONNECT_TIMEOUT',
+0|kyro360  |     [Symbol(undici.error.UND_ERR)]: true,
+0|kyro360  |     [Symbol(undici.error.UND_ERR_CONNECT_TIMEOUT)]: true
+0|kyro360  |   }
+0|kyro360  | }
+0|kyro360  | 2026-01-27T14:27:21: [WhatsApp] API returned non-success status for 919999999999: { status: 'error', message: 'Instance ID Invalidated' }
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+0|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:283:11)
+0|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:952:10)
+0|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+0|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+0|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+0|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+0|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+0|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+0|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+0|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-1.log last 50 lines:
+1|kyro360  | 2026-01-23T14:12:14: [SMS] Error sending message: TypeError: fetch failed
+1|kyro360  |     at node:internal/deps/undici/undici:14902:13
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async wI (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:2572)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:22730 {
+1|kyro360  |   [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: site.ping4sms.com:443, timeout: 10000ms)
+1|kyro360  |       at onConnectTimeout (node:internal/deps/undici/undici:2718:28)
+1|kyro360  |       at Immediate._onImmediate (node:internal/deps/undici/undici:2699:11)
+1|kyro360  |       at process.processImmediate (node:internal/timers:483:21) {
+1|kyro360  |     code: 'UND_ERR_CONNECT_TIMEOUT',
+1|kyro360  |     [Symbol(undici.error.UND_ERR)]: true,
+1|kyro360  |     [Symbol(undici.error.UND_ERR_CONNECT_TIMEOUT)]: true
+1|kyro360  |   }
+1|kyro360  | }
+1|kyro360  | 2026-01-23T14:13:08: [WhatsApp] API returned non-success status for 917358337470: { status: 'error', message: 'Instance ID Invalidated' }
+1|kyro360  | 2026-01-23T14:14:09: [SMS] Error sending message: TypeError: fetch failed
+1|kyro360  |     at node:internal/deps/undici/undici:14902:13
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async wI (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:2572)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:22730 {
+1|kyro360  |   [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: site.ping4sms.com:443, timeout: 10000ms)
+1|kyro360  |       at onConnectTimeout (node:internal/deps/undici/undici:2718:28)
+1|kyro360  |       at Immediate._onImmediate (node:internal/deps/undici/undici:2699:11)
+1|kyro360  |       at process.processImmediate (node:internal/timers:483:21) {
+1|kyro360  |     code: 'UND_ERR_CONNECT_TIMEOUT',
+1|kyro360  |     [Symbol(undici.error.UND_ERR)]: true,
+1|kyro360  |     [Symbol(undici.error.UND_ERR_CONNECT_TIMEOUT)]: true
+1|kyro360  |   }
+1|kyro360  | }
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | error: update or delete on table "products" violates foreign key constraint "order_items_product_id_products_id_fk" on table "order_items"
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async lB.deleteProduct (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:138511)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:6891
+1|kyro360  | 2026-01-27T14:30:32: Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+1|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:283:11)
+1|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:952:10)
+1|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+1|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+1|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+1|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+1|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+1|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+1|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+1|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
