@@ -441,6 +441,23 @@ export const supportTickets = pgTable("support_tickets", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Support Team Members - Admin users who handle support tickets
+export const supportTeamMembers = pgTable("support_team_members", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  displayName: varchar("display_name", { length: 255 }).notNull(),
+  specializations: text("specializations").array().default([]), // installation, configuration, cloud_setup, etc.
+  status: text("status").notNull().default("active"), // active, inactive, on_leave
+  isAvailable: boolean("is_available").default(true), // Can accept new tickets
+  maxConcurrentTickets: integer("max_concurrent_tickets").default(5),
+  currentTicketCount: integer("current_ticket_count").default(0),
+  totalTicketsHandled: integer("total_tickets_handled").default(0),
+  averageRating: numeric("average_rating"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Support Appointments - Time slots for remote support
 export const supportAppointments = pgTable("support_appointments", {
   id: serial("id").primaryKey(),
@@ -652,6 +669,7 @@ export const insertLabourerSchema = createInsertSchema(labourers).omit({ id: tru
 export const insertSupportTariffSchema = createInsertSchema(supportTariffs).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertSupportTicketSchema = createInsertSchema(supportTickets).omit({ id: true, createdAt: true, updatedAt: true, ticketNumber: true });
 export const insertSupportAppointmentSchema = createInsertSchema(supportAppointments).omit({ id: true, createdAt: true });
+export const insertSupportTeamMemberSchema = createInsertSchema(supportTeamMembers).omit({ id: true, createdAt: true, updatedAt: true, currentTicketCount: true, totalTicketsHandled: true });
 
 // System Settings - Admin configurable settings for SMS, WhatsApp, etc.
 export const systemSettings = pgTable("system_settings", {
@@ -755,6 +773,8 @@ export type SupportTicket = typeof supportTickets.$inferSelect;
 export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
 export type SupportAppointment = typeof supportAppointments.$inferSelect;
 export type InsertSupportAppointment = z.infer<typeof insertSupportAppointmentSchema>;
+export type SupportTeamMember = typeof supportTeamMembers.$inferSelect;
+export type InsertSupportTeamMember = z.infer<typeof insertSupportTeamMemberSchema>;
 export type AdminRole = typeof adminRoles.$inferSelect;
 export type InsertAdminRole = z.infer<typeof insertAdminRoleSchema>;
 export type AdminUserRole = typeof adminUserRoles.$inferSelect;
