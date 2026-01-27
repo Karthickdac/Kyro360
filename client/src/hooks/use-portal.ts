@@ -1,19 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
-
-interface PortalInfo {
-  subdomain: string;
-  isSupportPortal: boolean;
-}
+import { useLocation } from "wouter";
 
 export function usePortal() {
-  const { data, isLoading } = useQuery<PortalInfo>({
-    queryKey: ["/api/portal"],
-    staleTime: Infinity,
-  });
+  const [location] = useLocation();
+  
+  const isSupportPortal = location.startsWith("/support");
 
   return {
-    subdomain: data?.subdomain || "main",
-    isSupportPortal: data?.isSupportPortal || false,
-    isLoading,
+    isSupportPortal,
+    isLoading: false,
   };
 }

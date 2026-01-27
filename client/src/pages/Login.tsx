@@ -12,7 +12,6 @@ import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { Loader2, Shield, Eye, Wrench, ArrowRight, ArrowLeft, Upload, User, Building2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { usePortal } from "@/hooks/use-portal";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
 const SERVICE_TYPE_OPTIONS = [
@@ -42,7 +41,6 @@ interface FormData {
 
 export default function Login() {
   const { user, isLoading: authLoading } = useAuth();
-  const { isSupportPortal } = usePortal();
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<Step>("phone");
@@ -55,7 +53,7 @@ export default function Login() {
 
   const getRedirectPath = (role: string) => {
     if (role === "admin") return "/admin";
-    if (role === "provider") return isSupportPortal ? "/support" : "/provider";
+    if (role === "provider") return "/provider";
     return "/customer";
   };
 
@@ -63,7 +61,7 @@ export default function Login() {
     if (!authLoading && user) {
       setLocation(getRedirectPath(user.role));
     }
-  }, [authLoading, user, setLocation, isSupportPortal]);
+  }, [authLoading, user, setLocation]);
 
   const [formData, setFormData] = useState<FormData>({
     userType: "customer",
