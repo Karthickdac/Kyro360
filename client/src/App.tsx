@@ -56,6 +56,7 @@ import AdminSupportQueue from "@/pages/admin/AdminSupportQueue";
 
 import SupportDashboard from "@/pages/support/SupportDashboard";
 import NewSupportRequest from "@/pages/support/NewSupportRequest";
+import SupportCall from "@/pages/support/SupportCall";
 
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
@@ -227,6 +228,9 @@ function Router() {
       </Route>
       <Route path="/support/new">
         <ProtectedRoute component={NewSupportRequest} allowedRoles={["provider"]} />
+      </Route>
+      <Route path="/support/call/:ticketId">
+        <ProtectedRoute component={SupportCall} allowedRoles={["provider", "admin"]} />
       </Route>
 
       {/* Cart & Checkout Routes */}

@@ -247,6 +247,7 @@ export interface IStorage {
   // Support Tickets
   getSupportTickets(filters?: { status?: string; providerId?: number; assignedTo?: string }): Promise<(SupportTicket & { providerName?: string; tariffName?: string; assignedName?: string })[]>;
   getSupportTicket(id: number): Promise<(SupportTicket & { providerName?: string; tariffName?: string; assignedName?: string }) | undefined>;
+  getSupportTicketEnriched(id: number): Promise<(SupportTicket & { providerName?: string; providerPhone?: string; shopName?: string; tariffName?: string; tariffCategory?: string; tariffDuration?: number; tariffPrice?: string; assignedToName?: string }) | undefined>;
   getSupportTicketByNumber(ticketNumber: string): Promise<SupportTicket | undefined>;
   createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
   updateSupportTicket(id: number, updates: Partial<SupportTicket>): Promise<SupportTicket>;
@@ -2547,6 +2548,41 @@ export class DatabaseStorage implements IStorage {
       providerName: provider?.user?.fullName || 'Unknown',
       tariffName: tariff?.name || 'Unknown',
       assignedName: assignedUser?.fullName || undefined,
+    };
+  }
+
+  async getSupportTicketEnriched(id: number): Promise<(SupportTicket & { 
+    providerName?: string; 
+    providerPhone?: string;
+    shopName?: string;
+    tariffName?: string; 
+    tariffCategory?: string;
+    tariffDuration?: number;
+    tariffPrice?: string;
+    assignedToName?: string;
+  }) | undefined> {
+    const [ticket] = await db.select().from(supportTickets).where(eq(supportTickets.id, id));
+    if (!ticket) return undefined;
+
+    const [providerData] = await db
+      .select({ provider: providers, user: users })
+      .from(providers)
+      .innerJoin(users, eq(providers.userId, users.id))
+      .where(eq(providers.id, ticket.providerId));
+    
+    const tariff = await this.getSupportTariff(ticket.tariffId);
+    const assignedUser = ticket.assignedTo ? await this.getUser(ticket.assignedTo) : undefined;
+
+    return {
+      ...ticket,
+      providerName: providerData?.user?.fullName || 'Unknown',
+      providerPhone: providerData?.user?.phoneNumber || '',
+      shopName: providerData?.provider?.shopName || '',
+      tariffName: tariff?.name || 'Unknown',
+      tariffCategory: tariff?.category || 'other',
+      tariffDuration: tariff?.durationMinutes || 30,
+      tariffPrice: tariff?.price as string || '0',
+      assignedToName: assignedUser?.fullName || undefined,
     };
   }
 

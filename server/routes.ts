@@ -5080,6 +5080,26 @@ _Powered by Kyro 360_`;
     }
   });
 
+  app.get("/api/support/tickets/:ticketId", async (req, res) => {
+    try {
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const sessionUser = req.user as any;
+      const provider = await storage.getProviderByUserId(sessionUser.claims.sub);
+      if (!provider) return res.status(403).json({ message: "Not a provider" });
+      
+      const ticketId = parseInt(req.params.ticketId);
+      const ticket = await storage.getSupportTicketEnriched(ticketId);
+      if (!ticket) return res.status(404).json({ message: "Ticket not found" });
+      if (ticket.providerId !== provider.id) {
+        return res.status(403).json({ message: "Not authorized to view this ticket" });
+      }
+      res.json(ticket);
+    } catch (err) {
+      console.error("[Support] Get provider ticket error:", err);
+      res.status(500).json({ message: "Failed to get ticket" });
+    }
+  });
+
   app.post("/api/support/tickets", async (req, res) => {
     try {
       if (!req.user) return res.status(401).json({ message: "Not authenticated" });
