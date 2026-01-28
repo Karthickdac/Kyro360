@@ -238,3 +238,31 @@ npx playwright show-report       # View test report
    - Uses Collapsible component for expandable menu groups
    - Files changed: `client/src/components/AppShell.tsx`
    - Deploy command: `npm run build && pm2 reload all`
+
+### January 28, 2026
+1. **Support Permissions for Super Admin**
+   - Added `support:view` and `support:manage` permissions to super_admin role
+   - Required SQL: `UPDATE admin_roles SET permissions = array_cat(permissions, ARRAY['support:view', 'support:manage']) WHERE name = 'super_admin';`
+   - Deploy command: Run SQL on production database
+
+2. **Add Admin User Feature**
+   - Admins can now search for existing users and promote them to admin with a role
+   - New API endpoints: `GET /api/admin/users/search`, `POST /api/admin/users/promote`
+   - UI: "Add Admin User" button in Admin Users tab with search and role selection
+   - Files changed: `server/routes.ts`, `server/storage.ts`, `client/src/pages/admin/AdminRoles.tsx`
+   - Deploy command: `npm run build && pm2 reload all`
+
+3. **Access Control Menu Restructure**
+   - Separated "Access Control" as parent group with children: Roles, Admin Users
+   - Clicking "Admin Users" navigates directly to users tab via URL parameter
+   - Files changed: `client/src/components/AppShell.tsx`, `client/src/pages/admin/AdminRoles.tsx`
+   - Deploy command: `npm run build && pm2 reload all`
+
+## Key Files Reference
+- **server/routes.ts** - All API endpoints
+- **server/storage.ts** - Database access layer with all CRUD operations
+- **shared/schema.ts** - Database schema and types
+- **client/src/components/AppShell.tsx** - Navigation sidebar structure
+- **client/src/pages/admin/AdminRoles.tsx** - Role and admin user management
+- **client/src/pages/support/NewSupportRequest.tsx** - Partner support request page
+- **client/src/pages/provider/ProviderWallet.tsx** - Partner wallet with Razorpay
