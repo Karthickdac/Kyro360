@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings, BarChart3, Headphones, Video } from "lucide-react";
+import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings, BarChart3, Headphones, Video, ChevronDown } from "lucide-react";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
 import {
   Popover,
@@ -12,6 +12,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { formatDistanceToNow } from "date-fns";
 
@@ -259,6 +264,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { mutate: logout } = useLogout();
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    "Overview": true,
+    "Users": true,
+    "Business": true,
+    "NVR Management": true,
+    "Support": true,
+    "Access Control": true,
+    "Settings": true,
+  });
+
+  const toggleGroup = (label: string) => {
+    setOpenGroups(prev => ({ ...prev, [label]: !prev[label] }));
+  };
 
   const { data: notificationCount } = useQuery<{ count: number }>({
     queryKey: ["/api/notifications/count"],
@@ -329,22 +347,32 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
           {isAdmin && navGroups ? (
             navGroups.map((group) => (
-              <div key={group.label} className="mb-4">
-                <p className="px-3 py-1 text-xs font-semibold text-white/50 uppercase tracking-wider">{group.label}</p>
-                {group.items.map((item) => (
-                  <Link 
-                    key={item.href} 
-                    href={item.href}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
-                      location === item.href ? "bg-white/10" : "hover:bg-white/5"
-                    }`}
-                    data-testid={`nav-${item.label.toLowerCase().replace(/\s/g, "-")}`}
-                  >
-                    {item.icon}
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
+              <Collapsible
+                key={group.label}
+                open={openGroups[group.label] ?? true}
+                onOpenChange={() => toggleGroup(group.label)}
+                className="mb-2"
+              >
+                <CollapsibleTrigger className="flex items-center justify-between w-full px-3 py-2 text-xs font-semibold text-white/70 uppercase tracking-wider hover:bg-white/5 rounded-md transition-colors">
+                  <span>{group.label}</span>
+                  <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${openGroups[group.label] ? "rotate-180" : ""}`} />
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-1">
+                  {group.items.map((item) => (
+                    <Link 
+                      key={item.href} 
+                      href={item.href}
+                      className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+                        location === item.href || location.startsWith(item.href.split('?')[0]) ? "bg-white/10" : "hover:bg-white/5"
+                      }`}
+                      data-testid={`nav-${item.label.toLowerCase().replace(/\s/g, "-")}`}
+                    >
+                      {item.icon}
+                      {item.label}
+                    </Link>
+                  ))}
+                </CollapsibleContent>
+              </Collapsible>
             ))
           ) : (
             nav.map((item) => (
@@ -392,22 +420,32 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav className="md:hidden bg-[#0f1c3f] text-white p-4 space-y-1 max-h-[70vh] overflow-y-auto">
             {isAdmin && navGroups ? (
               navGroups.map((group) => (
-                <div key={group.label} className="mb-3">
-                  <p className="px-3 py-1 text-xs font-semibold text-white/50 uppercase tracking-wider">{group.label}</p>
-                  {group.items.map((item) => (
-                    <Link 
-                      key={item.href} 
-                      href={item.href}
-                      className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm ${
-                        location === item.href ? "bg-white/10" : ""
-                      }`}
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      {item.icon}
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
+                <Collapsible
+                  key={group.label}
+                  open={openGroups[group.label] ?? true}
+                  onOpenChange={() => toggleGroup(group.label)}
+                  className="mb-2"
+                >
+                  <CollapsibleTrigger className="flex items-center justify-between w-full px-3 py-2 text-xs font-semibold text-white/70 uppercase tracking-wider hover:bg-white/5 rounded-md transition-colors">
+                    <span>{group.label}</span>
+                    <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${openGroups[group.label] ? "rotate-180" : ""}`} />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="mt-1">
+                    {group.items.map((item) => (
+                      <Link 
+                        key={item.href} 
+                        href={item.href}
+                        className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm ${
+                          location === item.href || location.startsWith(item.href.split('?')[0]) ? "bg-white/10" : ""
+                        }`}
+                        onClick={() => setMobileOpen(false)}
+                      >
+                        {item.icon}
+                        {item.label}
+                      </Link>
+                    ))}
+                  </CollapsibleContent>
+                </Collapsible>
               ))
             ) : (
               nav.map((item) => (
