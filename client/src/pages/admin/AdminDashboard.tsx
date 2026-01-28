@@ -97,103 +97,103 @@ export default function AdminDashboard() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6 p-4 md:p-6">
         <div>
-          <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Platform overview and analytics</p>
+          <h1 className="text-xl md:text-2xl font-bold">Admin Dashboard</h1>
+          <p className="text-muted-foreground text-sm md:text-base">Platform overview and analytics</p>
         </div>
 
         {/* Stats Cards - Row 1 */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
           <Card data-testid="stat-total-customers">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <CardContent className="p-3 md:p-4 flex items-center gap-2 md:gap-3">
+              <div className="p-1.5 md:p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                <Users className="w-4 h-4 md:w-5 md:h-5 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats?.totalCustomers || 0}</p>
-                <p className="text-sm text-muted-foreground">Total Customers</p>
+                <p className="text-lg md:text-2xl font-bold">{stats?.totalCustomers || 0}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">Customers</p>
               </div>
             </CardContent>
           </Card>
           <Card data-testid="stat-total-partners">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded-lg">
-                <UserCheck className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <CardContent className="p-3 md:p-4 flex items-center gap-2 md:gap-3">
+              <div className="p-1.5 md:p-2 bg-purple-100 dark:bg-purple-900 rounded-lg">
+                <UserCheck className="w-4 h-4 md:w-5 md:h-5 text-purple-600 dark:text-purple-400" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats?.totalProviders || 0}</p>
-                <p className="text-sm text-muted-foreground">Total Partners</p>
+                <p className="text-lg md:text-2xl font-bold">{stats?.totalProviders || 0}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">Partners</p>
               </div>
             </CardContent>
           </Card>
           <Card data-testid="stat-total-leads">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-yellow-100 dark:bg-yellow-900 rounded-lg">
-                <FileText className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
+            <CardContent className="p-3 md:p-4 flex items-center gap-2 md:gap-3">
+              <div className="p-1.5 md:p-2 bg-yellow-100 dark:bg-yellow-900 rounded-lg">
+                <FileText className="w-4 h-4 md:w-5 md:h-5 text-yellow-600 dark:text-yellow-400" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats?.totalLeads || 0}</p>
-                <p className="text-sm text-muted-foreground">Total Leads</p>
+                <p className="text-lg md:text-2xl font-bold">{stats?.totalLeads || 0}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">Leads</p>
               </div>
             </CardContent>
           </Card>
           <Card data-testid="stat-total-nvrs">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-teal-100 dark:bg-teal-900 rounded-lg">
-                <Monitor className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+            <CardContent className="p-3 md:p-4 flex items-center gap-2 md:gap-3">
+              <div className="p-1.5 md:p-2 bg-teal-100 dark:bg-teal-900 rounded-lg">
+                <Monitor className="w-4 h-4 md:w-5 md:h-5 text-teal-600 dark:text-teal-400" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats?.totalNvrs || 0}</p>
-                <p className="text-sm text-muted-foreground">Total NVRs</p>
+                <p className="text-lg md:text-2xl font-bold">{stats?.totalNvrs || 0}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">NVRs</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Stats Cards - Row 2 */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
           <Card data-testid="stat-new-leads">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-lg">
-                <TrendingUp className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+            <CardContent className="p-3 md:p-4 flex items-center gap-2 md:gap-3">
+              <div className="p-1.5 md:p-2 bg-orange-100 dark:bg-orange-900 rounded-lg">
+                <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-orange-600 dark:text-orange-400" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats?.newLeads || 0}</p>
-                <p className="text-sm text-muted-foreground">New Leads</p>
+                <p className="text-lg md:text-2xl font-bold">{stats?.newLeads || 0}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">New Leads</p>
               </div>
             </CardContent>
           </Card>
           <Card data-testid="stat-completed">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-green-100 dark:bg-green-900 rounded-lg">
-                <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+            <CardContent className="p-3 md:p-4 flex items-center gap-2 md:gap-3">
+              <div className="p-1.5 md:p-2 bg-green-100 dark:bg-green-900 rounded-lg">
+                <CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-green-600 dark:text-green-400" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats?.completedLeads || 0}</p>
-                <p className="text-sm text-muted-foreground">Completed Leads</p>
+                <p className="text-lg md:text-2xl font-bold">{stats?.completedLeads || 0}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">Completed</p>
               </div>
             </CardContent>
           </Card>
           <Card data-testid="stat-total-orders">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
-                <ShoppingCart className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <CardContent className="p-3 md:p-4 flex items-center gap-2 md:gap-3">
+              <div className="p-1.5 md:p-2 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
+                <ShoppingCart className="w-4 h-4 md:w-5 md:h-5 text-indigo-600 dark:text-indigo-400" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats?.totalOrders || 0}</p>
-                <p className="text-sm text-muted-foreground">Total Orders</p>
+                <p className="text-lg md:text-2xl font-bold">{stats?.totalOrders || 0}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">Orders</p>
               </div>
             </CardContent>
           </Card>
           <Card data-testid="stat-total-sales">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2 bg-emerald-100 dark:bg-emerald-900 rounded-lg">
-                <IndianRupee className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+            <CardContent className="p-3 md:p-4 flex items-center gap-2 md:gap-3">
+              <div className="p-1.5 md:p-2 bg-emerald-100 dark:bg-emerald-900 rounded-lg">
+                <IndianRupee className="w-4 h-4 md:w-5 md:h-5 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{formatCurrency(stats?.totalSales || 0)}</p>
-                <p className="text-sm text-muted-foreground">Total Sales</p>
+                <p className="text-lg md:text-2xl font-bold">{formatCurrency(stats?.totalSales || 0)}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">Sales</p>
               </div>
             </CardContent>
           </Card>

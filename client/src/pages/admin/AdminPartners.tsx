@@ -215,20 +215,20 @@ export default function AdminPartners() {
 
   return (
     <AppShell>
-      <div className="p-6 space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="p-4 md:p-6 space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Partner Management</h1>
+            <h1 className="text-xl md:text-2xl font-bold" data-testid="text-page-title">Partner Management</h1>
             <p className="text-muted-foreground text-sm">Manage service providers</p>
           </div>
-          <Button onClick={openAddDialog} data-testid="button-add-partner">
+          <Button onClick={openAddDialog} data-testid="button-add-partner" className="w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" />
             Add Partner
           </Button>
         </div>
 
-        <div className="flex gap-3 items-center flex-wrap">
-          <div className="relative flex-1 min-w-[200px] max-w-sm flex gap-2">
+        <div className="flex flex-col gap-3">
+          <div className="flex gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
@@ -240,51 +240,53 @@ export default function AdminPartners() {
                 className="pl-10"
               />
             </div>
-            <Button variant="outline" size="sm" onClick={handleSearch} data-testid="button-search">
+            <Button variant="outline" onClick={handleSearch} data-testid="button-search">
               Search
             </Button>
           </div>
-          <Select value={district || "_all_"} onValueChange={(v) => setDistrict(v === "_all_" ? "" : v)}>
-            <SelectTrigger className="w-[150px]" data-testid="select-district-filter">
-              <SelectValue placeholder="District" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="_all_">All Districts</SelectItem>
-              {districtsList.map((d) => (
-                <SelectItem key={d} value={d}>{d}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={city || "_all_"} onValueChange={(v) => setCity(v === "_all_" ? "" : v)} disabled={!district}>
-            <SelectTrigger className="w-[150px]" data-testid="select-city-filter">
-              <SelectValue placeholder="City" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="_all_">All Cities</SelectItem>
-              {cities.map((c) => (
-                <SelectItem key={c} value={c}>{c}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[130px]" data-testid="select-status-filter">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="inactive">Inactive</SelectItem>
-              <SelectItem value="verified">Verified</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-            </SelectContent>
-          </Select>
-          {hasFilters && (
-            <Button variant="ghost" size="sm" onClick={clearFilters} data-testid="button-clear-filters">
-              <X className="w-4 h-4 mr-1" />
-              Clear
-            </Button>
-          )}
-          <Badge variant="secondary" data-testid="text-partner-count">{totalItems} partners</Badge>
+          <div className="flex flex-wrap gap-2 items-center">
+            <Select value={district || "_all_"} onValueChange={(v) => setDistrict(v === "_all_" ? "" : v)}>
+              <SelectTrigger className="w-full sm:w-[150px]" data-testid="select-district-filter">
+                <SelectValue placeholder="District" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="_all_">All Districts</SelectItem>
+                {districtsList.map((d) => (
+                  <SelectItem key={d} value={d}>{d}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={city || "_all_"} onValueChange={(v) => setCity(v === "_all_" ? "" : v)} disabled={!district}>
+              <SelectTrigger className="w-full sm:w-[150px]" data-testid="select-city-filter">
+                <SelectValue placeholder="City" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="_all_">All Cities</SelectItem>
+                {cities.map((c) => (
+                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-full sm:w-[130px]" data-testid="select-status-filter">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
+                <SelectItem value="verified">Verified</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+              </SelectContent>
+            </Select>
+            {hasFilters && (
+              <Button variant="ghost" size="sm" onClick={clearFilters} data-testid="button-clear-filters">
+                <X className="w-4 h-4 mr-1" />
+                Clear
+              </Button>
+            )}
+            <Badge variant="secondary" data-testid="text-partner-count">{totalItems} partners</Badge>
+          </div>
         </div>
 
         {isLoading ? (

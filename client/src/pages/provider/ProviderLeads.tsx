@@ -351,40 +351,40 @@ export default function ProviderLeads() {
 
   return (
     <AppShell>
-      <div className="p-6 space-y-6">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">My Leads</h1>
-          <p className="text-muted-foreground">Manage assigned service requests through their lifecycle</p>
+          <h1 className="text-xl md:text-2xl font-bold">My Leads</h1>
+          <p className="text-muted-foreground text-sm md:text-base">Manage assigned service requests through their lifecycle</p>
         </div>
 
         <SubscriptionBanner />
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
           <Card>
-            <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold">{leads?.length || 0}</p>
+            <CardContent className="p-2 md:p-3 text-center">
+              <p className="text-xl md:text-2xl font-bold">{leads?.length || 0}</p>
               <p className="text-xs text-muted-foreground">Total Leads</p>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-yellow-600">
+            <CardContent className="p-2 md:p-3 text-center">
+              <p className="text-xl md:text-2xl font-bold text-yellow-600">
                 {leads?.filter(l => ["assigned", "site_visit_scheduled", "site_visit_done", "quotation_sent"].includes(l.status)).length || 0}
               </p>
-              <p className="text-xs text-muted-foreground">Pending Action</p>
+              <p className="text-xs text-muted-foreground">Pending</p>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-purple-600">
+            <CardContent className="p-2 md:p-3 text-center">
+              <p className="text-xl md:text-2xl font-bold text-purple-600">
                 {leads?.filter(l => ["quotation_approved", "work_in_progress", "work_completed", "payment_pending", "payment_collected"].includes(l.status)).length || 0}
               </p>
               <p className="text-xs text-muted-foreground">In Progress</p>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-green-600">
+            <CardContent className="p-2 md:p-3 text-center">
+              <p className="text-xl md:text-2xl font-bold text-green-600">
                 {leads?.filter(l => l.status === "closed").length || 0}
               </p>
               <p className="text-xs text-muted-foreground">Completed</p>

@@ -148,16 +148,16 @@ export default function AdminOrders() {
 
   return (
     <AppShell>
-    <div className="p-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div className="p-4 md:p-6">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Package className="h-6 w-6" />
+          <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+            <Package className="h-5 w-5 md:h-6 md:w-6" />
             Order Management
           </h1>
-          <p className="text-muted-foreground mt-1">Manage and process customer orders</p>
+          <p className="text-muted-foreground mt-1 text-sm">Manage and process customer orders</p>
         </div>
-        <Button variant="outline" onClick={() => refetch()} data-testid="button-refresh-orders">
+        <Button variant="outline" onClick={() => refetch()} data-testid="button-refresh-orders" className="w-full sm:w-auto">
           <RefreshCw className="h-4 w-4 mr-2" />
           Refresh
         </Button>
@@ -165,43 +165,43 @@ export default function AdminOrders() {
 
       <Card className="mb-6">
         <CardContent className="pt-4">
-          <div className="flex flex-wrap gap-4">
-            <div className="flex-1 min-w-[200px]">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search by order ID, name, phone..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9"
-                  data-testid="input-search-orders"
-                />
-              </div>
+          <div className="flex flex-col gap-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by order ID, name, phone..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9"
+                data-testid="input-search-orders"
+              />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[150px]" data-testid="select-status-filter">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                {ORDER_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>{statusConfig[s]?.label || s}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={paymentFilter} onValueChange={setPaymentFilter}>
-              <SelectTrigger className="w-[150px]" data-testid="select-payment-filter">
-                <CreditCard className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Payment" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Payments</SelectItem>
-                {PAYMENT_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>{paymentStatusConfig[s]?.label || s}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex flex-wrap gap-2">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-full sm:w-[150px]" data-testid="select-status-filter">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  {ORDER_STATUSES.map((s) => (
+                    <SelectItem key={s} value={s}>{statusConfig[s]?.label || s}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+                <SelectTrigger className="w-full sm:w-[150px]" data-testid="select-payment-filter">
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Payment" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Payments</SelectItem>
+                  {PAYMENT_STATUSES.map((s) => (
+                    <SelectItem key={s} value={s}>{paymentStatusConfig[s]?.label || s}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -223,43 +223,48 @@ export default function AdminOrders() {
             return (
               <Card key={order.id} data-testid={`card-admin-order-${order.id}`}>
                 <CardHeader className="pb-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
+                  <div className="space-y-3">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="space-y-1">
                         <CardTitle className="text-base">Order #{order.id}</CardTitle>
-                        <Badge variant={status.variant} className="gap-1">
-                          <StatusIcon className="h-3 w-3" />
-                          {status.label}
-                        </Badge>
-                        <Badge variant={paymentStatus.variant} className="gap-1">
-                          <CreditCard className="h-3 w-3" />
-                          {paymentStatus.label}
-                        </Badge>
-                        <Badge variant="outline">{order.userType}</Badge>
+                        <p className="text-xs text-muted-foreground">
+                          {order.createdAt ? format(new Date(order.createdAt), "PPP 'at' p") : "N/A"}
+                        </p>
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        {order.createdAt ? format(new Date(order.createdAt), "PPP 'at' p") : "N/A"}
-                      </p>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handlePrintDispatchSlip(order)}
+                          data-testid={`button-print-slip-${order.id}`}
+                          className="flex-1 sm:flex-none"
+                        >
+                          <Printer className="h-4 w-4 mr-1" />
+                          <span className="hidden sm:inline">Dispatch Slip</span>
+                          <span className="sm:hidden">Print</span>
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedOrder(order)}
+                          data-testid={`button-view-order-${order.id}`}
+                          className="flex-1 sm:flex-none"
+                        >
+                          <Eye className="h-4 w-4 mr-1" />
+                          Details
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handlePrintDispatchSlip(order)}
-                        data-testid={`button-print-slip-${order.id}`}
-                      >
-                        <Printer className="h-4 w-4 mr-1" />
-                        Dispatch Slip
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelectedOrder(order)}
-                        data-testid={`button-view-order-${order.id}`}
-                      >
-                        <Eye className="h-4 w-4 mr-1" />
-                        Details
-                      </Button>
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge variant={status.variant} className="gap-1">
+                        <StatusIcon className="h-3 w-3" />
+                        {status.label}
+                      </Badge>
+                      <Badge variant={paymentStatus.variant} className="gap-1">
+                        <CreditCard className="h-3 w-3" />
+                        {paymentStatus.label}
+                      </Badge>
+                      <Badge variant="outline">{order.userType}</Badge>
                     </div>
                   </div>
                 </CardHeader>

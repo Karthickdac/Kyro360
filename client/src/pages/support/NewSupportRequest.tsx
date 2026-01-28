@@ -105,7 +105,7 @@ export default function NewSupportRequest() {
 
   return (
     <AppShell>
-      <div className="container mx-auto py-8 px-4 max-w-4xl">
+      <div className="container mx-auto py-4 md:py-8 px-4 max-w-4xl">
       <Link href="/support">
         <Button variant="ghost" className="mb-4" data-testid="button-back">
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -113,19 +113,19 @@ export default function NewSupportRequest() {
         </Button>
       </Link>
 
-      <div className="flex items-center gap-3 mb-8">
+      <div className="flex items-center gap-3 mb-6 md:mb-8">
         {callType === "video" ? (
-          <Video className="h-8 w-8 text-primary" />
+          <Video className="h-6 w-6 md:h-8 md:w-8 text-primary" />
         ) : (
-          <Phone className="h-8 w-8 text-primary" />
+          <Phone className="h-6 w-6 md:h-8 md:w-8 text-primary" />
         )}
         <div>
-          <h1 className="text-3xl font-bold">New {callType === "video" ? "Video" : "Audio"} Support Request</h1>
-          <p className="text-muted-foreground">Select a service and describe your issue</p>
+          <h1 className="text-xl md:text-3xl font-bold">New {callType === "video" ? "Video" : "Audio"} Support</h1>
+          <p className="text-muted-foreground text-sm md:text-base">Select a service and describe your issue</p>
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-4 md:gap-6 md:grid-cols-3">
         <div className="md:col-span-2 space-y-6">
           {categories.map((category) => (
             <Card key={category}>

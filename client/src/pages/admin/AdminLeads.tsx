@@ -231,21 +231,21 @@ export default function AdminLeads() {
 
   return (
     <AppShell>
-      <div className="p-6 space-y-6">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
         <div>
-          <h1 className="text-2xl font-bold" data-testid="text-page-title">Leads Management</h1>
-          <p className="text-muted-foreground">View, assign, and track all customer leads through their lifecycle</p>
+          <h1 className="text-xl md:text-2xl font-bold" data-testid="text-page-title">Leads Management</h1>
+          <p className="text-muted-foreground text-sm md:text-base">View, assign, and track all customer leads</p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
           <Card 
             className={`cursor-pointer transition-all ${statusFilter === "all" ? 'ring-2 ring-primary' : ''}`}
             onClick={() => setStatusFilter("all")}
             data-testid="filter-all"
           >
-            <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold">{statusCounts.all}</p>
-              <p className="text-xs text-muted-foreground">Total</p>
+            <CardContent className="p-2 md:p-3 text-center">
+              <p className="text-lg md:text-2xl font-bold">{statusCounts.all}</p>
+              <p className="text-[10px] md:text-xs text-muted-foreground">Total</p>
             </CardContent>
           </Card>
           <Card 
@@ -253,9 +253,9 @@ export default function AdminLeads() {
             onClick={() => setStatusFilter("new")}
             data-testid="filter-new"
           >
-            <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-blue-600">{statusCounts.new}</p>
-              <p className="text-xs text-muted-foreground">New</p>
+            <CardContent className="p-2 md:p-3 text-center">
+              <p className="text-lg md:text-2xl font-bold text-blue-600">{statusCounts.new}</p>
+              <p className="text-[10px] md:text-xs text-muted-foreground">New</p>
             </CardContent>
           </Card>
           <Card 
@@ -263,9 +263,9 @@ export default function AdminLeads() {
             onClick={() => setStatusFilter("assigned")}
             data-testid="filter-assigned"
           >
-            <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-yellow-600">{statusCounts.assigned}</p>
-              <p className="text-xs text-muted-foreground">Assigned</p>
+            <CardContent className="p-2 md:p-3 text-center">
+              <p className="text-lg md:text-2xl font-bold text-yellow-600">{statusCounts.assigned}</p>
+              <p className="text-[10px] md:text-xs text-muted-foreground">Assigned</p>
             </CardContent>
           </Card>
           <Card 
@@ -273,9 +273,9 @@ export default function AdminLeads() {
             onClick={() => setStatusFilter("in_progress")}
             data-testid="filter-in-progress"
           >
-            <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-purple-600">{statusCounts.in_progress}</p>
-              <p className="text-xs text-muted-foreground">In Progress</p>
+            <CardContent className="p-2 md:p-3 text-center">
+              <p className="text-lg md:text-2xl font-bold text-purple-600">{statusCounts.in_progress}</p>
+              <p className="text-[10px] md:text-xs text-muted-foreground">Active</p>
             </CardContent>
           </Card>
           <Card 
@@ -283,9 +283,9 @@ export default function AdminLeads() {
             onClick={() => setStatusFilter("closed")}
             data-testid="filter-closed"
           >
-            <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-green-600">{statusCounts.closed}</p>
-              <p className="text-xs text-muted-foreground">Closed</p>
+            <CardContent className="p-2 md:p-3 text-center">
+              <p className="text-lg md:text-2xl font-bold text-green-600">{statusCounts.closed}</p>
+              <p className="text-[10px] md:text-xs text-muted-foreground">Closed</p>
             </CardContent>
           </Card>
           <Card 
@@ -293,9 +293,9 @@ export default function AdminLeads() {
             onClick={() => setStatusFilter("cancelled")}
             data-testid="filter-cancelled"
           >
-            <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-red-600">{statusCounts.cancelled}</p>
-              <p className="text-xs text-muted-foreground">Cancelled</p>
+            <CardContent className="p-2 md:p-3 text-center">
+              <p className="text-lg md:text-2xl font-bold text-red-600">{statusCounts.cancelled}</p>
+              <p className="text-[10px] md:text-xs text-muted-foreground">Cancel</p>
             </CardContent>
           </Card>
         </div>

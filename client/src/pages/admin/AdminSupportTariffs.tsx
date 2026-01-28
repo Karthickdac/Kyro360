@@ -273,6 +273,7 @@ export default function AdminSupportTariffs() {
             <CardDescription>{groupedTariffs[category].length} service(s)</CardDescription>
           </CardHeader>
           <CardContent>
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -336,6 +337,7 @@ export default function AdminSupportTariffs() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           </CardContent>
         </Card>
       ))}

@@ -371,6 +371,7 @@ export default function AdminSupportTeam() {
                 No team members added yet. Add admin users to handle support tickets.
               </div>
             ) : (
+              <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -461,6 +462,7 @@ export default function AdminSupportTeam() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
             )}
           </CardContent>
         </Card>
