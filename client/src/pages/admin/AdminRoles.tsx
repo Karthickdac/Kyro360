@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { 
   Shield, 
   Loader2, 
@@ -70,7 +71,10 @@ const PERMISSION_GROUPS = {
 
 export default function AdminRoles() {
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("roles");
+  const [location] = useLocation();
+  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  const tabFromUrl = urlParams.get('tab');
+  const [activeTab, setActiveTab] = useState(tabFromUrl === 'users' ? 'users' : 'roles');
   const [showRoleDialog, setShowRoleDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [editingRole, setEditingRole] = useState<AdminRole | null>(null);

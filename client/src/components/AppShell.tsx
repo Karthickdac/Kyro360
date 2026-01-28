@@ -110,9 +110,15 @@ const adminNavGroups: NavGroup[] = [
     ],
   },
   {
-    label: "Settings",
+    label: "Access Control",
     items: [
       { label: "Roles", href: "/admin/roles", icon: <Settings className="w-4 h-4" />, permission: "roles:view" },
+      { label: "Admin Users", href: "/admin/roles?tab=users", icon: <Users className="w-4 h-4" />, permission: "roles:view" },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
       { label: "Payment Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" />, permission: "settings:view" },
       { label: "SMS/WhatsApp", href: "/admin/system-settings", icon: <MessageSquare className="w-4 h-4" />, permission: "settings:view" },
     ],
