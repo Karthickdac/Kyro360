@@ -1,0 +1,150 @@
+[PM2] Applying action reloadProcessId on app [all](ids: [ 0, 1 ])
+[PM2] [kyro360](0) ✓
+[PM2] [kyro360](1) ✓
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360# pm2 logs --lines 50
+[TAILING] Tailing last 50 lines for [all] processes (change the value with --lines option)
+/root/.pm2/pm2.log last 50 lines:
+PM2        | 2026-01-29T16:21:49: PM2 log: Stopping app:kyro360 id:_old_0
+PM2        | 2026-01-29T16:21:49: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-01-29T16:21:49: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T16:21:49: PM2 log: pid=234603 msg=process killed
+PM2        | 2026-01-29T16:21:49: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-29T16:21:49: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-29T16:21:52: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-01-29T16:21:52: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-01-29T16:21:52: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T16:21:52: PM2 log: pid=198120 msg=process killed
+PM2        | 2026-01-29T16:22:34: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-01-29T16:22:34: PM2 log: App [kyro360:0] online
+PM2        | 2026-01-29T16:22:37: PM2 log: Stopping app:kyro360 id:_old_0
+PM2        | 2026-01-29T16:22:37: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-01-29T16:22:37: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T16:22:37: PM2 log: pid=242274 msg=process killed
+PM2        | 2026-01-29T16:22:37: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-29T16:22:37: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-29T16:22:40: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-01-29T16:22:40: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-01-29T16:22:40: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T16:22:40: PM2 log: pid=242287 msg=process killed
+PM2        | 2026-01-29T16:26:41: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-01-29T16:26:41: PM2 log: App [kyro360:0] online
+PM2        | 2026-01-29T16:26:41: PM2 log: -reload- New worker listening
+PM2        | 2026-01-29T16:26:41: PM2 log: Stopping app:kyro360 id:_old_0
+PM2        | 2026-01-29T16:26:41: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-01-29T16:26:41: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T16:26:41: PM2 log: pid=242371 msg=process killed
+PM2        | 2026-01-29T16:26:41: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-29T16:26:41: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-29T16:26:42: PM2 log: -reload- New worker listening
+PM2        | 2026-01-29T16:26:42: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-01-29T16:26:42: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-01-29T16:26:42: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T16:26:42: PM2 log: pid=242383 msg=process killed
+PM2        | 2026-01-29T16:34:46: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-01-29T16:34:46: PM2 log: App [kyro360:0] online
+PM2        | 2026-01-29T16:34:47: PM2 log: -reload- New worker listening
+PM2        | 2026-01-29T16:34:47: PM2 log: Stopping app:kyro360 id:_old_0
+PM2        | 2026-01-29T16:34:47: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-01-29T16:34:47: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T16:34:47: PM2 log: pid=242750 msg=process killed
+PM2        | 2026-01-29T16:34:47: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-29T16:34:47: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-29T16:34:48: PM2 log: -reload- New worker listening
+PM2        | 2026-01-29T16:34:48: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-01-29T16:34:48: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-01-29T16:34:48: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T16:34:48: PM2 log: pid=242762 msg=process killed
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-0.log last 50 lines:
+0|kyro360  | 2026-01-27T16:17:15: [WALLET RECHARGE] Create order error: {
+0|kyro360  |   statusCode: 401,
+0|kyro360  |   error: { code: 'BAD_REQUEST_ERROR', description: 'Authentication failed' }
+0|kyro360  | }
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+0|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:283:11)
+0|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:952:10)
+0|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+0|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+0|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+0|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+0|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+0|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+0|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+0|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+0|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:283:11)
+0|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:952:10)
+0|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+0|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+0|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+0|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+0|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+0|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+0|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+0|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-1.log last 50 lines:
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+1|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:283:11)
+1|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:952:10)
+1|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+1|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+1|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+1|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+1|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+1|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+1|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+1|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs' imported from /usr/local/lib/node_modules/pm2/lib/ProcessContainer.js
+1|kyro360  |     at finalizeResolution (node:internal/modules/esm/resolve:283:11)
+1|kyro360  |     at moduleResolve (node:internal/modules/esm/resolve:952:10)
+1|kyro360  |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+1|kyro360  |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+1|kyro360  |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+1|kyro360  |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+1|kyro360  |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+1|kyro360  |     at ModuleLoader.import (node:internal/modules/esm/loader:605:34)
+1|kyro360  |     at defaultImportModuleDynamicallyForScript (node:internal/modules/esm/utils:234:31)
+1|kyro360  |     at importModuleDynamicallyCallback (node:internal/modules/esm/utils:256:12)
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-0.log last 50 lines:
+0|kyro360  | :"2026-01-27T16:58:43.694Z","updatedAt":"2026-01-27T16:58:43.694Z","providerName":"kathir","tariffName":"Configuration"}]
+0|kyro360  | 2026-01-29T16:28:11: 4:28:11 PM [express] GET /api/notifications/count 304 in 6ms :: {"count":0}
+0|kyro360  | 2026-01-29T16:28:37: 4:28:37 PM [express] GET /api/admin/roles 304 in 26ms :: [{"id":2,"name":"operations_admin","displayName":"Operations Admin","description":"Manage leads, orders, and day-to-day operations","permissions":["dashboard:view","customers:view","partners:view","products:view","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","nvrs:view","nvr_issues:view","nvr_issues:manage","workers:view"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"},{"id":4,"name":"product_admin","displayName":"Product Admin","description":"Manage products and catalog only","permissions":["dashboard:view","products:view","products:manage"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"},{"id":1,"name":"super_admin","displayName":"Super Admin","description":"Full access to all admin features including role management","permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"},{"id":3,"name":"support_admin","displayName":"Support Admin","description":"View-only access with ability to view customer and partner details","permissions":["dashboard:view","customers:view","partners:view","products:view","orders:view","leads:view","billing:view","nvrs:view","nvr_issues:view","workers:view"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"}]
+0|kyro360  | 2026-01-29T16:29:02: 4:29:02 PM [express] GET /api/admin/users/search 200 in 33ms :: [{"id":"126217f7-a7c6-4919-b72b-ab572ad60bdd","email":"john@example.com","phoneNumber":null,"otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":null,"username":"provider1","role":"provider","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"false","referredByProviderId":null,"createdAt":"2026-01-01T18:54:53.501Z","updatedAt":"2026-01-01T18:54:53.501Z"},{"id":"8bf6c123-2192-422d-93f4-779d208a8d04","email":"vts.dgl@gmail.com","phoneNumber":"8870114522","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Vijay ","username":"user_8870114522","role":"provider","profileImageUrl":null,"dob":"1993-03-25","address":"","district":"Dindigul","city":"Dindigul","pinCode":"624001","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-23T00:17:13.982Z","updatedAt":"2026-01-23T00:17:13.982Z"},{"id":"08bda0f4-2e9e-4caa-840e-20d879081a18","email":"ramalingamenterprises2022@gmail.com","phoneNumber":"9095664766","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Kaviyarasu R","username":"user_9095664766","role":"provider","profileImageUrl":null,"dob":"1998-01-05","address":"","district":"Thiruvallur","city":"Gummidipoondi","pinCode":"601206","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-22T19:06:13.774Z","updatedAt":"2026-01-22T19:06:13.774Z"},{"id":"2e4163cb-2ff1-4435-9da2-daf927fcdd9a","email":"madhuramagenciestn72@gmail.com","phoneNumber":"9942462400","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"VINOVIN RAJADURAI ","username":"user_9942462400","role":"provider","profileImageUrl":null,"dob":"1988-04-08","address":"","district":"Tirunelveli","city":"Tirunelveli","pinCode":"627001","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-23T17:46:56.029Z","updatedAt":"2026-01-23T17:46:56.029Z"}]
+0|kyro360  | 2026-01-29T16:29:07: 4:29:07 PM [express] GET /api/notifications/count 304 in 4ms :: {"count":0}
+0|kyro360  | 2026-01-29T16:29:16: 4:29:16 PM [express] POST /api/admin/users/promote 200 in 16ms :: {"message":"User promoted to admin successfully"}
+0|kyro360  | 2026-01-29T16:29:49: 4:29:49 PM [express] GET /api/admin/support/team 304 in 31ms :: [{"id":1,"userId":"40226fb8-6057-441d-800a-1d05ec0fd064","displayName":"admin","specializations":["installation","configuration","cloud_setup","password_reset","network","recording","mobile_setup","general"],"status":"active","isAvailable":true,"maxConcurrentTickets":5,"currentTicketCount":0,"totalTicketsHandled":0,"averageRating":null,"notes":"","createdAt":"2026-01-27T15:42:23.849Z","updatedAt":"2026-01-27T15:42:23.849Z","username":"admin","email":"admin@example.com"}]
+0|kyro360  | 2026-01-29T16:29:56: 4:29:56 PM [express] GET /api/admin/support/tickets 304 in 10ms :: [{"id":1,"ticketNumber":"SUP2026010001","providerId":2,"tariffId":1,"status":"pending","description":"to run","attachments":null,"priority":"normal","assignedTo":null,"scheduledAt":null,"startedAt":null,"completedAt":null,"cancelledAt":null,"cancellationReason":null,"resolution":null,"amountCharged":null,"walletTransactionId":null,"roomId":null,"createdAt":"2026-01-27T16:58:43.694Z","updatedAt":"2026-01-27T16:58:43.694Z","providerName":"kathir","tariffName":"Configuration"}]
+0|kyro360  | 2026-01-29T16:30:14: 4:30:14 PM [express] GET /api/auth/user 304 in 14ms :: {"id":"40226fb8-6057-441d-800a-1d05ec0fd064","email":"admin@example.com","phoneNumber":"9999999999","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Admin User","username":"admin","role":"admin","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-01T18:54:53.473Z","updatedAt":"2026-01-01T18:54:53.473Z"}
+0|kyro360  | 2026-01-29T16:30:14: 4:30:14 PM [express] GET /api/admin/me/permissions 304 in 7ms :: {"role":{"id":1,"name":"super_admin","displayName":"Super Admin","description":"Full access to all admin features including role management","permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"},"permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSuperAdmin":true,"isSupportTeamMember":true}
+0|kyro360  | 2026-01-29T16:30:14: 4:30:14 PM [express] GET /api/admin/support/team 304 in 12ms :: [{"id":1,"userId":"40226fb8-6057-441d-800a-1d05ec0fd064","displayName":"admin","specializations":["installation","configuration","cloud_setup","password_reset","network","recording","mobile_setup","general"],"status":"active","isAvailable":true,"maxConcurrentTickets":5,"currentTicketCount":0,"totalTicketsHandled":0,"averageRating":null,"notes":"","createdAt":"2026-01-27T15:42:23.849Z","updatedAt":"2026-01-27T15:42:23.849Z","username":"admin","email":"admin@example.com"}]
+0|kyro360  | 2026-01-29T16:34:47: [Email Ingestion] IMAP not configured, scheduler not started
+0|kyro360  | 2026-01-29T16:34:47: [Email Cleanup] IMAP not configured, scheduler not started
+0|kyro360  | 2026-01-29T16:34:47: 4:34:47 PM [express] serving on port 5000
+0|kyro360  | 2026-01-29T16:35:26: 4:35:26 PM [express] GET /api/auth/user 304 in 18ms :: {"id":"40226fb8-6057-441d-800a-1d05ec0fd064","email":"admin@example.com","phoneNumber":"9999999999","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Admin User","username":"admin","role":"admin","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-01T18:54:53.473Z","updatedAt":"2026-01-01T18:54:53.473Z"}
+0|kyro360  | 2026-01-29T16:35:43: 4:35:43 PM [express] GET /api/notifications/count 304 in 36ms :: {"count":0}
+0|kyro360  | 2026-01-29T16:35:43: 4:35:43 PM [express] GET /api/admin/support/team/available-admins 304 in 39ms :: [{"id":"a59f32de-f1d4-4563-bff0-495585b9a24d","username":"user_9751733196","firstName":null,"lastName":null}]
+0|kyro360  | 2026-01-29T16:35:44: 4:35:44 PM [express] GET /api/auth/user 304 in 4ms :: {"id":"40226fb8-6057-441d-800a-1d05ec0fd064","email":"admin@example.com","phoneNumber":"9999999999","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Admin User","username":"admin","role":"admin","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-01T18:54:53.473Z","updatedAt":"2026-01-01T18:54:53.473Z"}
+0|kyro360  | 2026-01-29T16:35:45: 4:35:45 PM [express] GET /api/notifications/count 304 in 5ms :: {"count":0}
+0|kyro360  | 2026-01-29T16:35:47: 4:35:47 PM [express] GET /api/admin/support/team 304 in 9ms :: [{"id":1,"userId":"40226fb8-6057-441d-800a-1d05ec0fd064","displayName":"admin","specializations":["installation","configuration","cloud_setup","password_reset","network","recording","mobile_setup","general"],"status":"active","isAvailable":true,"maxConcurrentTickets":5,"currentTicketCount":0,"totalTicketsHandled":0,"averageRating":null,"notes":"","createdAt":"2026-01-27T15:42:23.849Z","updatedAt":"2026-01-27T15:42:23.849Z","username":"admin","email":"admin@example.com"}]
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-1.log last 50 lines:
+1|kyro360  | ress] GET /api/admin/users/search 200 in 8ms :: [{"id":"a59f32de-f1d4-4563-bff0-495585b9a24d","email":"raja@sembu.com","phoneNumber":"9751733196","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Raja","username":"user_9751733196","role":"provider","profileImageUrl":null,"dob":"1998-01-01","address":"temple","district":"Dindigul","city":"Dindigul","pinCode":"624001","isRegistered":"true","referredByProviderId":"2","createdAt":"2026-01-11T18:55:46.327Z","updatedAt":"2026-01-11T18:55:46.327Z"},{"id":"61c82699-bc9a-4800-bff9-9604d68a8f81","email":"saran.elect@gmail.com","phoneNumber":"6381135256","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Saravanan Natarajan","username":"user_6381135256","role":"provider","profileImageUrl":null,"dob":"1987-03-06","address":"","district":"Tenkasi","city":"Kadayanallur","pinCode":"627751","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-23T02:43:00.752Z","updatedAt":"2026-01-23T02:43:00.752Z"},{"id":"7b26ad45-1b11-4c6a-a736-7ef24287f1ef","email":"mohamed05071987@gmail.com","phoneNumber":"9025957234","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Rajamohamed ","username":"user_9025957234","role":"provider","profileImageUrl":null,"dob":"1987-07-05","address":"","district":"Dindigul","city":"Dindigul","pinCode":"624001","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-23T03:05:39.753Z","updatedAt":"2026-01-23T03:05:39.753Z"},{"id":"5fc6bc27-6b2e-415d-a5f8-590228bed47a","email":"rajanshop86@gmail.com","phoneNumber":"9710030059","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Nagarajan ","username":"user_9710030059","role":"provider","profileImageUrl":null,"dob":"1986-06-10","address":"","district":"Villupuram","city":"Thiruvennainallur","pinCode":"607203","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-23T03:21:43.337Z","updatedAt":"2026-01-23T03:21:43.337Z"},{"id":"2e4163cb-2ff1-4435-9da2-daf927fcdd9a","email":"madhuramagenciestn72@gmail.com","phoneNumber":"9942462400","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"VINOVIN RAJADURAI ","username":"user_9942462400","role":"provider","profileImageUrl":null,"dob":"1988-04-08","address":"","district":"Tirunelveli","city":"Tirunelveli","pinCode":"627001","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-23T17:46:56.029Z","updatedAt":"2026-01-23T17:46:56.029Z"}]
+1|kyro360  | 2026-01-29T16:29:16: 4:29:16 PM [express] GET /api/admin/users 200 in 16ms :: [{"id":"a59f32de-f1d4-4563-bff0-495585b9a24d","email":"raja@sembu.com","phoneNumber":"9751733196","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Raja","username":"user_9751733196","role":"admin","profileImageUrl":null,"dob":"1998-01-01","address":"temple","district":"Dindigul","city":"Dindigul","pinCode":"624001","isRegistered":"true","referredByProviderId":"2","createdAt":"2026-01-11T18:55:46.327Z","updatedAt":"2026-01-11T18:55:46.327Z","adminRole":{"id":3,"name":"support_admin","displayName":"Support Admin","description":"View-only access with ability to view customer and partner details","permissions":["dashboard:view","customers:view","partners:view","products:view","orders:view","leads:view","billing:view","nvrs:view","nvr_issues:view","workers:view"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"}},{"id":"40226fb8-6057-441d-800a-1d05ec0fd064","email":"admin@example.com","phoneNumber":"9999999999","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Admin User","username":"admin","role":"admin","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-01T18:54:53.473Z","updatedAt":"2026-01-01T18:54:53.473Z","adminRole":{"id":1,"name":"super_admin","displayName":"Super Admin","description":"Full access to all admin features including role management","permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"}}]
+1|kyro360  | 2026-01-29T16:29:49: 4:29:49 PM [express] GET /api/admin/support/team/available-admins 200 in 27ms :: [{"id":"a59f32de-f1d4-4563-bff0-495585b9a24d","username":"user_9751733196","firstName":null,"lastName":null}]
+1|kyro360  | 2026-01-29T16:30:14: 4:30:14 PM [express] GET /api/notifications/count 304 in 21ms :: {"count":0}
+1|kyro360  | 2026-01-29T16:30:14: 4:30:14 PM [express] GET /api/admin/support/team/available-admins 304 in 21ms :: [{"id":"a59f32de-f1d4-4563-bff0-495585b9a24d","username":"user_9751733196","firstName":null,"lastName":null}]
+1|kyro360  | 2026-01-29T16:30:18: 4:30:18 PM [express] GET /api/admin/support/tickets 304 in 10ms :: [{"id":1,"ticketNumber":"SUP2026010001","providerId":2,"tariffId":1,"status":"pending","description":"to run","attachments":null,"priority":"normal","assignedTo":null,"scheduledAt":null,"startedAt":null,"completedAt":null,"cancelledAt":null,"cancellationReason":null,"resolution":null,"amountCharged":null,"walletTransactionId":null,"roomId":null,"createdAt":"2026-01-27T16:58:43.694Z","updatedAt":"2026-01-27T16:58:43.694Z","providerName":"kathir","tariffName":"Configuration"}]
+1|kyro360  | 2026-01-29T16:34:48: [Email Ingestion] IMAP not configured, scheduler not started
+1|kyro360  | 2026-01-29T16:34:48: [Email Cleanup] IMAP not configured, scheduler not started
+1|kyro360  | 2026-01-29T16:34:48: 4:34:48 PM [express] serving on port 5000
+1|kyro360  | 2026-01-29T16:35:38: 4:35:38 PM [express] GET /api/admin/me/permissions 304 in 34ms :: {"role":{"id":1,"name":"super_admin","displayName":"Super Admin","description":"Full access to all admin features including role management","permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"},"permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSuperAdmin":true,"isSupportTeamMember":true}
+1|kyro360  | 2026-01-29T16:35:43: 4:35:43 PM [express] GET /api/admin/support/team 304 in 15ms :: [{"id":1,"userId":"40226fb8-6057-441d-800a-1d05ec0fd064","displayName":"admin","specializations":["installation","configuration","cloud_setup","password_reset","network","recording","mobile_setup","general"],"status":"active","isAvailable":true,"maxConcurrentTickets":5,"currentTicketCount":0,"totalTicketsHandled":0,"averageRating":null,"notes":"","createdAt":"2026-01-27T15:42:23.849Z","updatedAt":"2026-01-27T15:42:23.849Z","username":"admin","email":"admin@example.com"}]
+1|kyro360  | 2026-01-29T16:35:45: 4:35:45 PM [express] GET /api/admin/me/permissions 304 in 8ms :: {"role":{"id":1,"name":"super_admin","displayName":"Super Admin","description":"Full access to all admin features including role management","permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"},"permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSuperAdmin":true,"isSupportTeamMember":true}
+1|kyro360  | 2026-01-29T16:35:45: 4:35:45 PM [express] GET /api/admin/dashboard-stats 304 in 11ms :: {"totalLeads":5,"newLeads":1,"completedLeads":0,"totalProviders":46,"totalCustomers":24,"totalNvrs":1,"totalSales":60500,"totalOrders":3,"leadsByStatus":[{"status":"site_visit_done","count":1},{"status":"work_completed","count":1},{"status":"closed","count":1},{"status":"work_in_progress","count":1},{"status":"new","count":1}],"salesByMonth":[{"month":"2026-01","amount":60500}],"leadsByMonth":[{"month":"2026-01","count":5}]}
+1|kyro360  | 2026-01-29T16:35:47: 4:35:47 PM [express] GET /api/admin/support/tickets 304 in 11ms :: [{"id":1,"ticketNumber":"SUP2026010001","providerId":2,"tariffId":1,"status":"pending","description":"to run","attachments":null,"priority":"normal","assignedTo":null,"scheduledAt":null,"startedAt":null,"completedAt":null,"cancelledAt":null,"cancellationReason":null,"resolution":null,"amountCharged":null,"walletTransactionId":null,"roomId":null,"createdAt":"2026-01-27T16:58:43.694Z","updatedAt":"2026-01-27T16:58:43.694Z","providerName":"kathir","tariffName":"Configuration"}]
