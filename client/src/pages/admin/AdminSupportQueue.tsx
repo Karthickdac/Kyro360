@@ -581,7 +581,7 @@ export default function AdminSupportQueue() {
 
       <Dialog open={scheduleDialogOpen} onOpenChange={(open) => {
         setScheduleDialogOpen(open);
-        if (!open) setSelectedTeamMemberId("");
+        if (!open) setSelectedTeamMemberId("self");
       }}>
         <DialogContent>
           <DialogHeader>
