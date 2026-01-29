@@ -120,7 +120,7 @@ export default function AdminSupportQueue() {
   const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
   const [scheduleDate, setScheduleDate] = useState<Date | undefined>(new Date());
   const [scheduleTime, setScheduleTime] = useState("10:00");
-  const [selectedTeamMemberId, setSelectedTeamMemberId] = useState<string>("");
+  const [selectedTeamMemberId, setSelectedTeamMemberId] = useState<string>("self");
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [completeDialogOpen, setCompleteDialogOpen] = useState(false);
@@ -258,7 +258,7 @@ export default function AdminSupportQueue() {
       ticketId: selectedTicket.id, 
       startTime, 
       endTime,
-      assignedToUserId: selectedTeamMemberId || undefined 
+      assignedToUserId: selectedTeamMemberId && selectedTeamMemberId !== "self" ? selectedTeamMemberId : undefined 
     });
   };
 
@@ -618,7 +618,7 @@ export default function AdminSupportQueue() {
                   <SelectValue placeholder="Assign to yourself" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Assign to me</SelectItem>
+                  <SelectItem value="self">Assign to me</SelectItem>
                   {availableTeamMembers.map((member) => (
                     <SelectItem key={member.userId} value={member.userId}>
                       {member.userName} ({member.currentTicketCount}/{member.maxConcurrentTickets} tickets)
