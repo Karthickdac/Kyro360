@@ -178,7 +178,7 @@ export default function AdminSupportQueue() {
     onSuccess: () => {
       toast({ title: "Appointment scheduled", description: "The support session has been scheduled." });
       setScheduleDialogOpen(false);
-      setSelectedTeamMemberId("");
+      setSelectedTeamMemberId("self");
       queryClient.invalidateQueries({ queryKey: ["/api/admin/support/tickets"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/support/team"] });
     },
