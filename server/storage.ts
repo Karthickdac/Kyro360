@@ -247,8 +247,8 @@ export interface IStorage {
   deleteSupportTariff(id: number): Promise<void>;
 
   // Support Tickets
-  getSupportTickets(filters?: { status?: string; providerId?: number; assignedTo?: string }): Promise<(SupportTicket & { providerName?: string; tariffName?: string; assignedName?: string })[]>;
-  getSupportTicket(id: number): Promise<(SupportTicket & { providerName?: string; tariffName?: string; assignedName?: string }) | undefined>;
+  getSupportTickets(filters?: { status?: string; providerId?: number; assignedTo?: string }): Promise<(SupportTicket & { providerName?: string; tariffName?: string; tariffCategory?: string; tariffDuration?: number; tariffPrice?: string; assignedName?: string })[]>;
+  getSupportTicket(id: number): Promise<(SupportTicket & { providerName?: string; tariffName?: string; tariffCategory?: string; tariffDuration?: number; tariffPrice?: string; assignedName?: string }) | undefined>;
   getSupportTicketEnriched(id: number): Promise<(SupportTicket & { providerName?: string; providerPhone?: string; shopName?: string; tariffName?: string; tariffCategory?: string; tariffDuration?: number; tariffPrice?: string; assignedToName?: string }) | undefined>;
   getSupportTicketByNumber(ticketNumber: string): Promise<SupportTicket | undefined>;
   createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
@@ -2562,6 +2562,9 @@ export class DatabaseStorage implements IStorage {
         ...ticket,
         providerName: provider?.user?.fullName || 'Unknown',
         tariffName: tariff?.name || 'Unknown',
+        tariffCategory: tariff?.category || 'general',
+        tariffDuration: tariff?.durationMinutes || 30,
+        tariffPrice: tariff?.price || '0',
         assignedName: assignedUser?.fullName || undefined,
       };
     }));
@@ -2569,7 +2572,7 @@ export class DatabaseStorage implements IStorage {
     return enriched;
   }
 
-  async getSupportTicket(id: number): Promise<(SupportTicket & { providerName?: string; tariffName?: string; assignedName?: string }) | undefined> {
+  async getSupportTicket(id: number): Promise<(SupportTicket & { providerName?: string; tariffName?: string; tariffCategory?: string; tariffDuration?: number; tariffPrice?: string; assignedName?: string }) | undefined> {
     const [ticket] = await db.select().from(supportTickets).where(eq(supportTickets.id, id));
     if (!ticket) return undefined;
 
@@ -2581,6 +2584,9 @@ export class DatabaseStorage implements IStorage {
       ...ticket,
       providerName: provider?.user?.fullName || 'Unknown',
       tariffName: tariff?.name || 'Unknown',
+      tariffCategory: tariff?.category || 'general',
+      tariffDuration: tariff?.durationMinutes || 30,
+      tariffPrice: tariff?.price || '0',
       assignedName: assignedUser?.fullName || undefined,
     };
   }
