@@ -267,28 +267,56 @@ export default function SupportCall() {
       if (localStreamRef.current && localVideoRef.current) {
         localVideoRef.current.srcObject = localStreamRef.current;
       }
+      // Replace track back to camera in active call
+      if (currentCallRef.current && localStreamRef.current) {
+        const videoTrack = localStreamRef.current.getVideoTracks()[0];
+        const sender = currentCallRef.current.peerConnection?.getSenders().find(s => s.track?.kind === 'video');
+        if (sender && videoTrack) {
+          sender.replaceTrack(videoTrack);
+        }
+      }
       setIsScreenSharing(false);
     } else {
       try {
         const screenStream = await navigator.mediaDevices.getDisplayMedia({
           video: true,
-          audio: true,
+          audio: false,
         });
         screenStreamRef.current = screenStream;
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = screenStream;
+        }
+        // Replace video track in active call with screen
+        if (currentCallRef.current) {
+          const screenTrack = screenStream.getVideoTracks()[0];
+          const sender = currentCallRef.current.peerConnection?.getSenders().find(s => s.track?.kind === 'video');
+          if (sender && screenTrack) {
+            sender.replaceTrack(screenTrack);
+          }
         }
         screenStream.getVideoTracks()[0].onended = () => {
           setIsScreenSharing(false);
           if (localStreamRef.current && localVideoRef.current) {
             localVideoRef.current.srcObject = localStreamRef.current;
           }
+          // Replace track back to camera when user stops sharing
+          if (currentCallRef.current && localStreamRef.current) {
+            const videoTrack = localStreamRef.current.getVideoTracks()[0];
+            const sender = currentCallRef.current.peerConnection?.getSenders().find(s => s.track?.kind === 'video');
+            if (sender && videoTrack) {
+              sender.replaceTrack(videoTrack);
+            }
+          }
         };
         setIsScreenSharing(true);
         toast({ title: "Screen sharing started", description: "Your screen is now visible to the other participant." });
-      } catch (err) {
+      } catch (err: any) {
         console.error("Screen share error:", err);
-        toast({ title: "Screen Share Error", description: "Failed to start screen sharing.", variant: "destructive" });
+        if (err.name === 'NotAllowedError') {
+          toast({ title: "Screen Share Cancelled", description: "Screen sharing was cancelled or denied.", variant: "default" });
+        } else {
+          toast({ title: "Screen Share Error", description: "Failed to start screen sharing. Please try again.", variant: "destructive" });
+        }
       }
     }
   }, [isScreenSharing, toast]);
