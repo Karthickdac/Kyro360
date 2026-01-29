@@ -116,15 +116,15 @@ export default function AdminLabourApprovals() {
 
   return (
     <AppShell>
-      <div className="space-y-6 p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Users className="w-6 h-6" />
-              Worker Insurance Approvals
+            <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+              <Users className="w-5 h-5 md:w-6 md:h-6" />
+              Worker Approvals
             </h1>
-            <p className="text-muted-foreground">
-              Review and verify partner worker registrations
+            <p className="text-muted-foreground text-sm md:text-base">
+              Review partner worker registrations
             </p>
           </div>
           <Button 

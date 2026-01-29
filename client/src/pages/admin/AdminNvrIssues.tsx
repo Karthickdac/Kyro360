@@ -203,22 +203,23 @@ export default function AdminNvrIssues() {
 
   return (
     <AppShell>
-      <div className="p-4 md:p-6 space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <AlertTriangle className="h-6 w-6 text-orange-500" />
+            <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 md:h-6 md:w-6 text-orange-500" />
               NVR Issue Tracking
             </h1>
-            <p className="text-muted-foreground">Monitor and resolve NVR issues reported via email</p>
+            <p className="text-muted-foreground text-sm md:text-base">Monitor and resolve NVR issues</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 w-full sm:w-auto">
             <Button 
               variant="default" 
               size="sm" 
               onClick={() => checkEmailMutation.mutate()} 
               disabled={checkEmailMutation.isPending}
               data-testid="button-check-inbox"
+              className="flex-1 sm:flex-none"
             >
               {checkEmailMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -227,7 +228,7 @@ export default function AdminNvrIssues() {
               )}
               Check Inbox
             </Button>
-            <Button variant="outline" size="sm" onClick={() => refetch()} data-testid="button-refresh">
+            <Button variant="outline" size="sm" onClick={() => refetch()} data-testid="button-refresh" className="flex-1 sm:flex-none">
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>

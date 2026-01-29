@@ -211,17 +211,17 @@ export default function AdminSupportTeam() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold" data-testid="text-page-title">Support Team</h1>
-            <p className="text-muted-foreground">Manage support team members who handle technical support tickets</p>
+            <h1 className="text-xl md:text-2xl font-bold" data-testid="text-page-title">Support Team</h1>
+            <p className="text-muted-foreground text-sm md:text-base">Manage support team members</p>
           </div>
           <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
             <DialogTrigger asChild>
-              <Button data-testid="button-add-member">
+              <Button data-testid="button-add-member" className="w-full sm:w-auto">
                 <UserPlus className="w-4 h-4 mr-2" />
-                Add Team Member
+                Add Member
               </Button>
             </DialogTrigger>
             <DialogContent>

@@ -386,10 +386,10 @@ export default function AdminProducts() {
 
   return (
     <AppShell>
-      <div className="p-6 space-y-6">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
         <div>
-          <h1 className="text-2xl font-bold" data-testid="text-page-title">Product Management</h1>
-          <p className="text-muted-foreground">Manage products, categories, and brands</p>
+          <h1 className="text-xl md:text-2xl font-bold" data-testid="text-page-title">Product Management</h1>
+          <p className="text-muted-foreground text-sm md:text-base">Manage products, categories, and brands</p>
         </div>
 
         <Tabs defaultValue="products" className="space-y-4">

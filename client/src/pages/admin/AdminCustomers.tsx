@@ -225,13 +225,13 @@ export default function AdminCustomers() {
 
   return (
     <AppShell>
-      <div className="p-6 space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="p-4 md:p-6 space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Customer Management</h1>
+            <h1 className="text-xl md:text-2xl font-bold" data-testid="text-page-title">Customer Management</h1>
             <p className="text-muted-foreground text-sm">Manage all registered customers</p>
           </div>
-          <Button onClick={openAddDialog} data-testid="button-add-customer">
+          <Button onClick={openAddDialog} data-testid="button-add-customer" className="w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" />
             Add Customer
           </Button>

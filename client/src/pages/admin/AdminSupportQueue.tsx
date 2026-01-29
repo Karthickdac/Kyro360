@@ -268,13 +268,13 @@ export default function AdminSupportQueue() {
 
   return (
     <AppShell>
-      <div className="p-6 space-y-6" data-testid="admin-support-queue">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6" data-testid="admin-support-queue">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Support Queue</h1>
-            <p className="text-muted-foreground">Manage remote support requests from partners</p>
+            <h1 className="text-xl md:text-2xl font-bold" data-testid="text-page-title">Support Queue</h1>
+            <p className="text-muted-foreground text-sm md:text-base">Manage remote support requests</p>
         </div>
-        <Button onClick={() => refetch()} variant="outline" data-testid="button-refresh">
+        <Button onClick={() => refetch()} variant="outline" data-testid="button-refresh" className="w-full sm:w-auto">
           <RefreshCw className="w-4 h-4 mr-2" />
           Refresh
         </Button>

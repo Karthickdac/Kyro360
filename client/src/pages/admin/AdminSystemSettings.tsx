@@ -122,13 +122,13 @@ export default function AdminSystemSettings() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title">
-            <Settings className="h-6 w-6" />
+          <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2" data-testid="text-page-title">
+            <Settings className="h-5 w-5 md:h-6 md:w-6" />
             System Settings
           </h1>
-          <p className="text-muted-foreground">Configure SMS, WhatsApp, Email, and OTP settings</p>
+          <p className="text-muted-foreground text-sm md:text-base">Configure SMS, WhatsApp, Email, and OTP</p>
         </div>
 
         <Tabs defaultValue="whatsapp" className="w-full">

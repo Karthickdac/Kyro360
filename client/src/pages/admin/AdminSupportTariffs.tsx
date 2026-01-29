@@ -154,15 +154,15 @@ export default function AdminSupportTariffs() {
 
   return (
     <AppShell>
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold">Support Tariffs</h2>
-          <p className="text-muted-foreground">Manage pricing for remote technical support services</p>
+          <h2 className="text-xl md:text-2xl font-bold">Support Tariffs</h2>
+          <p className="text-muted-foreground text-sm md:text-base">Manage pricing for support services</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={(open) => !open && resetForm()}>
           <DialogTrigger asChild>
-            <Button onClick={() => setIsDialogOpen(true)} data-testid="button-add-tariff">
+            <Button onClick={() => setIsDialogOpen(true)} data-testid="button-add-tariff" className="w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
               Add Tariff
             </Button>

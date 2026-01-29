@@ -232,11 +232,11 @@ export default function AdminPlans() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between gap-4">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Subscription Plans</h1>
-            <p className="text-muted-foreground">Manage partner subscription plans and assignments</p>
+            <h1 className="text-xl md:text-2xl font-bold" data-testid="text-page-title">Subscription Plans</h1>
+            <p className="text-muted-foreground text-sm md:text-base">Manage partner subscription plans</p>
           </div>
         </div>
 

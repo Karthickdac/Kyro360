@@ -224,21 +224,21 @@ export default function AdminNvrs() {
 
   return (
     <AppShell>
-      <div className="container mx-auto py-6 px-4">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="container mx-auto py-4 md:py-6 px-4">
+      <div className="mb-4 md:mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <HardDrive className="h-6 w-6" />
+          <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+            <HardDrive className="h-5 w-5 md:h-6 md:w-6" />
             NVR Management
           </h1>
-          <p className="text-muted-foreground mt-1">Manage NVR registrations and customer assignments</p>
+          <p className="text-muted-foreground text-sm md:text-base mt-1">Manage NVR registrations</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => refetch()} data-testid="button-refresh-nvrs">
+        <div className="flex gap-2 w-full sm:w-auto">
+          <Button variant="outline" onClick={() => refetch()} data-testid="button-refresh-nvrs" className="flex-1 sm:flex-none">
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
-          <Button onClick={() => setShowAddDialog(true)} data-testid="button-add-nvr">
+          <Button onClick={() => setShowAddDialog(true)} data-testid="button-add-nvr" className="flex-1 sm:flex-none">
             <Plus className="h-4 w-4 mr-2" />
             Add NVR
           </Button>

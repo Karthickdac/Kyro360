@@ -671,8 +671,8 @@ function WorkersReport() {
 export default function AdminReports() {
   return (
     <AppShell>
-      <div className="p-6">
-        <h1 className="text-3xl font-bold mb-6">Reports</h1>
+      <div className="p-4 md:p-6">
+        <h1 className="text-xl md:text-2xl font-bold mb-4 md:mb-6">Reports</h1>
         <Tabs defaultValue="customers" className="space-y-4">
           <TabsList className="flex flex-wrap gap-1 h-auto">
             <TabsTrigger value="customers" className="flex items-center gap-1" data-testid="tab-customers"><Users className="w-4 h-4" />Customers</TabsTrigger>
