@@ -619,7 +619,7 @@ export default function AdminSupportQueue() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="self">Assign to me</SelectItem>
-                  {availableTeamMembers.map((member) => (
+                  {availableTeamMembers.filter(member => member.userId).map((member) => (
                     <SelectItem key={member.userId} value={member.userId}>
                       {member.userName} ({member.currentTicketCount}/{member.maxConcurrentTickets} tickets)
                     </SelectItem>
