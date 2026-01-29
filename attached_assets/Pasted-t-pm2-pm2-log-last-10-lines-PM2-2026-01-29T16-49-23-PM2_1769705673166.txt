@@ -1,0 +1,31 @@
+t/.pm2/pm2.log last 10 lines:
+PM2        | 2026-01-29T16:49:23: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-01-29T16:49:23: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T16:49:23: PM2 log: pid=243543 msg=process killed
+PM2        | 2026-01-29T16:49:23: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-29T16:49:23: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-29T16:49:24: PM2 log: -reload- New worker listening
+PM2        | 2026-01-29T16:49:24: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-01-29T16:49:24: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-01-29T16:49:24: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T16:49:24: PM2 log: pid=243555 msg=process killed
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-0.log last 10 lines:
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-1.log last 10 lines:
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-0.log last 10 lines:
+0|kyro360  | cts:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSuperAdmin":true,"isSupportTeamMember":true}
+0|kyro360  | 2026-01-29T16:48:46: 4:48:46 PM [express] GET /api/admin/support/tickets 304 in 10ms :: [{"id":1,"ticketNumber":"SUP2026010001","providerId":2,"tariffId":1,"status":"pending","description":"to run","attachments":null,"priority":"normal","assignedTo":null,"scheduledAt":null,"startedAt":null,"completedAt":null,"cancelledAt":null,"cancellationReason":null,"resolution":null,"amountCharged":null,"walletTransactionId":null,"roomId":null,"createdAt":"2026-01-27T16:58:43.694Z","updatedAt":"2026-01-27T16:58:43.694Z","providerName":"kathir","tariffName":"Configuration"}]
+0|kyro360  | 2026-01-29T16:49:23: [Email Ingestion] IMAP not configured, scheduler not started
+0|kyro360  | 2026-01-29T16:49:23: [Email Cleanup] IMAP not configured, scheduler not started
+0|kyro360  | 2026-01-29T16:49:23: 4:49:23 PM [express] serving on port 5000
+0|kyro360  | 2026-01-29T16:50:10: 4:50:10 PM [express] GET /api/notifications/count 304 in 27ms :: {"count":0}
+0|kyro360  | 2026-01-29T16:50:10: 4:50:10 PM [express] GET /api/admin/support/team 304 in 30ms :: [{"id":1,"userId":"40226fb8-6057-441d-800a-1d05ec0fd064","displayName":"admin","specializations":["installation","configuration","cloud_setup","password_reset","network","recording","mobile_setup","general"],"status":"active","isAvailable":true,"maxConcurrentTickets":5,"currentTicketCount":0,"totalTicketsHandled":0,"averageRating":null,"notes":"","createdAt":"2026-01-27T15:42:23.849Z","updatedAt":"2026-01-27T15:42:23.849Z","username":"admin","email":"admin@example.com"}]
+0|kyro360  | 2026-01-29T16:51:21: 4:51:21 PM [express] GET /api/notifications/count 304 in 21ms :: {"count":0}
+0|kyro360  | 2026-01-29T16:51:52: 4:51:52 PM [express] GET /api/notifications/count 304 in 23ms :: {"count":0}
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-1.log last 10 lines:
+1|kyro360  | id":1,"name":"super_admin","displayName":"Super Admin","description":"Full access to all admin features including role management","permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"},"permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSuperAdmin":true,"isSupportTeamMember":true}
+1|kyro360  | 2026-01-29T16:50:10: 4:50:10 PM [express] GET /api/admin/support/tickets 304 in 16ms :: [{"id":1,"ticketNumber":"SUP2026010001","providerId":2,"tariffId":1,"status":"pending","description":"to run","attachments":null,"priority":"normal","assignedTo":null,"scheduledAt":null,"startedAt":null,"completedAt":null,"cancelledAt":null,"cancellationReason":null,"resolution":null,"amountCharged":null,"walletTransactionId":null,"roomId":null,"createdAt":"2026-01-27T16:58:43.694Z","updatedAt":"2026-01-27T16:58:43.694Z","providerName":"kathir","tariffName":"Configuration"}]
+1|kyro360  | 2026-01-29T16:50:51: 4:50:51 PM [express] GET /api/notifications/count 304 in 24ms :: {"count":0}
+1|kyro360  | 2026-01-29T16:51:34: 4:51:34 PM [express] GET /api/admin/support/tickets/1/appointments 304 in 28ms :: []
+1|kyro360  | 2026-01-29T16:52:22: 4:52:22 PM [express] GET /api/notifications/count 304 in 19ms :: {"count":0}
