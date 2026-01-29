@@ -402,7 +402,7 @@ export default function AdminSupportQueue() {
                         <div>
                           <div className="font-medium">{ticket.tariffName}</div>
                           <div className="text-sm text-muted-foreground capitalize">
-                            {ticket.tariffCategory.replace(/_/g, " ")}
+                            {ticket.tariffCategory?.replace(/_/g, " ") || "N/A"}
                           </div>
                         </div>
                       </TableCell>
@@ -413,7 +413,7 @@ export default function AdminSupportQueue() {
                       </TableCell>
                       <TableCell>
                         <Badge className={STATUS_COLORS[ticket.status] || ""}>
-                          {ticket.status.replace(/_/g, " ")}
+                          {ticket.status?.replace(/_/g, " ") || "Unknown"}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -445,7 +445,7 @@ export default function AdminSupportQueue() {
                               <DialogHeader>
                                 <DialogTitle>Ticket {ticket.ticketNumber}</DialogTitle>
                                 <DialogDescription>
-                                  {ticket.tariffName} - {ticket.tariffCategory.replace(/_/g, " ")}
+                                  {ticket.tariffName} - {ticket.tariffCategory?.replace(/_/g, " ") || "N/A"}
                                 </DialogDescription>
                               </DialogHeader>
                               <div className="space-y-4">
@@ -490,7 +490,7 @@ export default function AdminSupportQueue() {
                                 )}
                                 <div className="flex items-center gap-2 pt-4 border-t">
                                   <Badge className={STATUS_COLORS[ticket.status] || ""}>
-                                    {ticket.status.replace(/_/g, " ")}
+                                    {ticket.status?.replace(/_/g, " ") || "Unknown"}
                                   </Badge>
                                   <Badge className={PRIORITY_COLORS[ticket.priority] || ""}>
                                     {ticket.priority}
