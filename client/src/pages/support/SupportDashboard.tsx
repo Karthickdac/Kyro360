@@ -119,17 +119,16 @@ export default function SupportDashboard() {
                       )}
                     </div>
                   </div>
-                  {ticket.status === "in_progress" ? (
+                  {(ticket.status === "in_progress" || ticket.status === "scheduled") ? (
                     <Link href={`/support/call/${ticket.id}`}>
                       <Button size="sm" data-testid={`button-join-call-${ticket.id}`}>
                         <Video className="h-4 w-4 mr-2" />
-                        Join Call
+                        {ticket.status === "in_progress" ? "Join Call" : "Join Session"}
                       </Button>
                     </Link>
                   ) : (
                     <div className="text-sm text-muted-foreground">
-                      {ticket.status === "pending" && "Waiting for admin"}
-                      {ticket.status === "scheduled" && "Session scheduled"}
+                      {ticket.status === "pending" && "Waiting for admin to schedule"}
                     </div>
                   )}
                 </div>

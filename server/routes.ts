@@ -5235,11 +5235,15 @@ _Powered by Kyro 360_`;
         status: "confirmed",
       });
 
-      // Update ticket status
+      // Generate a room ID for the video call so both parties can join
+      const roomId = `support-${ticketId}-${Date.now()}`;
+
+      // Update ticket status with roomId
       await storage.updateSupportTicket(ticketId, {
         status: "scheduled",
         scheduledAt: new Date(startTime),
         assignedTo: assignTo,
+        roomId,
       });
 
       // Update team member ticket count if assigned to a team member
