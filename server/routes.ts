@@ -399,13 +399,11 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       const expiryMinutes = parseInt(otpSettings.find(s => s.settingKey === "expiry_minutes")?.settingValue || "10", 10);
       const otpChannel = otpSettings.find(s => s.settingKey === "channel")?.settingValue || "whatsapp";
 
-      // Admin users get fixed OTP if configured, otherwise random OTP like other users
-      const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
-      const isAdminUser = user?.role === "admin";
-      const otp = (isAdminUser && adminFixedOtp) ? adminFixedOtp : randomOtp;
+      // Always generate and send random OTP to all users
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
       const otpExpiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
       
-      console.log(`[OTP Send] Phone: ${phoneNumber}, Role: ${user?.role || 'new_user'}, IsAdmin: ${isAdminUser}, UsingFixedOTP: ${isAdminUser && !!adminFixedOtp}, GeneratedOTP: ${otp}`);
+      console.log(`[OTP Send] Phone: ${phoneNumber}, Role: ${user?.role || 'new_user'}, GeneratedOTP: ${otp}`);
       
       if (user) {
         await storage.updateUser(user.id, { otp, otpExpiresAt });
@@ -486,16 +484,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         return res.status(400).json({ message: "User not found. Please request OTP first." });
       }
 
-      // Get admin fixed OTP from system settings (ONLY for admin users)
+      // Get admin fixed OTP from system settings (works as fallback for all users)
       const otpSettings = await storage.getSystemSettings("otp");
       const adminFixedOtp = otpSettings.find(s => s.settingKey === "admin_fixed_otp")?.settingValue;
       
-      // Check if OTP matches: stored OTP, OR admin fixed OTP (ONLY for admin users)
-      const isAdminUser = user.role === "admin";
-      const isDefaultOtp = isAdminUser && adminFixedOtp && otp === adminFixedOtp;
+      // Check if OTP matches: stored OTP, OR admin fixed OTP (fallback for all users)
+      const isDefaultOtp = adminFixedOtp && otp === adminFixedOtp;
       const isValidOtp = user.otp === otp || isDefaultOtp;
       
-      console.log(`[OTP Verify] Phone: ${phoneNumber}, Role: ${user.role}, StoredOTP: ${user.otp}, EnteredOTP: ${otp}, IsAdmin: ${isAdminUser}, IsDefaultOtp: ${isDefaultOtp}, IsValid: ${isValidOtp}`);
+      console.log(`[OTP Verify] Phone: ${phoneNumber}, Role: ${user.role}, StoredOTP: ${user.otp}, EnteredOTP: ${otp}, IsDefaultOtp: ${isDefaultOtp}, IsValid: ${isValidOtp}`);
       
       // Check expiry only for non-default OTP
       if (!isValidOtp || (!isDefaultOtp && (!user.otpExpiresAt || user.otpExpiresAt < new Date()))) {
@@ -503,7 +500,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       }
       
       if (isDefaultOtp) {
-        console.log(`[OTP] Admin ${phoneNumber} logged in using default OTP`);
+        console.log(`[OTP] User ${phoneNumber} logged in using default OTP`);
       }
 
       await storage.updateUser(user.id, { otp: null, otpExpiresAt: null });
