@@ -31,8 +31,9 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power, ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { Provider } from "@shared/schema";
+import { Textarea } from "@/components/ui/textarea";
+import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power, ChevronLeft, ChevronRight, X, Wallet, IndianRupee, ArrowDownCircle, ArrowUpCircle } from "lucide-react";
+import type { Provider, Wallet as WalletType, WalletTransaction } from "@shared/schema";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
 type PaginatedResponse = {
@@ -73,6 +74,10 @@ export default function AdminPartners() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPartner, setEditingPartner] = useState<Provider | null>(null);
   const [form, setForm] = useState<PartnerForm>(emptyForm);
+  const [walletDialogOpen, setWalletDialogOpen] = useState(false);
+  const [selectedPartnerForWallet, setSelectedPartnerForWallet] = useState<Provider | null>(null);
+  const [rechargeAmount, setRechargeAmount] = useState("");
+  const [rechargeReason, setRechargeReason] = useState("");
 
   const cities = district ? getCitiesForDistrict(district) : [];
 
@@ -161,6 +166,64 @@ export default function AdminPartners() {
       toast({ title: "Failed to update status", variant: "destructive" });
     },
   });
+
+  const { data: walletData, isLoading: walletLoading } = useQuery<{
+    wallet: WalletType;
+    transactions: WalletTransaction[];
+    provider: { id: number; shopName: string };
+  }>({
+    queryKey: ["/api/admin/partners", selectedPartnerForWallet?.id, "wallet"],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/partners/${selectedPartnerForWallet!.id}/wallet`);
+      if (!res.ok) throw new Error("Failed to fetch wallet");
+      return res.json();
+    },
+    enabled: !!selectedPartnerForWallet && walletDialogOpen,
+  });
+
+  const addBalanceMutation = useMutation({
+    mutationFn: async ({ partnerId, amount, reason }: { partnerId: number; amount: number; reason: string }) => {
+      return apiRequest("POST", `/api/admin/partners/${partnerId}/add-balance`, { amount, reason });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/partners", selectedPartnerForWallet?.id, "wallet"] });
+      toast({ title: "Balance added successfully" });
+      setRechargeAmount("");
+      setRechargeReason("");
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to add balance", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const openWalletDialog = (partner: Provider) => {
+    setSelectedPartnerForWallet(partner);
+    setRechargeAmount("");
+    setRechargeReason("");
+    setWalletDialogOpen(true);
+  };
+
+  const closeWalletDialog = () => {
+    setWalletDialogOpen(false);
+    setSelectedPartnerForWallet(null);
+    setRechargeAmount("");
+    setRechargeReason("");
+  };
+
+  const handleAddBalance = () => {
+    const amount = parseFloat(rechargeAmount);
+    if (isNaN(amount) || amount <= 0) {
+      toast({ title: "Please enter a valid amount", variant: "destructive" });
+      return;
+    }
+    if (!rechargeReason.trim()) {
+      toast({ title: "Please enter a reason", variant: "destructive" });
+      return;
+    }
+    if (selectedPartnerForWallet) {
+      addBalanceMutation.mutate({ partnerId: selectedPartnerForWallet.id, amount, reason: rechargeReason.trim() });
+    }
+  };
 
   const hasFilters = searchTerm || statusFilter !== "all" || district || city;
 
@@ -395,14 +458,25 @@ export default function AdminPartners() {
                         ) : "—"}
                       </TableCell>
                       <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => openEditDialog(partner)}
-                          data-testid={`button-edit-partner-${partner.id}`}
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </Button>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => openWalletDialog(partner)}
+                            title="Manage Wallet"
+                            data-testid={`button-wallet-${partner.id}`}
+                          >
+                            <Wallet className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => openEditDialog(partner)}
+                            data-testid={`button-edit-partner-${partner.id}`}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -533,6 +607,141 @@ export default function AdminPartners() {
             <Button onClick={handleSubmit} disabled={isPending} data-testid="button-save-partner">
               {isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
               {editingPartner ? "Update" : "Add"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={walletDialogOpen} onOpenChange={setWalletDialogOpen}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Wallet className="w-5 h-5" />
+              Wallet - {selectedPartnerForWallet?.shopName}
+            </DialogTitle>
+          </DialogHeader>
+
+          {walletLoading ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : walletData ? (
+            <div className="flex-1 overflow-y-auto space-y-4">
+              <Card>
+                <CardContent className="p-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Available Balance</p>
+                      <p className="text-xl font-bold text-green-600 dark:text-green-400" data-testid="text-wallet-balance">
+                        ₹{parseFloat(walletData.wallet.balance || "0").toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Total Earnings</p>
+                      <p className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                        ₹{parseFloat(walletData.wallet.totalEarnings || "0").toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="text-center p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Total Withdrawn</p>
+                      <p className="text-xl font-bold text-orange-600 dark:text-orange-400">
+                        ₹{parseFloat(walletData.wallet.totalWithdrawn || "0").toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4 space-y-3">
+                  <h4 className="font-medium flex items-center gap-2">
+                    <IndianRupee className="w-4 h-4" />
+                    Manual Recharge
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="rechargeAmount">Amount</Label>
+                      <Input
+                        id="rechargeAmount"
+                        type="number"
+                        min="1"
+                        placeholder="Enter amount"
+                        value={rechargeAmount}
+                        onChange={(e) => setRechargeAmount(e.target.value)}
+                        data-testid="input-recharge-amount"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="rechargeReason">Reason</Label>
+                      <Textarea
+                        id="rechargeReason"
+                        placeholder="e.g., Refund, Bonus, Adjustment"
+                        value={rechargeReason}
+                        onChange={(e) => setRechargeReason(e.target.value)}
+                        rows={1}
+                        data-testid="input-recharge-reason"
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    onClick={handleAddBalance}
+                    disabled={addBalanceMutation.isPending || !rechargeAmount || !rechargeReason}
+                    className="w-full sm:w-auto"
+                    data-testid="button-add-balance"
+                  >
+                    {addBalanceMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                    ) : (
+                      <IndianRupee className="w-4 h-4 mr-2" />
+                    )}
+                    Add Balance
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4 space-y-3">
+                  <h4 className="font-medium">Recent Transactions</h4>
+                  {walletData.transactions.length === 0 ? (
+                    <p className="text-sm text-muted-foreground text-center py-4">No transactions yet</p>
+                  ) : (
+                    <div className="max-h-48 overflow-y-auto space-y-2">
+                      {walletData.transactions.slice(0, 20).map((tx) => (
+                        <div
+                          key={tx.id}
+                          className="flex items-center justify-between p-2 border rounded-lg text-sm"
+                          data-testid={`transaction-${tx.id}`}
+                        >
+                          <div className="flex items-center gap-2">
+                            {tx.type === "credit" ? (
+                              <ArrowDownCircle className="w-4 h-4 text-green-500" />
+                            ) : (
+                              <ArrowUpCircle className="w-4 h-4 text-red-500" />
+                            )}
+                            <div>
+                              <p className="font-medium">{tx.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {new Date(tx.createdAt!).toLocaleString()}
+                              </p>
+                            </div>
+                          </div>
+                          <span className={tx.type === "credit" ? "text-green-600 font-medium" : "text-red-600 font-medium"}>
+                            {tx.type === "credit" ? "+" : "-"}₹{parseFloat(tx.amount).toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          ) : (
+            <p className="text-center py-8 text-muted-foreground">Failed to load wallet data</p>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={closeWalletDialog} data-testid="button-close-wallet">
+              Close
             </Button>
           </DialogFooter>
         </DialogContent>
