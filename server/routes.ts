@@ -14,6 +14,7 @@ import { runEmailIngestion, startEmailIngestionScheduler, startEmailCleanupSched
 import { generateQuotationPdf } from "./services/quotationPdf";
 import { sendWhatsAppMessage } from "./services/whatsapp";
 import { ADMIN_PERMISSIONS } from "@shared/schema";
+import { registerObjectStorageRoutes, ObjectStorageService } from "./replit_integrations/object_storage";
 
 // Permission check helper for admin routes
 async function checkPermission(userId: string, requiredPermission: string): Promise<boolean> {
@@ -126,6 +127,59 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   // Health check
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", app: "Kyro 360" });
+  });
+
+  // Register object storage routes for file uploads
+  registerObjectStorageRoutes(app);
+
+  // ========== RECORDING UPLOAD ==========
+  const objectStorageService = new ObjectStorageService();
+
+  // Get presigned URL for recording upload
+  app.post("/api/recordings/request-url", async (req, res) => {
+    try {
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      
+      const { ticketId, type, contentType } = req.body;
+      if (!ticketId || !type) {
+        return res.status(400).json({ message: "Missing ticketId or type" });
+      }
+
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      const objectPath = objectStorageService.normalizeObjectEntityPath(uploadURL);
+
+      res.json({
+        uploadURL,
+        objectPath,
+        metadata: { ticketId, type, contentType },
+      });
+    } catch (error) {
+      console.error("[Recording] Error generating upload URL:", error);
+      res.status(500).json({ message: "Failed to generate upload URL" });
+    }
+  });
+
+  // Save recording info to ticket after upload
+  app.post("/api/recordings/complete", async (req, res) => {
+    try {
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      
+      const { ticketId, recordingUrl, screenRecordingUrl, duration } = req.body;
+      if (!ticketId) {
+        return res.status(400).json({ message: "Missing ticketId" });
+      }
+
+      const updateData: any = {};
+      if (recordingUrl) updateData.recordingUrl = recordingUrl;
+      if (screenRecordingUrl) updateData.screenRecordingUrl = screenRecordingUrl;
+      if (duration) updateData.recordingDuration = duration;
+
+      await storage.updateSupportTicket(parseInt(ticketId), updateData);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("[Recording] Error saving recording info:", error);
+      res.status(500).json({ message: "Failed to save recording info" });
+    }
   });
 
   // ========== AUTH ==========

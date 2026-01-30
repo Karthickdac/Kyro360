@@ -437,6 +437,10 @@ export const supportTickets = pgTable("support_tickets", {
   amountCharged: numeric("amount_charged"),
   walletTransactionId: integer("wallet_transaction_id").references(() => walletTransactions.id),
   roomId: varchar("room_id", { length: 100 }), // For video call room
+  // Recording URLs for quality assurance
+  recordingUrl: text("recording_url"), // Main call recording (combined audio/video)
+  screenRecordingUrl: text("screen_recording_url"), // Screen share recording
+  recordingDuration: integer("recording_duration"), // Duration in seconds
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
