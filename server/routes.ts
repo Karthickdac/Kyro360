@@ -56,6 +56,12 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
+// Create recordings directory for VPS local storage
+const recordingsDir = path.join(process.cwd(), "uploads", "recordings");
+if (!fs.existsSync(recordingsDir)) {
+  fs.mkdirSync(recordingsDir, { recursive: true });
+}
+
 const aadhaarStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, uploadsDir);
@@ -139,13 +145,73 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   }
 
   // ========== RECORDING UPLOAD ==========
+  
+  // Check storage availability
+  app.get("/api/recordings/storage-status", (_req, res) => {
+    res.json({ 
+      available: true, // Recording is always available (Replit uses object storage, VPS uses local)
+      storageType: objectStorageService.isAvailable() ? "object" : "local"
+    });
+  });
 
-  // Get presigned URL for recording upload (admin only - for in-progress tickets they are assigned to)
+  // Configure multer for local recording uploads (VPS only)
+  const recordingStorage = multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      cb(null, recordingsDir);
+    },
+    filename: (req, _file, cb) => {
+      const ticketId = (req.body as any)?.ticketId || "unknown";
+      const type = (req.body as any)?.type || "call";
+      const timestamp = Date.now();
+      cb(null, `recording-${ticketId}-${type}-${timestamp}.webm`);
+    },
+  });
+  
+  const recordingUpload = multer({
+    storage: recordingStorage,
+    limits: { fileSize: 500 * 1024 * 1024 }, // 500MB max
+    fileFilter: (_req, file, cb) => {
+      const allowedMimes = ["video/webm", "audio/webm", "video/mp4", "audio/mp4"];
+      if (allowedMimes.includes(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(new Error("Only WebM and MP4 recordings are allowed"));
+      }
+    },
+  });
+
+  // Serve local recordings (VPS only) - use sendFile for individual file access
+  app.get("/api/recordings/files/:filename", async (req, res) => {
+    try {
+      // Verify user is authenticated admin
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const sessionUser = req.user as any;
+      const userId = sessionUser.claims?.sub;
+      const dbUser = await storage.getUser(userId);
+      if (!dbUser || dbUser.role !== "admin") {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      const { filename } = req.params;
+      // Sanitize filename to prevent path traversal
+      const sanitizedFilename = path.basename(filename);
+      const filePath = path.join(recordingsDir, sanitizedFilename);
+      
+      // Check if file exists
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ message: "Recording not found" });
+      }
+      
+      res.sendFile(filePath);
+    } catch (error) {
+      console.error("[Recording] Error serving file:", error);
+      res.status(500).json({ message: "Failed to serve recording" });
+    }
+  });
+
+  // Get presigned URL for recording upload (Replit) or upload endpoint info (VPS)
   app.post("/api/recordings/request-url", async (req, res) => {
     try {
-      if (!objectStorageService.isAvailable()) {
-        return res.status(503).json({ message: "Recording not available on this server" });
-      }
       if (!req.user) return res.status(401).json({ message: "Not authenticated" });
       const sessionUser = req.user as any;
       const userId = sessionUser.claims?.sub;
@@ -187,17 +253,70 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         return res.status(403).json({ message: "Not authorized for this ticket" });
       }
 
-      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
-      const objectPath = objectStorageService.normalizeObjectEntityPath(uploadURL);
-
-      res.json({
-        uploadURL,
-        objectPath,
-        metadata: { ticketId, type },
-      });
+      // Check if using Replit object storage or local storage
+      if (objectStorageService.isAvailable()) {
+        // Replit: Use object storage with presigned URL
+        const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+        const objectPath = objectStorageService.normalizeObjectEntityPath(uploadURL);
+        res.json({
+          uploadURL,
+          objectPath,
+          storageType: "object",
+          metadata: { ticketId, type },
+        });
+      } else {
+        // VPS: Use local file upload endpoint
+        res.json({
+          uploadURL: "/api/recordings/upload-local",
+          storageType: "local",
+          metadata: { ticketId, type },
+        });
+      }
     } catch (error) {
       console.error("[Recording] Error generating upload URL:", error);
       res.status(500).json({ message: "Failed to generate upload URL" });
+    }
+  });
+
+  // Local file upload endpoint for VPS
+  app.post("/api/recordings/upload-local", recordingUpload.single("recording"), async (req, res) => {
+    try {
+      if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const sessionUser = req.user as any;
+      const userId = sessionUser.claims?.sub;
+      
+      // Verify user is admin
+      const dbUser = await storage.getUser(userId);
+      if (!dbUser || dbUser.role !== "admin") {
+        return res.status(403).json({ message: "Only admins can upload recordings" });
+      }
+      
+      if (!req.file) {
+        return res.status(400).json({ message: "No recording file provided" });
+      }
+
+      const ticketId = parseInt(req.body.ticketId);
+      const type = req.body.type;
+      
+      // Verify ticket exists and is in progress
+      const ticket = await storage.getSupportTicket(ticketId);
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      
+      // Return the local file path
+      const localPath = `/api/recordings/files/${req.file.filename}`;
+      console.log(`[Recording] Local file saved: ${localPath}`);
+      
+      res.json({
+        success: true,
+        objectPath: localPath,
+        filename: req.file.filename,
+        type,
+      });
+    } catch (error) {
+      console.error("[Recording] Local upload error:", error);
+      res.status(500).json({ message: "Failed to upload recording" });
     }
   });
 
@@ -214,6 +333,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         recordingUrl: z.string().optional(),
         screenRecordingUrl: z.string().optional(),
         duration: z.number().optional(),
+        storageType: z.enum(["object", "local"]).optional(),
       });
       
       const parsed = schema.safeParse(req.body);
@@ -221,7 +341,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         return res.status(400).json({ message: "Invalid input", errors: parsed.error.errors });
       }
       
-      const { ticketId, recordingUrl, screenRecordingUrl, duration } = parsed.data;
+      const { ticketId, recordingUrl, screenRecordingUrl, duration, storageType } = parsed.data;
       
       // Verify user is admin
       const dbUser = await storage.getUser(userId);
@@ -247,9 +367,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       }
 
       const updateData: any = {};
-      // Convert object path to accessible URL and validate format
-      if (recordingUrl) updateData.recordingUrl = `/objects/${recordingUrl}`;
-      if (screenRecordingUrl) updateData.screenRecordingUrl = `/objects/${screenRecordingUrl}`;
+      // For object storage, prefix with /objects/. For local, URL is already complete
+      if (recordingUrl) {
+        updateData.recordingUrl = storageType === "local" ? recordingUrl : `/objects/${recordingUrl}`;
+      }
+      if (screenRecordingUrl) {
+        updateData.screenRecordingUrl = storageType === "local" ? screenRecordingUrl : `/objects/${screenRecordingUrl}`;
+      }
       if (duration) updateData.recordingDuration = duration;
 
       await storage.updateSupportTicket(ticketId, updateData);

@@ -532,26 +532,53 @@ export default function SupportCall() {
         // Upload recording
         setIsUploadingRecording(true);
         try {
-          // Request presigned URL
+          // Request upload URL (returns different info based on storage type)
           const urlRes = await apiRequest("POST", "/api/recordings/request-url", {
             ticketId,
             type: "call",
             contentType: "video/webm",
           });
-          const { uploadURL, objectPath } = await urlRes.json();
+          const urlData = await urlRes.json();
+          const { uploadURL, storageType, objectPath: preSignedPath } = urlData;
 
-          // Upload to object storage
-          await fetch(uploadURL, {
-            method: "PUT",
-            body: blob,
-            headers: { "Content-Type": "video/webm" },
-          });
+          let objectPath: string;
+          
+          if (storageType === "local") {
+            // VPS: Upload using FormData to local endpoint
+            const formData = new FormData();
+            formData.append("recording", blob, "recording.webm");
+            formData.append("ticketId", String(ticketId));
+            formData.append("type", "call");
+            
+            const uploadRes = await fetch(uploadURL, {
+              method: "POST",
+              body: formData,
+              credentials: "include",
+            });
+            
+            if (!uploadRes.ok) {
+              throw new Error("Local upload failed");
+            }
+            
+            const uploadData = await uploadRes.json();
+            objectPath = uploadData.objectPath;
+          } else {
+            // Replit: Upload to object storage with presigned URL
+            objectPath = preSignedPath;
+            
+            await fetch(uploadURL, {
+              method: "PUT",
+              body: blob,
+              headers: { "Content-Type": "video/webm" },
+            });
+          }
 
           // Save recording info to ticket
           await apiRequest("POST", "/api/recordings/complete", {
             ticketId,
             recordingUrl: objectPath,
             duration,
+            storageType,
           });
 
           console.log("[Recording] Upload complete:", objectPath);
