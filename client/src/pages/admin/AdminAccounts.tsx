@@ -30,7 +30,8 @@ import {
   ArrowUpCircle,
   FileText,
   IndianRupee,
-  RefreshCw
+  RefreshCw,
+  Headphones
 } from "lucide-react";
 
 type AccountsOverview = {
@@ -38,6 +39,7 @@ type AccountsOverview = {
   serviceChargeRevenue: number;
   subscriptionRevenue: number;
   ordersRevenue: number;
+  supportRevenue: number;
   totalBilledAmount: number;
   totalPartnerPayouts: number;
   totalPayoutsCompleted: number;
@@ -47,6 +49,7 @@ type AccountsOverview = {
   payoutsCount: { total: number; completed: number; pending: number };
   ordersCount: { total: number; paid: number };
   subscriptionsCount: number;
+  supportTicketsCount: { total: number; completed: number };
 };
 
 type Bill = {
@@ -215,6 +218,22 @@ function OverviewTab({ fromDate, toDate }: { fromDate: string; toDate: string })
                 <p className="text-sm text-muted-foreground">Subscription Revenue</p>
                 <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
                   {formatCurrency(overview.subscriptionRevenue)}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-support-revenue">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-cyan-100 dark:bg-cyan-900/30 rounded-lg">
+                <Headphones className="w-6 h-6 text-cyan-600 dark:text-cyan-400" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Support Revenue</p>
+                <p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">
+                  {formatCurrency(overview.supportRevenue)}
                 </p>
               </div>
             </div>

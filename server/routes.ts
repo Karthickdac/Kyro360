@@ -5295,10 +5295,25 @@ _Powered by Kyro 360_`;
       const paidOrders = orders.filter((o: any) => o.status === "paid" || o.paymentStatus === "success");
       const ordersRevenue = paidOrders.reduce((sum: number, o: any) => sum + parseFloat(o.total || "0"), 0);
 
+      // Get support revenue from completed support tickets
+      const allSupportTickets = await storage.getSupportTickets();
+      let supportTickets = allSupportTickets;
+      if (fromDate || toDate) {
+        supportTickets = supportTickets.filter((t: any) => {
+          const ticketDate = new Date(t.completedAt || t.createdAt);
+          if (fromDate && ticketDate < new Date(fromDate)) return false;
+          if (toDate && ticketDate > new Date(toDate + "T23:59:59")) return false;
+          return true;
+        });
+      }
+      const completedSupportTickets = supportTickets.filter((t: any) => t.status === "completed");
+      const supportRevenue = completedSupportTickets.reduce((sum: number, t: any) => sum + parseFloat(t.amountCharged || "0"), 0);
+
       res.json({
-        totalRevenue: totalRevenue + subscriptionRevenue, // Service charges + subscriptions
+        totalRevenue: totalRevenue + subscriptionRevenue + supportRevenue, // Service charges + subscriptions + support
         serviceChargeRevenue: totalRevenue,
         subscriptionRevenue,
+        supportRevenue,
         ordersRevenue,
         totalBilledAmount,
         totalPartnerPayouts,
@@ -5309,6 +5324,7 @@ _Powered by Kyro 360_`;
         payoutsCount: { total: payouts.length, completed: completedPayouts.length, pending: pendingPayouts.length },
         ordersCount: { total: orders.length, paid: paidOrders.length },
         subscriptionsCount: subscriptions.length,
+        supportTicketsCount: { total: supportTickets.length, completed: completedSupportTickets.length },
       });
     } catch (err) {
       console.error("[Accounts] Overview error:", err);
