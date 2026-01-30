@@ -36,7 +36,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Loader2, Phone, Video, CalendarDays, Clock, User, MessageSquare, ExternalLink, Search, Filter, RefreshCw, CheckCircle, XCircle, AlertCircle } from "lucide-react";
+import { Loader2, Phone, Video, CalendarDays, Clock, User, MessageSquare, ExternalLink, Search, Filter, RefreshCw, CheckCircle, XCircle, AlertCircle, Play } from "lucide-react";
 import { format, formatDistanceToNow, addMinutes } from "date-fns";
 
 interface EnrichedTicket {
@@ -58,6 +58,9 @@ interface EnrichedTicket {
   amountCharged: string | null;
   walletTransactionId: number | null;
   roomId: string | null;
+  recordingUrl: string | null;
+  screenRecordingUrl: string | null;
+  recordingDuration: number | null;
   createdAt: string;
   updatedAt: string;
   providerName: string;
@@ -485,6 +488,48 @@ export default function AdminSupportQueue() {
                                           Attachment {idx + 1}
                                         </a>
                                       ))}
+                                    </div>
+                                  </div>
+                                )}
+                                {/* Call Recording Playback */}
+                                {ticket.recordingUrl && (
+                                  <div className="border-t pt-4" data-testid="recording-section">
+                                    <Label className="text-muted-foreground flex items-center gap-2">
+                                      <Play className="w-4 h-4" />
+                                      Call Recording
+                                      {ticket.recordingDuration && (
+                                        <span className="text-xs">
+                                          ({Math.floor(ticket.recordingDuration / 60)}:{(ticket.recordingDuration % 60).toString().padStart(2, '0')})
+                                        </span>
+                                      )}
+                                    </Label>
+                                    <div className="mt-2 bg-muted rounded-lg p-3">
+                                      <video
+                                        controls
+                                        className="w-full rounded max-h-64"
+                                        data-testid="video-recording"
+                                      >
+                                        <source src={ticket.recordingUrl} type="video/webm" />
+                                        Your browser does not support video playback.
+                                      </video>
+                                    </div>
+                                  </div>
+                                )}
+                                {ticket.screenRecordingUrl && (
+                                  <div className="border-t pt-4" data-testid="screen-recording-section">
+                                    <Label className="text-muted-foreground flex items-center gap-2">
+                                      <Video className="w-4 h-4" />
+                                      Screen Recording
+                                    </Label>
+                                    <div className="mt-2 bg-muted rounded-lg p-3">
+                                      <video
+                                        controls
+                                        className="w-full rounded max-h-64"
+                                        data-testid="video-screen-recording"
+                                      >
+                                        <source src={ticket.screenRecordingUrl} type="video/webm" />
+                                        Your browser does not support video playback.
+                                      </video>
                                     </div>
                                   </div>
                                 )}

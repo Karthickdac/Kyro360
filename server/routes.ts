@@ -135,14 +135,48 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   // ========== RECORDING UPLOAD ==========
   const objectStorageService = new ObjectStorageService();
 
-  // Get presigned URL for recording upload
+  // Get presigned URL for recording upload (admin only - for in-progress tickets they are assigned to)
   app.post("/api/recordings/request-url", async (req, res) => {
     try {
       if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const sessionUser = req.user as any;
+      const userId = sessionUser.claims?.sub;
       
-      const { ticketId, type, contentType } = req.body;
-      if (!ticketId || !type) {
-        return res.status(400).json({ message: "Missing ticketId or type" });
+      // Validate input
+      const schema = z.object({
+        ticketId: z.number().or(z.string().transform(v => parseInt(v))),
+        type: z.enum(["call", "screen"]),
+        contentType: z.string().optional(),
+      });
+      
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid input", errors: parsed.error.errors });
+      }
+      
+      const { ticketId, type } = parsed.data;
+      
+      // Verify user is admin
+      const dbUser = await storage.getUser(userId);
+      if (!dbUser || dbUser.role !== "admin") {
+        return res.status(403).json({ message: "Only admins can upload recordings" });
+      }
+      
+      // Verify ticket exists and is in progress
+      const ticket = await storage.getSupportTicket(ticketId);
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      if (ticket.status !== "in_progress") {
+        return res.status(400).json({ message: "Can only record in-progress sessions" });
+      }
+      
+      // Verify admin is assigned to this ticket OR is super admin
+      const userRole = await storage.getUserAdminRole(userId);
+      const isSuperAdmin = userRole?.role.name === "super_admin";
+      
+      if (!isSuperAdmin && ticket.assignedTo !== userId) {
+        return res.status(403).json({ message: "Not authorized for this ticket" });
       }
 
       const uploadURL = await objectStorageService.getObjectEntityUploadURL();
@@ -151,7 +185,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.json({
         uploadURL,
         objectPath,
-        metadata: { ticketId, type, contentType },
+        metadata: { ticketId, type },
       });
     } catch (error) {
       console.error("[Recording] Error generating upload URL:", error);
@@ -159,22 +193,58 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  // Save recording info to ticket after upload
+  // Save recording info to ticket after upload (admin only)
   app.post("/api/recordings/complete", async (req, res) => {
     try {
       if (!req.user) return res.status(401).json({ message: "Not authenticated" });
+      const sessionUser = req.user as any;
+      const userId = sessionUser.claims?.sub;
       
-      const { ticketId, recordingUrl, screenRecordingUrl, duration } = req.body;
-      if (!ticketId) {
-        return res.status(400).json({ message: "Missing ticketId" });
+      // Validate input
+      const schema = z.object({
+        ticketId: z.number().or(z.string().transform(v => parseInt(v))),
+        recordingUrl: z.string().optional(),
+        screenRecordingUrl: z.string().optional(),
+        duration: z.number().optional(),
+      });
+      
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid input", errors: parsed.error.errors });
+      }
+      
+      const { ticketId, recordingUrl, screenRecordingUrl, duration } = parsed.data;
+      
+      // Verify user is admin
+      const dbUser = await storage.getUser(userId);
+      if (!dbUser || dbUser.role !== "admin") {
+        return res.status(403).json({ message: "Only admins can save recordings" });
+      }
+      
+      // Verify ticket exists and is in_progress (recordings can only be saved during active session)
+      const ticket = await storage.getSupportTicket(ticketId);
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      if (ticket.status !== "in_progress") {
+        return res.status(400).json({ message: "Can only save recordings for in-progress sessions" });
+      }
+      
+      // Verify admin is assigned to this ticket OR is super admin
+      const userRole = await storage.getUserAdminRole(userId);
+      const isSuperAdmin = userRole?.role.name === "super_admin";
+      
+      if (!isSuperAdmin && ticket.assignedTo !== userId) {
+        return res.status(403).json({ message: "Not authorized for this ticket" });
       }
 
       const updateData: any = {};
-      if (recordingUrl) updateData.recordingUrl = recordingUrl;
-      if (screenRecordingUrl) updateData.screenRecordingUrl = screenRecordingUrl;
+      // Convert object path to accessible URL and validate format
+      if (recordingUrl) updateData.recordingUrl = `/objects/${recordingUrl}`;
+      if (screenRecordingUrl) updateData.screenRecordingUrl = `/objects/${screenRecordingUrl}`;
       if (duration) updateData.recordingDuration = duration;
 
-      await storage.updateSupportTicket(parseInt(ticketId), updateData);
+      await storage.updateSupportTicket(ticketId, updateData);
       res.json({ success: true });
     } catch (error) {
       console.error("[Recording] Error saving recording info:", error);

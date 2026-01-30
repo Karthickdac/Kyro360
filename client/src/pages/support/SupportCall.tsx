@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/AppShell";
+import { apiRequest } from "@/lib/queryClient";
 import {
   Video,
   VideoOff,
@@ -23,6 +24,7 @@ import {
   AlertCircle,
   MousePointer2,
   Hand,
+  Circle,
 } from "lucide-react";
 
 interface TicketDetails {
@@ -59,6 +61,11 @@ export default function SupportCall() {
   const [remoteControlGranted, setRemoteControlGranted] = useState(false);
   const [isControlling, setIsControlling] = useState(false);
   const [remoteMousePos, setRemoteMousePos] = useState<{ x: number; y: number } | null>(null);
+  
+  // Recording states (admin only records)
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingStartTime, setRecordingStartTime] = useState<Date | null>(null);
+  const [isUploadingRecording, setIsUploadingRecording] = useState(false);
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -68,6 +75,10 @@ export default function SupportCall() {
   const containerRef = useRef<HTMLDivElement>(null);
   const dataChannelRef = useRef<RTCDataChannel | null>(null);
   const remoteVideoContainerRef = useRef<HTMLDivElement>(null);
+  
+  // Recording refs
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
 
   const { data: ticket, isLoading, refetch } = useQuery<TicketDetails>({
     queryKey: ["/api/support/tickets", ticketId, "call"],
@@ -415,7 +426,175 @@ export default function SupportCall() {
     });
   }, [peer, ticket?.roomId, isAdmin, startLocalStream, toast, setupDataChannel]);
 
-  const endCall = useCallback(() => {
+  // Start recording when call is connected (admin only)
+  const startRecording = useCallback(() => {
+    if (!isAdmin || !remoteVideoRef.current) return;
+
+    try {
+      // Capture the remote stream for recording
+      const remoteStream = remoteVideoRef.current.srcObject as MediaStream;
+      if (!remoteStream) {
+        console.warn("[Recording] No remote stream available");
+        return;
+      }
+
+      // Create a combined stream with remote video/audio and local audio
+      const combinedTracks: MediaStreamTrack[] = [...remoteStream.getTracks()];
+      
+      // Add local audio if available
+      if (localStreamRef.current) {
+        const localAudioTrack = localStreamRef.current.getAudioTracks()[0];
+        if (localAudioTrack) {
+          combinedTracks.push(localAudioTrack.clone());
+        }
+      }
+
+      const combinedStream = new MediaStream(combinedTracks);
+      
+      // Create MediaRecorder with best available codec
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+        ? "video/webm;codecs=vp9,opus"
+        : MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")
+        ? "video/webm;codecs=vp8,opus"
+        : "video/webm";
+
+      const recorder = new MediaRecorder(combinedStream, { mimeType });
+      recordedChunksRef.current = [];
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordedChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        console.log("[Recording] Stopped, chunks:", recordedChunksRef.current.length);
+      };
+
+      recorder.onerror = (event) => {
+        console.error("[Recording] Error:", event);
+      };
+
+      recorder.start(1000); // Record in 1-second chunks
+      mediaRecorderRef.current = recorder;
+      setRecordingStartTime(new Date());
+      setIsRecording(true);
+      console.log("[Recording] Started with mimeType:", mimeType);
+      
+      toast({
+        title: "Recording Started",
+        description: "This call is being recorded for quality assurance.",
+      });
+    } catch (err) {
+      console.error("[Recording] Failed to start:", err);
+      toast({
+        title: "Recording Failed",
+        description: "Could not start recording. The call will continue without recording.",
+        variant: "destructive",
+      });
+    }
+  }, [isAdmin, toast]);
+
+  // Stop recording and upload
+  const stopRecording = useCallback(async () => {
+    if (!mediaRecorderRef.current || mediaRecorderRef.current.state === "inactive") {
+      return;
+    }
+
+    return new Promise<void>((resolve) => {
+      const recorder = mediaRecorderRef.current!;
+      
+      recorder.onstop = async () => {
+        console.log("[Recording] Stopped, preparing upload...");
+        setIsRecording(false);
+        
+        if (recordedChunksRef.current.length === 0) {
+          console.warn("[Recording] No data recorded");
+          resolve();
+          return;
+        }
+
+        // Calculate duration
+        const duration = recordingStartTime 
+          ? Math.floor((Date.now() - recordingStartTime.getTime()) / 1000)
+          : 0;
+
+        // Create blob from recorded chunks
+        const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+        console.log("[Recording] Blob size:", blob.size, "bytes");
+
+        if (blob.size < 1000) {
+          console.warn("[Recording] Recording too small, skipping upload");
+          resolve();
+          return;
+        }
+
+        // Upload recording
+        setIsUploadingRecording(true);
+        try {
+          // Request presigned URL
+          const urlRes = await apiRequest("POST", "/api/recordings/request-url", {
+            ticketId,
+            type: "call",
+            contentType: "video/webm",
+          });
+          const { uploadURL, objectPath } = await urlRes.json();
+
+          // Upload to object storage
+          await fetch(uploadURL, {
+            method: "PUT",
+            body: blob,
+            headers: { "Content-Type": "video/webm" },
+          });
+
+          // Save recording info to ticket
+          await apiRequest("POST", "/api/recordings/complete", {
+            ticketId,
+            recordingUrl: objectPath,
+            duration,
+          });
+
+          console.log("[Recording] Upload complete:", objectPath);
+          toast({
+            title: "Recording Saved",
+            description: "Call recording has been saved successfully.",
+          });
+        } catch (err) {
+          console.error("[Recording] Upload failed:", err);
+          toast({
+            title: "Recording Upload Failed",
+            description: "The recording could not be saved. Please try again.",
+            variant: "destructive",
+          });
+        } finally {
+          setIsUploadingRecording(false);
+          recordedChunksRef.current = [];
+          mediaRecorderRef.current = null;
+        }
+        
+        resolve();
+      };
+
+      recorder.stop();
+    });
+  }, [ticketId, recordingStartTime, toast]);
+
+  // Auto-start recording when connected (admin only)
+  useEffect(() => {
+    if (isAdmin && callStatus === "connected" && !isRecording && remoteVideoRef.current?.srcObject) {
+      // Small delay to ensure stream is ready
+      const timer = setTimeout(() => {
+        startRecording();
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [isAdmin, callStatus, isRecording, startRecording]);
+
+  const endCall = useCallback(async () => {
+    // Stop recording first if active
+    if (isAdmin && isRecording) {
+      await stopRecording();
+    }
     if (currentCallRef.current) {
       currentCallRef.current.close();
     }
@@ -430,7 +609,7 @@ export default function SupportCall() {
     setIsConnected(false);
     setCallStatus("ended");
     setIsScreenSharing(false);
-  }, []);
+  }, [isAdmin, isRecording, stopRecording]);
 
   const toggleVideo = useCallback(() => {
     if (localStreamRef.current) {
@@ -740,13 +919,27 @@ export default function SupportCall() {
             {ticket.tariffName} - {isAdmin ? `${ticket.providerName} (${ticket.shopName})` : "Admin Support"}
           </p>
         </div>
-        <Badge className={callStatus === "connected" ? "bg-green-500" : callStatus === "calling" ? "bg-yellow-500" : "bg-gray-500"}>
-          {callStatus === "initializing" && "Initializing..."}
-          {callStatus === "waiting" && "Waiting for participant"}
-          {callStatus === "calling" && "Calling..."}
-          {callStatus === "connected" && "Connected"}
-          {callStatus === "ended" && "Call Ended"}
-        </Badge>
+        <div className="flex items-center gap-2">
+          {isRecording && (
+            <Badge className="bg-red-500 animate-pulse flex items-center gap-1" data-testid="badge-recording">
+              <Circle className="w-2 h-2 fill-current" />
+              Recording
+            </Badge>
+          )}
+          {isUploadingRecording && (
+            <Badge className="bg-blue-500 flex items-center gap-1" data-testid="badge-uploading">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              Saving...
+            </Badge>
+          )}
+          <Badge className={callStatus === "connected" ? "bg-green-500" : callStatus === "calling" ? "bg-yellow-500" : "bg-gray-500"}>
+            {callStatus === "initializing" && "Initializing..."}
+            {callStatus === "waiting" && "Waiting for participant"}
+            {callStatus === "calling" && "Calling..."}
+            {callStatus === "connected" && "Connected"}
+            {callStatus === "ended" && "Call Ended"}
+          </Badge>
+        </div>
       </div>
 
       <div ref={containerRef} className="grid gap-4 lg:grid-cols-3">
