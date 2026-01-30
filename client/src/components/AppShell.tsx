@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings, BarChart3, Headphones, Video, ChevronDown } from "lucide-react";
+import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings, BarChart3, Headphones, Video, ChevronDown, IndianRupee } from "lucide-react";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
 import {
   Popover,
@@ -95,6 +95,7 @@ const adminNavGroups: NavGroup[] = [
       { label: "Orders", href: "/admin/orders", icon: <ClipboardList className="w-4 h-4" />, permission: "orders:view" },
       { label: "Leads", href: "/admin/leads", icon: <ShoppingBag className="w-4 h-4" />, permission: "leads:view" },
       { label: "Billing", href: "/admin/billing", icon: <Receipt className="w-4 h-4" />, permission: "billing:view" },
+      { label: "Accounts", href: "/admin/accounts", icon: <IndianRupee className="w-4 h-4" />, permission: "billing:view" },
       { label: "Plans", href: "/admin/plans", icon: <CreditCard className="w-4 h-4" />, permission: "plans:view" },
     ],
   },

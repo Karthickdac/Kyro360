@@ -51,6 +51,7 @@ import AdminLabourApprovals from "@/pages/admin/AdminLabourApprovals";
 import AdminRoles from "@/pages/admin/AdminRoles";
 import AdminSystemSettings from "@/pages/admin/AdminSystemSettings";
 import AdminReports from "@/pages/admin/AdminReports";
+import AdminAccounts from "@/pages/admin/AdminAccounts";
 import AdminSupportTariffs from "@/pages/admin/AdminSupportTariffs";
 import AdminSupportQueue from "@/pages/admin/AdminSupportQueue";
 import AdminSupportDashboard from "@/pages/admin/AdminSupportDashboard";
@@ -254,6 +255,9 @@ function Router() {
       </Route>
       <Route path="/admin/reports">
         <ProtectedRoute component={AdminReports} allowedRoles={["admin"]} />
+      </Route>
+      <Route path="/admin/accounts">
+        <ProtectedRoute component={AdminAccounts} allowedRoles={["admin"]} />
       </Route>
       <Route path="/admin/support-tariffs">
         <ProtectedRoute component={AdminSupportTariffs} allowedRoles={["admin"]} />
