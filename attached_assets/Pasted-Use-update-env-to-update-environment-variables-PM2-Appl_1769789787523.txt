@@ -1,0 +1,200 @@
+Use --update-env to update environment variables
+[PM2] Applying action reloadProcessId on app [all](ids: [ 0, 1 ])
+[PM2] [kyro360](0) ✓
+[PM2] [kyro360](1) ✓
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360# pm2 logs --lines 50
+[TAILING] Tailing last 50 lines for [all] processes (change the value with --lines option)
+/root/.pm2/pm2.log last 50 lines:
+PM2        | 2026-01-29T17:34:24: PM2 log: pid=244993 msg=process killed
+PM2        | 2026-01-29T17:34:24: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-29T17:34:24: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-29T17:34:24: PM2 log: -reload- New worker listening
+PM2        | 2026-01-29T17:34:24: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-01-29T17:34:25: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-01-29T17:34:25: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-29T17:34:25: PM2 log: pid=245005 msg=process killed
+PM2        | 2026-01-30T14:40:29: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-01-30T14:40:29: PM2 log: App [kyro360:0] online
+PM2        | 2026-01-30T14:40:29: PM2 log: -reload- New worker listening
+PM2        | 2026-01-30T14:40:29: PM2 log: Stopping app:kyro360 id:_old_0
+PM2        | 2026-01-30T14:40:29: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-01-30T14:40:29: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-30T14:40:30: PM2 log: pid=245086 msg=process killed
+PM2        | 2026-01-30T14:40:30: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-30T14:40:30: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-30T14:40:31: PM2 log: -reload- New worker listening
+PM2        | 2026-01-30T14:40:31: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-01-30T14:40:31: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-01-30T14:40:31: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-30T14:40:31: PM2 log: pid=245098 msg=process killed
+PM2        | 2026-01-30T16:04:57: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-01-30T16:04:57: PM2 log: App [kyro360:0] online
+PM2        | 2026-01-30T16:04:58: PM2 log: -reload- New worker listening
+PM2        | 2026-01-30T16:04:58: PM2 log: Stopping app:kyro360 id:_old_0
+PM2        | 2026-01-30T16:04:58: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-01-30T16:04:58: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-30T16:04:58: PM2 log: pid=265464 msg=process killed
+PM2        | 2026-01-30T16:04:58: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-30T16:04:59: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-30T16:04:59: PM2 log: -reload- New worker listening
+PM2        | 2026-01-30T16:04:59: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-01-30T16:04:59: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-01-30T16:04:59: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-30T16:04:59: PM2 log: pid=265476 msg=process killed
+PM2        | 2026-01-30T16:14:13: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-01-30T16:14:13: PM2 log: App [kyro360:0] online
+PM2        | 2026-01-30T16:14:14: PM2 log: -reload- New worker listening
+PM2        | 2026-01-30T16:14:14: PM2 log: Stopping app:kyro360 id:_old_0
+PM2        | 2026-01-30T16:14:14: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-01-30T16:14:14: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-30T16:14:14: PM2 log: pid=267279 msg=process killed
+PM2        | 2026-01-30T16:14:14: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-01-30T16:14:14: PM2 log: App [kyro360:1] online
+PM2        | 2026-01-30T16:14:15: PM2 log: -reload- New worker listening
+PM2        | 2026-01-30T16:14:15: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-01-30T16:14:15: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-01-30T16:14:15: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-01-30T16:14:15: PM2 log: pid=267291 msg=process killed
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-0.log last 50 lines:
+0|kyro360  |   file: 'parse_relation.c',
+0|kyro360  |   line: '3722',
+0|kyro360  |   routine: 'errorMissingColumn'
+0|kyro360  | }
+0|kyro360  | 2026-01-30T16:08:19: [Support] Get provider tickets error: error: column "recording_url" does not exist
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:366:49458 {
+0|kyro360  |   length: 114,
+0|kyro360  |   severity: 'ERROR',
+0|kyro360  |   code: '42703',
+0|kyro360  |   detail: undefined,
+0|kyro360  |   hint: undefined,
+0|kyro360  |   position: '279',
+0|kyro360  |   internalPosition: undefined,
+0|kyro360  |   internalQuery: undefined,
+0|kyro360  |   where: undefined,
+0|kyro360  |   schema: undefined,
+0|kyro360  |   table: undefined,
+0|kyro360  |   column: undefined,
+0|kyro360  |   dataType: undefined,
+0|kyro360  |   constraint: undefined,
+0|kyro360  |   file: 'parse_relation.c',
+0|kyro360  |   line: '3722',
+0|kyro360  |   routine: 'errorMissingColumn'
+0|kyro360  | }
+0|kyro360  | 2026-01-30T16:08:46: [Support] Get provider tickets error: error: column "recording_url" does not exist
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:366:49458 {
+0|kyro360  |   length: 114,
+0|kyro360  |   severity: 'ERROR',
+0|kyro360  |   code: '42703',
+0|kyro360  |   detail: undefined,
+0|kyro360  |   hint: undefined,
+0|kyro360  |   position: '279',
+0|kyro360  |   internalPosition: undefined,
+0|kyro360  |   internalQuery: undefined,
+0|kyro360  |   where: undefined,
+0|kyro360  |   schema: undefined,
+0|kyro360  |   table: undefined,
+0|kyro360  |   column: undefined,
+0|kyro360  |   dataType: undefined,
+0|kyro360  |   constraint: undefined,
+0|kyro360  |   file: 'parse_relation.c',
+0|kyro360  |   line: '3722',
+0|kyro360  |   routine: 'errorMissingColumn'
+0|kyro360  | }
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-0.log last 50 lines:
+0|kyro360  |  :: {"message":"Failed to get tickets"}
+0|kyro360  | 2026-01-30T16:08:47: 4:08:47 PM [express] GET /api/orders 304 in 12ms :: []
+0|kyro360  | 2026-01-30T16:08:50: 4:08:50 PM [express] GET /api/quotations 304 in 13ms :: [{"id":1,"providerId":2,"leadId":null,"quotationNumber":"QT260020001","customerType":"external","customerName":"Karthick","customerPhone":"7358337470","customerEmail":"karthickdac@hotmail.com","customerAddress":"No 44, Veerapandi Amman Kovil Street, Dindigul 624001","projectDescription":"House","status":"sent","subtotal":"12500.00","taxRate":"18.00","taxAmount":"2250.00","discountAmount":"0.00","totalAmount":"14750.00","validUntil":"2026-01-26T00:00:00.000Z","notes":null,"termsAndConditions":"1. Validity: This quotation is valid for 15 days from the date of issue.\n2. Payment: 50% advance, 50% on completion.\n3. Warranty: 1 year manufacturer warranty on all equipment.\n4. Installation: Professional installation included.","sentAt":"2026-01-12T07:38:24.811Z","approvedAt":null,"rejectedAt":null,"createdAt":"2026-01-12T07:38:17.328Z","updatedAt":"2026-01-12T07:38:24.811Z","items":[{"id":1,"quotationId":1,"description":"Camera","quantity":4,"unit":"nos","unitPrice":"1500","amount":"6000.00","sortOrder":0},{"id":2,"quotationId":1,"description":"NVR","quantity":1,"unit":"nos","unitPrice":"3500","amount":"3500.00","sortOrder":1},{"id":3,"quotationId":1,"description":"Installation","quantity":1,"unit":"nos","unitPrice":"3000","amount":"3000.00","sortOrder":2}],"providerName":"Visual Defence"}]
+0|kyro360  | 2026-01-30T16:09:00: 4:09:00 PM [express] GET /api/wallet 304 in 44ms :: {"wallet":{"id":1,"providerId":2,"balance":"1550","pendingBalance":"0","totalEarnings":"0","totalWithdrawn":"0","createdAt":"2026-01-12T13:26:22.537Z","updatedAt":"2026-01-30T13:44:24.652Z"},"transactions":[{"id":5,"walletId":1,"billId":null,"payoutRequestId":null,"type":"credit","amount":"1000","description":"Wallet recharge via Razorpay (pay_SA6vz6jFo2k6TT)","balanceAfter":"1550","createdAt":"2026-01-30T13:44:24.654Z"},{"id":4,"walletId":1,"billId":null,"payoutRequestId":null,"type":"debit","amount":"500","description":"Remote Support: Configuration (Ticket #SUP2026010002)","balanceAfter":"550","createdAt":"2026-01-30T10:21:49.724Z"},{"id":3,"walletId":1,"billId":null,"payoutRequestId":null,"type":"debit","amount":"500","description":"Remote Support: Configuration (Ticket #SUP2026010001)","balanceAfter":"1050","createdAt":"2026-01-29T17:39:01.372Z"},{"id":2,"walletId":1,"billId":null,"payoutRequestId":null,"type":"credit","amount":"2000","description":"Wallet recharge via Razorpay (pay_S8y5EnIcYBpMH8)","balanceAfter":"1550","createdAt":"2026-01-27T16:26:06.671Z"},{"id":1,"walletId":1,"billId":1,"payoutRequestId":null,"type":"debit","amount":"450","description":"Service charges for Lead #2 (Cash collection)","balanceAfter":"-450","createdAt":"2026-01-12T13:48:16.097Z"}]}
+0|kyro360  | 2026-01-30T16:09:19: 4:09:19 PM [express] GET /api/leads/provider 304 in 28ms :: [{"id":3,"customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"status":"closed","source":"call","description":"MY NVR Is facing the Issue","priority":"normal","siteVisitScheduledAt":"2026-01-13T15:20:00.000Z","siteVisitCompletedAt":"2026-01-12T11:00:12.936Z","estimatedCompletionDate":null,"actualCompletionDate":"2026-01-12T11:11:26.689Z","quotationAmount":"600","quotationNotes":"tet","quotationSentAt":"2026-01-12T11:00:40.143Z","quotationApprovedAt":"2026-01-12T11:10:39.900Z","paymentAmount":"600","paymentMethod":"upi","paymentCollectedAt":"2026-01-12T11:21:03.494Z","satisfactionCode":"882643","satisfactionCodeSentAt":"2026-01-12T11:42:52.147Z","satisfactionCodeVerifiedAt":"2026-01-12T11:43:12.489Z","customerRating":5,"customerFeedback":"","assignedAt":"2026-01-12T08:34:33.502Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":"2026-01-12T11:43:12.489Z","createdAt":"2026-01-12T08:34:33.503Z","updatedAt":"2026-01-12T11:43:12.489Z"},{"id":2,"customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"status":"work_completed","source":"call","description":"I need service ","priority":"normal","siteVisitScheduledAt":null,"siteVisitCompletedAt":null,"estimatedCompletionDate":null,"actualCompletionDate":"2026-01-12T12:32:49.785Z","quotationAmount":null,"quotationNotes":null,"quotationSentAt":null,"quotationApprovedAt":null,"paymentAmount":null,"paymentMethod":null,"paymentCollectedAt":null,"satisfactionCode":"185537","satisfactionCodeSentAt":"2026-01-12T12:32:49.785Z","satisfactionCodeVerifiedAt":null,"customerRating":4,"customerFeedback":"","assignedAt":"2026-01-02T13:02:25.735Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":null,"createdAt":"2026-01-02T13:02:25.739Z","updatedAt":"2026-01-12T12:33:52.807Z"},{"id":1,"customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"status":"work_in_progress","source":"call","description":"I need to install for my house","priority":"normal","siteVisitScheduledAt":null,"siteVisitCompletedAt":null,"estimatedCompletionDate":null,"actualCompletionDate":null,"quotationAmount":null,"quotationNotes":null,"quotationSentAt":null,"quotationApprovedAt":null,"paymentAmount":null,"paymentMethod":null,"paymentCollectedAt":null,"satisfactionCode":null,"satisfactionCodeSentAt":null,"satisfactionCodeVerifiedAt":null,"customerRating":null,"customerFeedback":null,"assignedAt":"2026-01-02T10:04:47.651Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":null,"createdAt":"2026-01-02T10:04:47.652Z","updatedAt":"2026-01-12T06:48:34.393Z"}]
+0|kyro360  | 2026-01-30T16:09:22: 4:09:22 PM [express] GET /api/notifications/count 304 in 5ms :: {"count":0}
+0|kyro360  | 2026-01-30T16:14:14: [ObjectStorage] Running outside Replit - object storage disabled
+0|kyro360  | 2026-01-30T16:14:14: [ObjectStorage] Object storage not available - routes skipped
+0|kyro360  | 2026-01-30T16:14:14: [Email Ingestion] IMAP not configured, scheduler not started
+0|kyro360  | 2026-01-30T16:14:14: [Email Cleanup] IMAP not configured, scheduler not started
+0|kyro360  | 2026-01-30T16:14:14: 4:14:14 PM [express] serving on port 5000
+0|kyro360  | 2026-01-30T16:14:48: 4:14:48 PM [express] GET /api/leads/provider 304 in 25ms :: [{"id":3,"customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"status":"closed","source":"call","description":"MY NVR Is facing the Issue","priority":"normal","siteVisitScheduledAt":"2026-01-13T15:20:00.000Z","siteVisitCompletedAt":"2026-01-12T11:00:12.936Z","estimatedCompletionDate":null,"actualCompletionDate":"2026-01-12T11:11:26.689Z","quotationAmount":"600","quotationNotes":"tet","quotationSentAt":"2026-01-12T11:00:40.143Z","quotationApprovedAt":"2026-01-12T11:10:39.900Z","paymentAmount":"600","paymentMethod":"upi","paymentCollectedAt":"2026-01-12T11:21:03.494Z","satisfactionCode":"882643","satisfactionCodeSentAt":"2026-01-12T11:42:52.147Z","satisfactionCodeVerifiedAt":"2026-01-12T11:43:12.489Z","customerRating":5,"customerFeedback":"","assignedAt":"2026-01-12T08:34:33.502Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":"2026-01-12T11:43:12.489Z","createdAt":"2026-01-12T08:34:33.503Z","updatedAt":"2026-01-12T11:43:12.489Z"},{"id":2,"customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"status":"work_completed","source":"call","description":"I need service ","priority":"normal","siteVisitScheduledAt":null,"siteVisitCompletedAt":null,"estimatedCompletionDate":null,"actualCompletionDate":"2026-01-12T12:32:49.785Z","quotationAmount":null,"quotationNotes":null,"quotationSentAt":null,"quotationApprovedAt":null,"paymentAmount":null,"paymentMethod":null,"paymentCollectedAt":null,"satisfactionCode":"185537","satisfactionCodeSentAt":"2026-01-12T12:32:49.785Z","satisfactionCodeVerifiedAt":null,"customerRating":4,"customerFeedback":"","assignedAt":"2026-01-02T13:02:25.735Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":null,"createdAt":"2026-01-02T13:02:25.739Z","updatedAt":"2026-01-12T12:33:52.807Z"},{"id":1,"customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"status":"work_in_progress","source":"call","description":"I need to install for my house","priority":"normal","siteVisitScheduledAt":null,"siteVisitCompletedAt":null,"estimatedCompletionDate":null,"actualCompletionDate":null,"quotationAmount":null,"quotationNotes":null,"quotationSentAt":null,"quotationApprovedAt":null,"paymentAmount":null,"paymentMethod":null,"paymentCollectedAt":null,"satisfactionCode":null,"satisfactionCodeSentAt":null,"satisfactionCodeVerifiedAt":null,"customerRating":null,"customerFeedback":null,"assignedAt":"2026-01-02T10:04:47.651Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":null,"createdAt":"2026-01-02T10:04:47.652Z","updatedAt":"2026-01-12T06:48:34.393Z"}]
+0|kyro360  | 2026-01-30T16:14:55: 4:14:55 PM [express] GET /api/auth/user 304 in 6ms :: {"id":"98c05258-7a35-444b-b7ea-904485997798","email":"kathir@test.com","phoneNumber":"7010923391","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"kathir","username":"user_7010923391","role":"provider","profileImageUrl":null,"dob":"1993-05-20","address":"","district":"Dindigul","city":"Dindigul","pinCode":"624001","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-02T09:09:37.014Z","updatedAt":"2026-01-02T09:09:37.014Z"}
+0|kyro360  | 2026-01-30T16:14:55: 4:14:55 PM [express] GET /api/notifications/count 304 in 6ms :: {"count":0}
+0|kyro360  | 2026-01-30T16:15:03: 4:15:03 PM [express] GET /api/support/tariffs 304 in 7ms :: [{"id":1,"name":"Configuration","category":"Configuration","description":"","durationMinutes":30,"price":"500","isActive":true,"createdAt":"2026-01-27T15:42:51.752Z","updatedAt":"2026-01-27T15:42:51.752Z"}]
+0|kyro360  | 2026-01-30T16:15:18: 4:15:18 PM [express] GET /api/support/tariffs 304 in 26ms :: [{"id":1,"name":"Configuration","category":"Configuration","description":"","durationMinutes":30,"price":"500","isActive":true,"createdAt":"2026-01-27T15:42:51.752Z","updatedAt":"2026-01-27T15:42:51.752Z"}]
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-1.log last 50 lines:
+1|kyro360  |   line: '1066',
+1|kyro360  |   routine: 'checkInsertTargets'
+1|kyro360  | }
+1|kyro360  | 2026-01-30T16:15:03: [Support] Get provider tickets error: error: column "recording_url" does not exist
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:366:49458 {
+1|kyro360  |   length: 114,
+1|kyro360  |   severity: 'ERROR',
+1|kyro360  |   code: '42703',
+1|kyro360  |   detail: undefined,
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: '279',
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: undefined,
+1|kyro360  |   table: undefined,
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: undefined,
+1|kyro360  |   file: 'parse_relation.c',
+1|kyro360  |   line: '3722',
+1|kyro360  |   routine: 'errorMissingColumn'
+1|kyro360  | }
+1|kyro360  | 2026-01-30T16:15:23: [Support] Create ticket error: error: column "recording_url" of relation "support_tickets" does not exist
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async TB.createSupportTicket (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:171667)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:366:50730 {
+1|kyro360  |   length: 142,
+1|kyro360  |   severity: 'ERROR',
+1|kyro360  |   code: '42703',
+1|kyro360  |   detail: undefined,
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: '303',
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: undefined,
+1|kyro360  |   table: undefined,
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: undefined,
+1|kyro360  |   file: 'parse_target.c',
+1|kyro360  |   line: '1066',
+1|kyro360  |   routine: 'checkInsertTargets'
+1|kyro360  | }
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-1.log last 50 lines:
+1|kyro360  | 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","bio":null,"rating":"0","isAvailable":true,"isVerified":true,"subscriptionActive":true,"requestTypes":["residential","commercial","industry"],"serviceTypes":null}
+1|kyro360  | 2026-01-30T16:07:46: 4:07:46 PM [express] GET /api/notifications/count 304 in 5ms :: {"count":0}
+1|kyro360  | 2026-01-30T16:08:12: 4:08:12 PM [express] GET /api/notifications/count 304 in 22ms :: {"count":0}
+1|kyro360  | 2026-01-30T16:08:46: 4:08:46 PM [express] GET /api/auth/user 304 in 21ms :: {"id":"98c05258-7a35-444b-b7ea-904485997798","email":"kathir@test.com","phoneNumber":"7010923391","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"kathir","username":"user_7010923391","role":"provider","profileImageUrl":null,"dob":"1993-05-20","address":"","district":"Dindigul","city":"Dindigul","pinCode":"624001","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-02T09:09:37.014Z","updatedAt":"2026-01-02T09:09:37.014Z"}
+1|kyro360  | 2026-01-30T16:08:46: 4:08:46 PM [express] GET /api/notifications/count 304 in 8ms :: {"count":0}
+1|kyro360  | 2026-01-30T16:08:46: 4:08:46 PM [express] GET /api/support/tariffs 304 in 15ms :: [{"id":1,"name":"Configuration","category":"Configuration","description":"","durationMinutes":30,"price":"500","isActive":true,"createdAt":"2026-01-27T15:42:51.752Z","updatedAt":"2026-01-27T15:42:51.752Z"}]
+1|kyro360  | 2026-01-30T16:09:00: 4:09:00 PM [express] GET /api/support/tariffs 304 in 36ms :: [{"id":1,"name":"Configuration","category":"Configuration","description":"","durationMinutes":30,"price":"500","isActive":true,"createdAt":"2026-01-27T15:42:51.752Z","updatedAt":"2026-01-27T15:42:51.752Z"}]
+1|kyro360  | 2026-01-30T16:09:13: 4:09:13 PM [express] POST /api/support/tickets 500 in 31ms :: {"message":"Failed to create ticket"}
+1|kyro360  | 2026-01-30T16:14:15: [ObjectStorage] Running outside Replit - object storage disabled
+1|kyro360  | 2026-01-30T16:14:15: [ObjectStorage] Object storage not available - routes skipped
+1|kyro360  | 2026-01-30T16:14:15: [Email Ingestion] IMAP not configured, scheduler not started
+1|kyro360  | 2026-01-30T16:14:15: [Email Cleanup] IMAP not configured, scheduler not started
+1|kyro360  | 2026-01-30T16:14:15: 4:14:15 PM [express] serving on port 5000
+1|kyro360  | 2026-01-30T16:14:48: 4:14:48 PM [express] GET /api/auth/user 304 in 24ms :: {"id":"98c05258-7a35-444b-b7ea-904485997798","email":"kathir@test.com","phoneNumber":"7010923391","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"kathir","username":"user_7010923391","role":"provider","profileImageUrl":null,"dob":"1993-05-20","address":"","district":"Dindigul","city":"Dindigul","pinCode":"624001","isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-02T09:09:37.014Z","updatedAt":"2026-01-02T09:09:37.014Z"}
+1|kyro360  | 2026-01-30T16:14:48: 4:14:48 PM [express] GET /api/notifications/count 304 in 7ms :: {"count":0}
+1|kyro360  | 2026-01-30T16:14:55: 4:14:55 PM [express] GET /api/leads/provider 304 in 14ms :: [{"id":3,"customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"status":"closed","source":"call","description":"MY NVR Is facing the Issue","priority":"normal","siteVisitScheduledAt":"2026-01-13T15:20:00.000Z","siteVisitCompletedAt":"2026-01-12T11:00:12.936Z","estimatedCompletionDate":null,"actualCompletionDate":"2026-01-12T11:11:26.689Z","quotationAmount":"600","quotationNotes":"tet","quotationSentAt":"2026-01-12T11:00:40.143Z","quotationApprovedAt":"2026-01-12T11:10:39.900Z","paymentAmount":"600","paymentMethod":"upi","paymentCollectedAt":"2026-01-12T11:21:03.494Z","satisfactionCode":"882643","satisfactionCodeSentAt":"2026-01-12T11:42:52.147Z","satisfactionCodeVerifiedAt":"2026-01-12T11:43:12.489Z","customerRating":5,"customerFeedback":"","assignedAt":"2026-01-12T08:34:33.502Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":"2026-01-12T11:43:12.489Z","createdAt":"2026-01-12T08:34:33.503Z","updatedAt":"2026-01-12T11:43:12.489Z"},{"id":2,"customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"status":"work_completed","source":"call","description":"I need service ","priority":"normal","siteVisitScheduledAt":null,"siteVisitCompletedAt":null,"estimatedCompletionDate":null,"actualCompletionDate":"2026-01-12T12:32:49.785Z","quotationAmount":null,"quotationNotes":null,"quotationSentAt":null,"quotationApprovedAt":null,"paymentAmount":null,"paymentMethod":null,"paymentCollectedAt":null,"satisfactionCode":"185537","satisfactionCodeSentAt":"2026-01-12T12:32:49.785Z","satisfactionCodeVerifiedAt":null,"customerRating":4,"customerFeedback":"","assignedAt":"2026-01-02T13:02:25.735Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":null,"createdAt":"2026-01-02T13:02:25.739Z","updatedAt":"2026-01-12T12:33:52.807Z"},{"id":1,"customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"status":"work_in_progress","source":"call","description":"I need to install for my house","priority":"normal","siteVisitScheduledAt":null,"siteVisitCompletedAt":null,"estimatedCompletionDate":null,"actualCompletionDate":null,"quotationAmount":null,"quotationNotes":null,"quotationSentAt":null,"quotationApprovedAt":null,"paymentAmount":null,"paymentMethod":null,"paymentCollectedAt":null,"satisfactionCode":null,"satisfactionCodeSentAt":null,"satisfactionCodeVerifiedAt":null,"customerRating":null,"customerFeedback":null,"assignedAt":"2026-01-02T10:04:47.651Z","reassignedAt":null,"reassignmentReason":null,"previousProviderId":null,"closedAt":null,"createdAt":"2026-01-02T10:04:47.652Z","updatedAt":"2026-01-12T06:48:34.393Z"}]
+1|kyro360  | 2026-01-30T16:15:03: 4:15:03 PM [express] GET /api/support/tickets 500 in 13ms :: {"message":"Failed to get tickets"}
+1|kyro360  | 2026-01-30T16:15:18: 4:15:18 PM [express] GET /api/wallet 304 in 32ms :: {"wallet":{"id":1,"providerId":2,"balance":"1550","pendingBalance":"0","totalEarnings":"0","totalWithdrawn":"0","createdAt":"2026-01-12T13:26:22.537Z","updatedAt":"2026-01-30T13:44:24.652Z"},"transactions":[{"id":5,"walletId":1,"billId":null,"payoutRequestId":null,"type":"credit","amount":"1000","description":"Wallet recharge via Razorpay (pay_SA6vz6jFo2k6TT)","balanceAfter":"1550","createdAt":"2026-01-30T13:44:24.654Z"},{"id":4,"walletId":1,"billId":null,"payoutRequestId":null,"type":"debit","amount":"500","description":"Remote Support: Configuration (Ticket #SUP2026010002)","balanceAfter":"550","createdAt":"2026-01-30T10:21:49.724Z"},{"id":3,"walletId":1,"billId":null,"payoutRequestId":null,"type":"debit","amount":"500","description":"Remote Support: Configuration (Ticket #SUP2026010001)","balanceAfter":"1050","createdAt":"2026-01-29T17:39:01.372Z"},{"id":2,"walletId":1,"billId":null,"payoutRequestId":null,"type":"credit","amount":"2000","description":"Wallet recharge via Razorpay (pay_S8y5EnIcYBpMH8)","balanceAfter":"1550","createdAt":"2026-01-27T16:26:06.671Z"},{"id":1,"walletId":1,"billId":1,"payoutRequestId":null,"type":"debit","amount":"450","description":"Service charges for Lead #2 (Cash collection)","balanceAfter":"-450","createdAt":"2026-01-12T13:48:16.097Z"}]}
+1|kyro360  | 2026-01-30T16:15:23: 4:15:23 PM [express] POST /api/support/tickets 500 in 12ms :: {"message":"Failed to create ticket"}
