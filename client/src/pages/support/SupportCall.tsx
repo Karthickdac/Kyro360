@@ -21,6 +21,8 @@ import {
   Minimize,
   Loader2,
   AlertCircle,
+  MousePointer2,
+  Hand,
 } from "lucide-react";
 
 interface TicketDetails {
@@ -51,6 +53,12 @@ export default function SupportCall() {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [callStatus, setCallStatus] = useState<"initializing" | "waiting" | "calling" | "connected" | "ended">("initializing");
   const [peerReady, setPeerReady] = useState(false);
+  
+  // Remote control states
+  const [remoteControlRequested, setRemoteControlRequested] = useState(false);
+  const [remoteControlGranted, setRemoteControlGranted] = useState(false);
+  const [isControlling, setIsControlling] = useState(false);
+  const [remoteMousePos, setRemoteMousePos] = useState<{ x: number; y: number } | null>(null);
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -58,6 +66,8 @@ export default function SupportCall() {
   const screenStreamRef = useRef<MediaStream | null>(null);
   const currentCallRef = useRef<MediaConnection | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const dataChannelRef = useRef<RTCDataChannel | null>(null);
+  const remoteVideoContainerRef = useRef<HTMLDivElement>(null);
 
   const { data: ticket, isLoading, refetch } = useQuery<TicketDetails>({
     queryKey: ["/api/support/tickets", ticketId, "call"],
@@ -72,6 +82,180 @@ export default function SupportCall() {
     enabled: !!ticketId,
     refetchInterval: callStatus === "waiting" ? 5000 : false,
   });
+
+  // Handle incoming data channel messages
+  const handleDataChannelMessage = useCallback((event: MessageEvent) => {
+    try {
+      const data = JSON.parse(event.data);
+      console.log("[RemoteControl] Received:", data.type);
+      
+      switch (data.type) {
+        case "control_request":
+          // Partner receives control request from admin
+          if (!isAdmin) {
+            setRemoteControlRequested(true);
+            toast({
+              title: "Remote Control Requested",
+              description: "Admin is requesting control of your screen.",
+            });
+          }
+          break;
+          
+        case "control_granted":
+          // Admin receives control granted
+          if (isAdmin) {
+            setRemoteControlGranted(true);
+            setIsControlling(true);
+            setRemoteControlRequested(false); // Reset request state
+            toast({
+              title: "Control Granted",
+              description: "You now have control of the remote screen.",
+            });
+          }
+          break;
+          
+        case "control_denied":
+          // Admin receives control denied
+          if (isAdmin) {
+            setRemoteControlRequested(false);
+            toast({
+              title: "Control Denied",
+              description: "The partner denied your control request.",
+              variant: "destructive",
+            });
+          }
+          break;
+          
+        case "control_revoked":
+          // Handle on both sides
+          if (isAdmin) {
+            // Admin loses control
+            setRemoteControlGranted(false);
+            setIsControlling(false);
+            setRemoteControlRequested(false); // Allow future requests
+            toast({
+              title: "Control Revoked",
+              description: "Remote control has been revoked.",
+            });
+          } else {
+            // Partner receives stop control from admin
+            setRemoteControlGranted(false);
+            setRemoteControlRequested(false);
+            setRemoteMousePos(null);
+            toast({
+              title: "Control Stopped",
+              description: "Admin has stopped controlling your screen.",
+            });
+          }
+          break;
+          
+        case "mouse_move":
+          // Partner receives mouse position from admin (show cursor overlay)
+          if (!isAdmin && remoteControlGranted) {
+            setRemoteMousePos({ x: data.x, y: data.y });
+          }
+          break;
+          
+        case "mouse_click":
+          // Partner receives click from admin - simulate click
+          if (!isAdmin && remoteControlGranted) {
+            simulateClick(data.x, data.y, data.button);
+          }
+          break;
+          
+        case "key_event":
+          // Partner receives keyboard event from admin
+          if (!isAdmin && remoteControlGranted) {
+            simulateKeyEvent(data.eventType, data.key, data.code, data.modifiers);
+          }
+          break;
+          
+        case "scroll":
+          // Partner receives scroll event from admin
+          if (!isAdmin && remoteControlGranted) {
+            simulateScroll(data.deltaX, data.deltaY);
+          }
+          break;
+      }
+    } catch (err) {
+      console.error("[RemoteControl] Failed to parse message:", err);
+    }
+  }, [isAdmin, remoteControlGranted, toast]);
+
+  // Simulate click on partner's screen
+  const simulateClick = useCallback((xPercent: number, yPercent: number, button: number) => {
+    // Create and dispatch a click event at the specified position
+    const x = (xPercent / 100) * window.innerWidth;
+    const y = (yPercent / 100) * window.innerHeight;
+    
+    const element = document.elementFromPoint(x, y);
+    if (element) {
+      const clickEvent = new MouseEvent(button === 2 ? 'contextmenu' : 'click', {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+        button: button,
+      });
+      element.dispatchEvent(clickEvent);
+      console.log("[RemoteControl] Simulated click at", x, y);
+    }
+  }, []);
+
+  // Simulate keyboard event on partner's screen
+  const simulateKeyEvent = useCallback((eventType: string, key: string, code: string, modifiers: any) => {
+    const activeElement = document.activeElement || document.body;
+    const keyEvent = new KeyboardEvent(eventType, {
+      bubbles: true,
+      cancelable: true,
+      key: key,
+      code: code,
+      ctrlKey: modifiers?.ctrl || false,
+      shiftKey: modifiers?.shift || false,
+      altKey: modifiers?.alt || false,
+      metaKey: modifiers?.meta || false,
+    });
+    activeElement.dispatchEvent(keyEvent);
+    console.log("[RemoteControl] Simulated key event:", eventType, key);
+  }, []);
+
+  // Simulate scroll on partner's screen
+  const simulateScroll = useCallback((deltaX: number, deltaY: number) => {
+    window.scrollBy(deltaX, deltaY);
+    console.log("[RemoteControl] Simulated scroll:", deltaX, deltaY);
+  }, []);
+
+  // Setup data channel on peer connection
+  const setupDataChannel = useCallback((peerConnection: RTCPeerConnection, isInitiator: boolean) => {
+    if (isInitiator) {
+      // Create data channel
+      const channel = peerConnection.createDataChannel("remote-control", {
+        ordered: true,
+      });
+      channel.onopen = () => console.log("[DataChannel] Open (initiator)");
+      channel.onclose = () => console.log("[DataChannel] Closed");
+      channel.onmessage = handleDataChannelMessage;
+      dataChannelRef.current = channel;
+    } else {
+      // Receive data channel
+      peerConnection.ondatachannel = (event) => {
+        const channel = event.channel;
+        channel.onopen = () => console.log("[DataChannel] Open (receiver)");
+        channel.onclose = () => console.log("[DataChannel] Closed");
+        channel.onmessage = handleDataChannelMessage;
+        dataChannelRef.current = channel;
+      };
+    }
+  }, [handleDataChannelMessage]);
+
+  // Send message via data channel
+  const sendControlMessage = useCallback((message: any) => {
+    if (dataChannelRef.current && dataChannelRef.current.readyState === "open") {
+      dataChannelRef.current.send(JSON.stringify(message));
+    } else {
+      console.warn("[RemoteControl] Data channel not ready");
+    }
+  }, []);
 
   useEffect(() => {
     if (!ticket?.roomId) return;
@@ -101,6 +285,11 @@ export default function SupportCall() {
         }
         call.answer(localStreamRef.current);
         currentCallRef.current = call;
+
+        // Setup data channel for remote control (receiver)
+        if (call.peerConnection) {
+          setupDataChannel(call.peerConnection, false);
+        }
 
         call.on("stream", (remoteStream) => {
           console.log("[PeerJS] Received remote stream");
@@ -200,6 +389,11 @@ export default function SupportCall() {
     const call = peer.call(remotePeerId, stream);
     currentCallRef.current = call;
 
+    // Setup data channel for remote control (initiator)
+    if (call.peerConnection) {
+      setupDataChannel(call.peerConnection, true);
+    }
+
     call.on("stream", (remoteStream) => {
       console.log("[PeerJS] Received remote stream");
       if (remoteVideoRef.current) {
@@ -219,7 +413,7 @@ export default function SupportCall() {
       toast({ title: "Call Error", description: "Could not connect to participant. They may not be online yet.", variant: "destructive" });
       setCallStatus("waiting");
     });
-  }, [peer, ticket?.roomId, isAdmin, startLocalStream, toast]);
+  }, [peer, ticket?.roomId, isAdmin, startLocalStream, toast, setupDataChannel]);
 
   const endCall = useCallback(() => {
     if (currentCallRef.current) {
@@ -321,6 +515,146 @@ export default function SupportCall() {
     }
   }, [isScreenSharing, toast]);
 
+  // Remote control actions
+  const requestRemoteControl = useCallback(() => {
+    sendControlMessage({ type: "control_request" });
+    setRemoteControlRequested(true);
+    toast({
+      title: "Control Requested",
+      description: "Waiting for partner to grant control...",
+    });
+  }, [sendControlMessage, toast]);
+
+  const grantRemoteControl = useCallback(() => {
+    sendControlMessage({ type: "control_granted" });
+    setRemoteControlRequested(false);
+    setRemoteControlGranted(true);
+    toast({
+      title: "Control Granted",
+      description: "Admin now has control of your screen.",
+    });
+  }, [sendControlMessage, toast]);
+
+  const denyRemoteControl = useCallback(() => {
+    sendControlMessage({ type: "control_denied" });
+    setRemoteControlRequested(false);
+    toast({
+      title: "Control Denied",
+      description: "You denied the control request.",
+    });
+  }, [sendControlMessage, toast]);
+
+  const revokeRemoteControl = useCallback(() => {
+    sendControlMessage({ type: "control_revoked" });
+    setRemoteControlGranted(false);
+    setRemoteMousePos(null);
+    toast({
+      title: "Control Revoked",
+      description: "Remote control has been stopped.",
+    });
+  }, [sendControlMessage, toast]);
+
+  const stopControlling = useCallback(() => {
+    sendControlMessage({ type: "control_revoked" });
+    setIsControlling(false);
+    setRemoteControlGranted(false);
+    toast({
+      title: "Control Stopped",
+      description: "You stopped controlling the remote screen.",
+    });
+  }, [sendControlMessage, toast]);
+
+  // Handle mouse events when admin is controlling
+  const handleRemoteMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isAdmin || !isControlling || !remoteVideoContainerRef.current) return;
+    
+    const rect = remoteVideoContainerRef.current.getBoundingClientRect();
+    const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
+    
+    sendControlMessage({
+      type: "mouse_move",
+      x: xPercent,
+      y: yPercent,
+    });
+  }, [isAdmin, isControlling, sendControlMessage]);
+
+  const handleRemoteClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isAdmin || !isControlling || !remoteVideoContainerRef.current) return;
+    
+    e.preventDefault();
+    const rect = remoteVideoContainerRef.current.getBoundingClientRect();
+    const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
+    
+    sendControlMessage({
+      type: "mouse_click",
+      x: xPercent,
+      y: yPercent,
+      button: e.button,
+    });
+  }, [isAdmin, isControlling, sendControlMessage]);
+
+  const handleRemoteScroll = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
+    if (!isAdmin || !isControlling) return;
+    
+    sendControlMessage({
+      type: "scroll",
+      deltaX: e.deltaX,
+      deltaY: e.deltaY,
+    });
+  }, [isAdmin, isControlling, sendControlMessage]);
+
+  // Keyboard event handler for remote control
+  useEffect(() => {
+    if (!isAdmin || !isControlling) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Prevent default for most keys when controlling
+      if (e.target === document.body || (e.target as HTMLElement)?.closest('[data-remote-control]')) {
+        e.preventDefault();
+        sendControlMessage({
+          type: "key_event",
+          eventType: "keydown",
+          key: e.key,
+          code: e.code,
+          modifiers: {
+            ctrl: e.ctrlKey,
+            shift: e.shiftKey,
+            alt: e.altKey,
+            meta: e.metaKey,
+          },
+        });
+      }
+    };
+
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.target === document.body || (e.target as HTMLElement)?.closest('[data-remote-control]')) {
+        e.preventDefault();
+        sendControlMessage({
+          type: "key_event",
+          eventType: "keyup",
+          key: e.key,
+          code: e.code,
+          modifiers: {
+            ctrl: e.ctrlKey,
+            shift: e.shiftKey,
+            alt: e.altKey,
+            meta: e.metaKey,
+          },
+        });
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, [isAdmin, isControlling, sendControlMessage]);
+
   const toggleFullScreen = useCallback(() => {
     if (!containerRef.current) return;
     if (!document.fullscreenElement) {
@@ -417,12 +751,21 @@ export default function SupportCall() {
 
       <div ref={containerRef} className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-4">
-          <div className="relative aspect-video bg-black rounded-lg overflow-hidden">
+          <div 
+            ref={remoteVideoContainerRef}
+            className={`relative aspect-video bg-black rounded-lg overflow-hidden ${isControlling ? 'cursor-none' : ''}`}
+            data-remote-control={isControlling ? "true" : undefined}
+            onMouseMove={handleRemoteMouseMove}
+            onClick={handleRemoteClick}
+            onContextMenu={handleRemoteClick}
+            onWheel={handleRemoteScroll}
+            tabIndex={isControlling ? 0 : undefined}
+          >
             <video
               ref={remoteVideoRef}
               autoPlay
               playsInline
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover pointer-events-none"
               data-testid="video-remote"
             />
             {!isConnected && (
@@ -436,6 +779,35 @@ export default function SupportCall() {
                 </p>
               </div>
             )}
+            
+            {/* Remote mouse cursor overlay (shown on partner's screen) */}
+            {!isAdmin && remoteControlGranted && remoteMousePos && (
+              <div 
+                className="absolute pointer-events-none z-50"
+                style={{
+                  left: `${remoteMousePos.x}%`,
+                  top: `${remoteMousePos.y}%`,
+                  transform: 'translate(-2px, -2px)',
+                }}
+              >
+                <MousePointer2 className="w-6 h-6 text-blue-500 drop-shadow-lg" />
+              </div>
+            )}
+            
+            {/* Control status indicator */}
+            {isControlling && (
+              <div className="absolute top-2 left-2 bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                <MousePointer2 className="w-3 h-3" />
+                Controlling
+              </div>
+            )}
+            {!isAdmin && remoteControlGranted && (
+              <div className="absolute top-2 left-2 bg-yellow-500 text-black px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                <Hand className="w-3 h-3" />
+                Admin Controlling
+              </div>
+            )}
+            
             <div className="absolute bottom-4 right-4 w-32 h-24 md:w-48 md:h-36 bg-black rounded-lg overflow-hidden border-2 border-white shadow-lg">
               <video
                 ref={localVideoRef}
@@ -452,6 +824,37 @@ export default function SupportCall() {
               )}
             </div>
           </div>
+          
+          {/* Remote control request notification for partner */}
+          {!isAdmin && remoteControlRequested && !remoteControlGranted && (
+            <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <MousePointer2 className="w-5 h-5 text-yellow-600" />
+                <span className="font-medium text-yellow-800 dark:text-yellow-200">Admin is requesting to control your screen</span>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" onClick={grantRemoteControl} data-testid="button-grant-control">
+                  Allow
+                </Button>
+                <Button size="sm" variant="outline" onClick={denyRemoteControl} data-testid="button-deny-control">
+                  Deny
+                </Button>
+              </div>
+            </div>
+          )}
+          
+          {/* Partner can revoke control */}
+          {!isAdmin && remoteControlGranted && (
+            <div className="bg-blue-100 dark:bg-blue-900 border border-blue-300 dark:border-blue-700 rounded-lg p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Hand className="w-5 h-5 text-blue-600" />
+                <span className="font-medium text-blue-800 dark:text-blue-200">Admin is controlling your screen</span>
+              </div>
+              <Button size="sm" variant="destructive" onClick={revokeRemoteControl} data-testid="button-revoke-control">
+                Stop Control
+              </Button>
+            </div>
+          )}
 
           <div className="flex items-center justify-center gap-3 flex-wrap">
             <Button
@@ -487,6 +890,32 @@ export default function SupportCall() {
             >
               {isFullScreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
             </Button>
+            
+            {/* Remote control button (admin only) */}
+            {isAdmin && isConnected && (
+              isControlling ? (
+                <Button
+                  variant="default"
+                  onClick={stopControlling}
+                  data-testid="button-stop-control"
+                  className="bg-blue-500 hover:bg-blue-600"
+                >
+                  <MousePointer2 className="w-5 h-5 mr-2" />
+                  Stop Control
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  onClick={requestRemoteControl}
+                  disabled={remoteControlRequested}
+                  data-testid="button-request-control"
+                >
+                  <MousePointer2 className="w-5 h-5 mr-2" />
+                  {remoteControlRequested ? "Requesting..." : "Request Control"}
+                </Button>
+              )
+            )}
+            
             {callStatus === "connected" ? (
               <Button
                 variant="destructive"
