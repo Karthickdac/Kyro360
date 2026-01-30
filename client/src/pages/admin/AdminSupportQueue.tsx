@@ -36,7 +36,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Loader2, Phone, Video, CalendarDays, Clock, User, MessageSquare, ExternalLink, Search, Filter, RefreshCw, CheckCircle, XCircle, AlertCircle, Play, UserCog } from "lucide-react";
+import { Loader2, Phone, Video, CalendarDays, Clock, User, MessageSquare, ExternalLink, Search, Filter, RefreshCw, CheckCircle, XCircle, AlertCircle, Play, UserCog, Upload } from "lucide-react";
 import { format, formatDistanceToNow, addMinutes } from "date-fns";
 
 interface EnrichedTicket {
