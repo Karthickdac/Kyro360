@@ -1,0 +1,38 @@
+building client...
+vite v7.3.0 building client environment for production...
+✓ 3524 modules transformed.
+../dist/public/index.html                              4.05 kB │ gzip:   1.29 kB
+../dist/public/assets/index-BgSU7QAZ.css              94.44 kB │ gzip:  15.63 kB
+../dist/public/assets/purify.es-Bzr520pe.js           22.45 kB │ gzip:   8.63 kB
+../dist/public/assets/index.es-BAy0Y0aA.js           158.58 kB │ gzip:  52.93 kB
+../dist/public/assets/html2canvas.esm-DXEQVQnt.js    201.04 kB │ gzip:  47.43 kB
+../dist/public/assets/index-IkFI2LX7.js            2,334.06 kB │ gzip: 645.15 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 14.72s
+building server...
+✘ [ERROR] Could not resolve "./replit_integrations/object_storage"
+
+    server/routes.ts:17:66:
+      17 │ import { registerObjectStorageRoutes, ObjectStorageService } from "./replit_integrations/object_storage";
+         ╵                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+1 error
+Error: Build failed with 1 error:
+server/routes.ts:17:66: ERROR: Could not resolve "./replit_integrations/object_storage"
+    at failureErrorWithLog (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/esbuild/lib/main.js:1467:15)
+    at /home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/esbuild/lib/main.js:926:25
+    at /home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/esbuild/lib/main.js:878:52
+    at buildResponseToResult (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/esbuild/lib/main.js:924:7)
+    at /home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/esbuild/lib/main.js:951:16
+    at responseCallbacks.<computed> (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/esbuild/lib/main.js:603:9)
+    at handleIncomingPacket (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/esbuild/lib/main.js:658:12)
+    at Socket.readFromStdout (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/esbuild/lib/main.js:581:7)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:561:12) {
+  errors: [Getter/Setter],
+  warnings: [Getter/Setter]
+}
