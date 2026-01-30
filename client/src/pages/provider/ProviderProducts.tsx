@@ -8,9 +8,12 @@ import { AppShell } from "@/components/AppShell";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Package, Loader2, ShoppingCart, Minus, Plus, Star, Percent, TrendingUp, X, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, Package, Loader2, ShoppingCart, Minus, Plus, Star, Percent, TrendingUp, X, Check, ChevronLeft, ChevronRight, GitCompareArrows } from "lucide-react";
 import type { Product, ProductCategory, ProductBrand } from "@shared/schema";
 import { useLocation } from "wouter";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useCompareProducts } from "@/hooks/use-compare-products";
+import { CompareProductsDialog } from "@/components/CompareProductsDialog";
 
 interface PaginatedProducts {
   products: Product[];
@@ -37,6 +40,8 @@ export default function ProviderProducts() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 12;
+  const { compareProducts, toggleCompare, isInCompare, clearCompare, removeFromCompare, canAddMore, maxProducts } = useCompareProducts();
+  const [compareDialogOpen, setCompareDialogOpen] = useState(false);
 
   // Debounce search with proper cleanup
   useEffect(() => {
@@ -130,6 +135,7 @@ export default function ProviderProducts() {
     const cartItem = getCartItem(product.id);
     const inCart = cartItem?.quantity || 0;
     const discount = getDiscount(product);
+    const productInCompare = isInCompare(product.id);
 
     return (
       <Card className="group overflow-visible border bg-card hover:shadow-lg transition-shadow duration-200" data-testid={`product-card-${product.id}`}>
@@ -154,6 +160,23 @@ export default function ProviderProducts() {
               {discount}% Partner Discount
             </Badge>
           )}
+
+          <div className="absolute bottom-2 left-2">
+            <label className="flex items-center gap-1.5 cursor-pointer bg-background/90 backdrop-blur-sm rounded px-2 py-1 border">
+              <Checkbox
+                checked={productInCompare}
+                onCheckedChange={() => {
+                  if (!productInCompare && !canAddMore) {
+                    toast({ description: `You can compare up to ${maxProducts} products` });
+                    return;
+                  }
+                  toggleCompare(product);
+                }}
+                data-testid={`checkbox-compare-${product.id}`}
+              />
+              <span className="text-xs font-medium">Compare</span>
+            </label>
+          </div>
         </div>
 
         <CardContent className="p-4 space-y-3">
@@ -451,6 +474,51 @@ export default function ProviderProducts() {
           </div>
         </div>
       </div>
+
+      <CompareProductsDialog
+        open={compareDialogOpen}
+        onOpenChange={setCompareDialogOpen}
+        products={compareProducts}
+        onRemove={removeFromCompare}
+        onClear={clearCompare}
+        onAddToCart={(productId) => addToCartMutation.mutate(productId)}
+        cartProductIds={cartItems.map(item => item.productId)}
+        priceType="partner"
+      />
+
+      {compareProducts.length > 0 && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50" data-testid="compare-floating-bar">
+          <Card className="shadow-lg border-2 border-primary/20">
+            <CardContent className="flex items-center gap-3 p-3">
+              <div className="flex items-center gap-2">
+                <GitCompareArrows className="w-5 h-5 text-primary" />
+                <span className="font-medium text-sm">
+                  {compareProducts.length} product{compareProducts.length !== 1 ? "s" : ""} selected
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => setCompareDialogOpen(true)}
+                  disabled={compareProducts.length < 2}
+                  data-testid="button-compare-now"
+                >
+                  <GitCompareArrows className="w-4 h-4 mr-1" />
+                  Compare Now
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={clearCompare}
+                  data-testid="button-clear-compare-bar"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </AppShell>
   );
 }
