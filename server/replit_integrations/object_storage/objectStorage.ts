@@ -11,6 +11,11 @@ import {
 
 const REPLIT_SIDECAR_ENDPOINT = "http://127.0.0.1:1106";
 
+// Check if we're running on Replit (has the sidecar service)
+const isReplitEnvironment = (): boolean => {
+  return !!process.env.REPL_ID || !!process.env.REPLIT_DEPLOYMENT;
+};
+
 // The object storage client is used to interact with the object storage service.
 export const objectStorageClient = new Storage({
   credentials: {
@@ -40,10 +45,25 @@ export class ObjectNotFoundError extends Error {
 
 // The object storage service is used to interact with the object storage service.
 export class ObjectStorageService {
-  constructor() {}
+  private isEnabled: boolean;
+  
+  constructor() {
+    this.isEnabled = isReplitEnvironment();
+    if (!this.isEnabled) {
+      console.log("[ObjectStorage] Running outside Replit - object storage disabled");
+    }
+  }
+
+  // Check if object storage is available
+  isAvailable(): boolean {
+    return this.isEnabled;
+  }
 
   // Gets the public object search paths.
   getPublicObjectSearchPaths(): Array<string> {
+    if (!this.isEnabled) {
+      return [];
+    }
     const pathsStr = process.env.PUBLIC_OBJECT_SEARCH_PATHS || "";
     const paths = Array.from(
       new Set(
@@ -64,6 +84,9 @@ export class ObjectStorageService {
 
   // Gets the private object directory.
   getPrivateObjectDir(): string {
+    if (!this.isEnabled) {
+      return "";
+    }
     const dir = process.env.PRIVATE_OBJECT_DIR || "";
     if (!dir) {
       throw new Error(
@@ -132,6 +155,9 @@ export class ObjectStorageService {
 
   // Gets the upload URL for an object entity.
   async getObjectEntityUploadURL(): Promise<string> {
+    if (!this.isEnabled) {
+      throw new Error("Object storage not available on VPS. Recording feature requires Replit environment.");
+    }
     const privateObjectDir = this.getPrivateObjectDir();
     if (!privateObjectDir) {
       throw new Error(

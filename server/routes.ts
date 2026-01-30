@@ -129,15 +129,23 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json({ status: "ok", app: "Kyro 360" });
   });
 
-  // Register object storage routes for file uploads
-  registerObjectStorageRoutes(app);
+  // Register object storage routes for file uploads (only on Replit)
+  const objectStorageService = new ObjectStorageService();
+  if (objectStorageService.isAvailable()) {
+    registerObjectStorageRoutes(app);
+    console.log("[ObjectStorage] Object storage routes registered");
+  } else {
+    console.log("[ObjectStorage] Object storage not available - routes skipped");
+  }
 
   // ========== RECORDING UPLOAD ==========
-  const objectStorageService = new ObjectStorageService();
 
   // Get presigned URL for recording upload (admin only - for in-progress tickets they are assigned to)
   app.post("/api/recordings/request-url", async (req, res) => {
     try {
+      if (!objectStorageService.isAvailable()) {
+        return res.status(503).json({ message: "Recording not available on this server" });
+      }
       if (!req.user) return res.status(401).json({ message: "Not authenticated" });
       const sessionUser = req.user as any;
       const userId = sessionUser.claims?.sub;
