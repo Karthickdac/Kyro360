@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, numeric, varchar, index } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, numeric, varchar, index, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -161,6 +161,7 @@ export const products = pgTable("products", {
   partnerPrice: numeric("partner_price").notNull(),
   imageUrl: text("image_url"),
   inStock: boolean("in_stock").default(true),
+  specifications: jsonb("specifications").$type<Record<string, string>>(),
 });
 
 export const cartItems = pgTable("cart_items", {
