@@ -198,6 +198,7 @@ export interface IStorage {
   getOrCreateWallet(providerId: number): Promise<Wallet>;
   updateWallet(providerId: number, updates: Partial<Wallet>): Promise<Wallet>;
   getWalletTransactions(walletId: number): Promise<WalletTransaction[]>;
+  getAllWalletTransactions(): Promise<WalletTransaction[]>;
   createWalletTransaction(transaction: InsertWalletTransaction): Promise<WalletTransaction>;
 
   // Payout Requests
@@ -2001,6 +2002,13 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(walletTransactions)
       .where(eq(walletTransactions.walletId, walletId))
+      .orderBy(desc(walletTransactions.createdAt));
+  }
+
+  async getAllWalletTransactions(): Promise<WalletTransaction[]> {
+    return await db
+      .select()
+      .from(walletTransactions)
       .orderBy(desc(walletTransactions.createdAt));
   }
 

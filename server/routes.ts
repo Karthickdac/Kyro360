@@ -5219,6 +5219,232 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // ==================== Accounts / Financial Management ====================
+
+  // Get accounts overview with summary metrics
+  app.get("/api/admin/accounts/overview", requirePermission(ADMIN_PERMISSIONS.DASHBOARD_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate } = req.query as { fromDate?: string; toDate?: string };
+      
+      // Get all bills
+      const allBills = await storage.getBills();
+      let bills = allBills;
+      
+      // Apply date filter
+      if (fromDate || toDate) {
+        bills = bills.filter((b: any) => {
+          const billDate = new Date(b.createdAt);
+          if (fromDate && billDate < new Date(fromDate)) return false;
+          if (toDate && billDate > new Date(toDate + "T23:59:59")) return false;
+          return true;
+        });
+      }
+
+      // Calculate revenue metrics
+      const paidBills = bills.filter((b: any) => b.status === "paid");
+      const totalRevenue = paidBills.reduce((sum: number, b: any) => sum + parseFloat(b.serviceChargeAmount || "0"), 0);
+      const totalBilledAmount = paidBills.reduce((sum: number, b: any) => sum + parseFloat(b.totalAmount || "0"), 0);
+      const totalPartnerPayouts = paidBills.reduce((sum: number, b: any) => sum + parseFloat(b.partnerAmount || "0"), 0);
+
+      // Pending bills
+      const pendingBills = bills.filter((b: any) => ["pending", "approved", "sent"].includes(b.status));
+      const pendingAmount = pendingBills.reduce((sum: number, b: any) => sum + parseFloat(b.totalAmount || "0"), 0);
+
+      // Get payouts
+      const allPayouts = await storage.getPayoutRequests();
+      let payouts = allPayouts;
+      if (fromDate || toDate) {
+        payouts = payouts.filter((p: any) => {
+          const payoutDate = new Date(p.createdAt);
+          if (fromDate && payoutDate < new Date(fromDate)) return false;
+          if (toDate && payoutDate > new Date(toDate + "T23:59:59")) return false;
+          return true;
+        });
+      }
+      
+      const completedPayouts = payouts.filter((p: any) => p.status === "completed");
+      const totalPayouts = completedPayouts.reduce((sum: number, p: any) => sum + parseFloat(p.amount || "0"), 0);
+      const pendingPayouts = payouts.filter((p: any) => ["pending", "approved", "processing"].includes(p.status));
+      const pendingPayoutAmount = pendingPayouts.reduce((sum: number, p: any) => sum + parseFloat(p.amount || "0"), 0);
+
+      // Get subscriptions
+      const allSubscriptions = await storage.getAllPartnerSubscriptions();
+      let subscriptions = allSubscriptions;
+      if (fromDate || toDate) {
+        subscriptions = subscriptions.filter((s: any) => {
+          const subDate = new Date(s.startDate);
+          if (fromDate && subDate < new Date(fromDate)) return false;
+          if (toDate && subDate > new Date(toDate + "T23:59:59")) return false;
+          return true;
+        });
+      }
+      const subscriptionRevenue = subscriptions.filter((s: any) => s.status === "active" || s.paymentStatus === "paid")
+        .reduce((sum: number, s: any) => sum + parseFloat(s.amount || "0"), 0);
+
+      // Get orders revenue
+      const allOrders = await storage.getAllOrders();
+      let orders = allOrders;
+      if (fromDate || toDate) {
+        orders = orders.filter((o: any) => {
+          const orderDate = new Date(o.createdAt);
+          if (fromDate && orderDate < new Date(fromDate)) return false;
+          if (toDate && orderDate > new Date(toDate + "T23:59:59")) return false;
+          return true;
+        });
+      }
+      const paidOrders = orders.filter((o: any) => o.status === "paid" || o.paymentStatus === "success");
+      const ordersRevenue = paidOrders.reduce((sum: number, o: any) => sum + parseFloat(o.total || "0"), 0);
+
+      res.json({
+        totalRevenue: totalRevenue + subscriptionRevenue, // Service charges + subscriptions
+        serviceChargeRevenue: totalRevenue,
+        subscriptionRevenue,
+        ordersRevenue,
+        totalBilledAmount,
+        totalPartnerPayouts,
+        totalPayoutsCompleted: totalPayouts,
+        pendingPayoutAmount,
+        pendingBillsAmount: pendingAmount,
+        billsCount: { total: bills.length, paid: paidBills.length, pending: pendingBills.length },
+        payoutsCount: { total: payouts.length, completed: completedPayouts.length, pending: pendingPayouts.length },
+        ordersCount: { total: orders.length, paid: paidOrders.length },
+        subscriptionsCount: subscriptions.length,
+      });
+    } catch (err) {
+      console.error("[Accounts] Overview error:", err);
+      res.status(500).json({ message: "Failed to get accounts overview" });
+    }
+  });
+
+  // Get all bills for accounts
+  app.get("/api/admin/accounts/bills", requirePermission(ADMIN_PERMISSIONS.BILLING_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, status } = req.query as { fromDate?: string; toDate?: string; status?: string };
+      
+      let bills = await storage.getBills();
+      
+      // Apply filters
+      if (fromDate || toDate || status) {
+        bills = bills.filter((b: any) => {
+          const billDate = new Date(b.createdAt);
+          if (fromDate && billDate < new Date(fromDate)) return false;
+          if (toDate && billDate > new Date(toDate + "T23:59:59")) return false;
+          if (status && status !== "all" && b.status !== status) return false;
+          return true;
+        });
+      }
+
+      // Enrich with provider and customer names
+      const enrichedBills = await Promise.all(bills.map(async (bill: any) => {
+        const provider = await storage.getProvider(bill.providerId);
+        const customer = await storage.getUser(bill.customerId);
+        return {
+          ...bill,
+          providerName: provider?.shopName || `Provider #${bill.providerId}`,
+          customerName: customer?.fullName || customer?.username || "Unknown",
+        };
+      }));
+
+      res.json(enrichedBills);
+    } catch (err) {
+      console.error("[Accounts] Bills error:", err);
+      res.status(500).json({ message: "Failed to get bills" });
+    }
+  });
+
+  // Get all payouts for accounts
+  app.get("/api/admin/accounts/payouts", requirePermission(ADMIN_PERMISSIONS.BILLING_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, status } = req.query as { fromDate?: string; toDate?: string; status?: string };
+      
+      let payouts = await storage.getPayoutRequests();
+      
+      // Apply filters
+      if (fromDate || toDate || status) {
+        payouts = payouts.filter((p: any) => {
+          const payoutDate = new Date(p.createdAt);
+          if (fromDate && payoutDate < new Date(fromDate)) return false;
+          if (toDate && payoutDate > new Date(toDate + "T23:59:59")) return false;
+          if (status && status !== "all" && p.status !== status) return false;
+          return true;
+        });
+      }
+
+      // Enrich with provider names
+      const enrichedPayouts = await Promise.all(payouts.map(async (payout: any) => {
+        const provider = await storage.getProvider(payout.providerId);
+        return {
+          ...payout,
+          providerName: provider?.shopName || `Provider #${payout.providerId}`,
+        };
+      }));
+
+      res.json(enrichedPayouts);
+    } catch (err) {
+      console.error("[Accounts] Payouts error:", err);
+      res.status(500).json({ message: "Failed to get payouts" });
+    }
+  });
+
+  // Get subscriptions for accounts
+  app.get("/api/admin/accounts/subscriptions", requirePermission(ADMIN_PERMISSIONS.BILLING_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, status } = req.query as { fromDate?: string; toDate?: string; status?: string };
+      
+      let subscriptions = await storage.getAllPartnerSubscriptions();
+      
+      // Apply filters
+      if (fromDate || toDate || status) {
+        subscriptions = subscriptions.filter((s: any) => {
+          const subDate = new Date(s.startDate);
+          if (fromDate && subDate < new Date(fromDate)) return false;
+          if (toDate && subDate > new Date(toDate + "T23:59:59")) return false;
+          if (status && status !== "all" && s.status !== status) return false;
+          return true;
+        });
+      }
+
+      // Enrich with provider names
+      const enrichedSubs = await Promise.all(subscriptions.map(async (sub: any) => {
+        const provider = await storage.getProvider(sub.providerId);
+        return {
+          ...sub,
+          providerName: provider?.shopName || `Provider #${sub.providerId}`,
+        };
+      }));
+
+      res.json(enrichedSubs);
+    } catch (err) {
+      console.error("[Accounts] Subscriptions error:", err);
+      res.status(500).json({ message: "Failed to get subscriptions" });
+    }
+  });
+
+  // Get wallet transactions for accounts
+  app.get("/api/admin/accounts/transactions", requirePermission(ADMIN_PERMISSIONS.BILLING_VIEW), async (req, res) => {
+    try {
+      const { fromDate, toDate, type } = req.query as { fromDate?: string; toDate?: string; type?: string };
+      
+      let transactions = await storage.getAllWalletTransactions();
+      
+      // Apply filters
+      if (fromDate || toDate || type) {
+        transactions = transactions.filter((t: any) => {
+          const txDate = new Date(t.createdAt);
+          if (fromDate && txDate < new Date(fromDate)) return false;
+          if (toDate && txDate > new Date(toDate + "T23:59:59")) return false;
+          if (type && type !== "all" && t.type !== type) return false;
+          return true;
+        });
+      }
+
+      res.json(transactions);
+    } catch (err) {
+      console.error("[Accounts] Transactions error:", err);
+      res.status(500).json({ message: "Failed to get transactions" });
+    }
+  });
+
   // ==================== Support Tariffs ====================
 
   app.get("/api/support/tariffs", async (req, res) => {
