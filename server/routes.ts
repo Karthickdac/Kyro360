@@ -5494,6 +5494,60 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // Reassign support ticket to different team member
+  app.patch("/api/admin/support/tickets/:id/reassign", requirePermission(ADMIN_PERMISSIONS.SUPPORT_MANAGE), async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const { newAssigneeId, reason } = req.body;
+      
+      if (!newAssigneeId) {
+        return res.status(400).json({ message: "New assignee is required" });
+      }
+      
+      const ticket = await storage.getSupportTicket(ticketId);
+      if (!ticket) return res.status(404).json({ message: "Ticket not found" });
+      
+      // Can only reassign pending or scheduled tickets
+      if (ticket.status !== "pending" && ticket.status !== "scheduled") {
+        return res.status(400).json({ message: "Can only reassign pending or scheduled tickets" });
+      }
+      
+      // Verify new assignee is a valid team member
+      const newTeamMember = await storage.getSupportTeamMemberByUserId(newAssigneeId);
+      if (!newTeamMember) {
+        return res.status(400).json({ message: "Invalid team member" });
+      }
+      
+      // Check if new assignee has capacity
+      if (newTeamMember.currentTicketCount >= newTeamMember.maxConcurrentTickets) {
+        return res.status(400).json({ message: "Team member has reached maximum concurrent tickets" });
+      }
+      
+      const previousAssignee = ticket.assignedTo;
+      
+      // Decrement old assignee's count if exists
+      if (previousAssignee) {
+        await storage.decrementTeamMemberTicketCount(previousAssignee);
+      }
+      
+      // Increment new assignee's count
+      await storage.incrementTeamMemberTicketCount(newAssigneeId);
+      
+      // Update ticket
+      await storage.updateSupportTicket(ticketId, {
+        assignedTo: newAssigneeId,
+      });
+      
+      // Log the reassignment
+      console.log(`[Support] Ticket ${ticket.ticketNumber} reassigned from ${previousAssignee || 'unassigned'} to ${newAssigneeId}. Reason: ${reason || 'No reason provided'}`);
+      
+      res.json({ message: "Ticket reassigned successfully" });
+    } catch (err) {
+      console.error("[Support] Reassign ticket error:", err);
+      res.status(500).json({ message: "Failed to reassign ticket" });
+    }
+  });
+
   // Support Dashboard Stats
   app.get("/api/admin/support/dashboard-stats", requirePermission(ADMIN_PERMISSIONS.SUPPORT_VIEW), async (req, res) => {
     try {

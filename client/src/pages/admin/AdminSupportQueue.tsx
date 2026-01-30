@@ -36,7 +36,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Loader2, Phone, Video, CalendarDays, Clock, User, MessageSquare, ExternalLink, Search, Filter, RefreshCw, CheckCircle, XCircle, AlertCircle, Play } from "lucide-react";
+import { Loader2, Phone, Video, CalendarDays, Clock, User, MessageSquare, ExternalLink, Search, Filter, RefreshCw, CheckCircle, XCircle, AlertCircle, Play, UserCog } from "lucide-react";
 import { format, formatDistanceToNow, addMinutes } from "date-fns";
 
 interface EnrichedTicket {
@@ -128,6 +128,9 @@ export default function AdminSupportQueue() {
   const [cancelReason, setCancelReason] = useState("");
   const [completeDialogOpen, setCompleteDialogOpen] = useState(false);
   const [resolution, setResolution] = useState("");
+  const [reassignDialogOpen, setReassignDialogOpen] = useState(false);
+  const [reassignReason, setReassignReason] = useState("");
+  const [newAssigneeId, setNewAssigneeId] = useState<string>("");
 
   const { data: tickets = [], isLoading, refetch } = useQuery<EnrichedTicket[]>({
     queryKey: ["/api/admin/support/tickets", statusFilter, priorityFilter],
@@ -237,6 +240,27 @@ export default function AdminSupportQueue() {
     },
     onError: () => {
       toast({ title: "Error", description: "Failed to cancel ticket", variant: "destructive" });
+    },
+  });
+
+  const reassignMutation = useMutation({
+    mutationFn: async (data: { ticketId: number; newAssigneeId: string; reason: string }) => {
+      return apiRequest("PATCH", `/api/admin/support/tickets/${data.ticketId}/reassign`, {
+        newAssigneeId: data.newAssigneeId,
+        reason: data.reason,
+      });
+    },
+    onSuccess: () => {
+      toast({ title: "Ticket reassigned", description: "The support ticket has been reassigned to another team member." });
+      setReassignDialogOpen(false);
+      setReassignReason("");
+      setNewAssigneeId("");
+      setSelectedTicket(null);
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/support/tickets"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/support/team"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error?.message || "Failed to reassign ticket", variant: "destructive" });
     },
   });
 
@@ -588,17 +612,32 @@ export default function AdminSupportQueue() {
                                   </>
                                 )}
                                 {(ticket.status === "pending" || ticket.status === "scheduled") && (
-                                  <Button
-                                    variant="destructive"
-                                    onClick={() => {
-                                      setSelectedTicket(ticket);
-                                      setCancelDialogOpen(true);
-                                    }}
-                                    data-testid="button-cancel"
-                                  >
-                                    <XCircle className="w-4 h-4 mr-2" />
-                                    Cancel
-                                  </Button>
+                                  <>
+                                    {ticket.assignedTo && (
+                                      <Button
+                                        variant="outline"
+                                        onClick={() => {
+                                          setSelectedTicket(ticket);
+                                          setReassignDialogOpen(true);
+                                        }}
+                                        data-testid="button-reassign"
+                                      >
+                                        <UserCog className="w-4 h-4 mr-2" />
+                                        Reassign
+                                      </Button>
+                                    )}
+                                    <Button
+                                      variant="destructive"
+                                      onClick={() => {
+                                        setSelectedTicket(ticket);
+                                        setCancelDialogOpen(true);
+                                      }}
+                                      data-testid="button-cancel"
+                                    >
+                                      <XCircle className="w-4 h-4 mr-2" />
+                                      Cancel
+                                    </Button>
+                                  </>
                                 )}
                               </DialogFooter>
                             </DialogContent>
@@ -773,6 +812,78 @@ export default function AdminSupportQueue() {
             >
               {completeMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Mark Complete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={reassignDialogOpen} onOpenChange={(open) => {
+        setReassignDialogOpen(open);
+        if (!open) {
+          setReassignReason("");
+          setNewAssigneeId("");
+        }
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reassign Support Ticket</DialogTitle>
+            <DialogDescription>
+              Reassign this ticket to a different team member. Currently assigned to: {selectedTicket?.assignedToName || "Unknown"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>New Assignee</Label>
+              <Select value={newAssigneeId} onValueChange={setNewAssigneeId}>
+                <SelectTrigger className="mt-2" data-testid="select-new-assignee">
+                  <SelectValue placeholder="Select a team member" />
+                </SelectTrigger>
+                <SelectContent>
+                  {teamMembers
+                    .filter(m => m.status === "active" && m.userId !== selectedTicket?.assignedTo)
+                    .map((member) => (
+                      <SelectItem 
+                        key={member.userId} 
+                        value={member.userId}
+                        disabled={member.currentTicketCount >= member.maxConcurrentTickets}
+                      >
+                        {member.userName} ({member.currentTicketCount}/{member.maxConcurrentTickets} tickets)
+                        {member.currentTicketCount >= member.maxConcurrentTickets && " - Full"}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Reason for Reassignment</Label>
+              <Textarea
+                value={reassignReason}
+                onChange={(e) => setReassignReason(e.target.value)}
+                placeholder="Enter the reason for reassignment..."
+                className="mt-2"
+                data-testid="input-reassign-reason"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReassignDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (selectedTicket && newAssigneeId) {
+                  reassignMutation.mutate({ 
+                    ticketId: selectedTicket.id, 
+                    newAssigneeId, 
+                    reason: reassignReason 
+                  });
+                }
+              }}
+              disabled={reassignMutation.isPending || !newAssigneeId}
+              data-testid="button-confirm-reassign"
+            >
+              {reassignMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Confirm Reassign
             </Button>
           </DialogFooter>
         </DialogContent>
