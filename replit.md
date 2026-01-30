@@ -27,7 +27,7 @@ Preferred communication style: Simple, everyday language.
 - **API Contract**: Type-safe API definition using Zod schemas for request/response validation in `shared/routes.ts`.
 - **System Settings**: Database-driven configuration for external services (WhatsApp, SMS, SMTP, IMAP, OTP), with secure storage for sensitive credentials.
 - **Wallet Features**: Provider wallet recharge via Razorpay, and admin capability for manual balance adjustments.
-- **Support System**: Support team management with CRUD operations, specialized roles, and automated ticket counting. Integration for support call recording with quality assurance playback.
+- **Support System**: Support team management with CRUD operations, specialized roles, and automated ticket counting. Integration for support call recording with quality assurance playback. Ticket reassignment feature for admins to transfer tickets between team members.
 
 ### Project Structure
 Organized into `client/` (React frontend), `server/` (Express backend), `shared/` (common types, schemas, API contracts), and `migrations/`.
