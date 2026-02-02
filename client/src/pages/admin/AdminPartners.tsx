@@ -32,7 +32,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Textarea } from "@/components/ui/textarea";
-import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power, ChevronLeft, ChevronRight, X, Wallet, IndianRupee, ArrowDownCircle, ArrowUpCircle, LogIn } from "lucide-react";
+import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power, ChevronLeft, ChevronRight, X, Wallet, IndianRupee, ArrowDownCircle, ArrowUpCircle, LogIn, Copy, ExternalLink } from "lucide-react";
 import type { Provider, Wallet as WalletType, WalletTransaction } from "@shared/schema";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
@@ -78,6 +78,9 @@ export default function AdminPartners() {
   const [selectedPartnerForWallet, setSelectedPartnerForWallet] = useState<Provider | null>(null);
   const [rechargeAmount, setRechargeAmount] = useState("");
   const [rechargeReason, setRechargeReason] = useState("");
+  const [impersonateDialogOpen, setImpersonateDialogOpen] = useState(false);
+  const [impersonateLink, setImpersonateLink] = useState("");
+  const [impersonatePartner, setImpersonatePartner] = useState<Provider | null>(null);
 
   const cities = district ? getCitiesForDistrict(district) : [];
 
@@ -197,18 +200,27 @@ export default function AdminPartners() {
   });
 
   const impersonateMutation = useMutation({
-    mutationFn: async (userId: string) => {
-      return apiRequest("POST", "/api/admin/impersonate", { userId });
+    mutationFn: async ({ userId, partner }: { userId: string; partner: Provider }) => {
+      const res = await apiRequest("POST", "/api/admin/impersonate", { userId });
+      const data = await res.json();
+      return { ...data, partner };
     },
-    onSuccess: () => {
-      toast({ title: "Logged in as partner" });
-      // Redirect to provider dashboard
-      window.location.href = "/provider";
+    onSuccess: (data: { token: string; partner: Provider }) => {
+      const baseUrl = window.location.origin;
+      const link = `${baseUrl}/api/auth/impersonate-login/${data.token}`;
+      setImpersonateLink(link);
+      setImpersonatePartner(data.partner);
+      setImpersonateDialogOpen(true);
     },
     onError: (error: Error) => {
-      toast({ title: "Failed to login as partner", description: error.message, variant: "destructive" });
+      toast({ title: "Failed to generate login link", description: error.message, variant: "destructive" });
     },
   });
+
+  const copyImpersonateLink = () => {
+    navigator.clipboard.writeText(impersonateLink);
+    toast({ title: "Link copied!", description: "Open this link in an incognito window" });
+  };
 
   const openWalletDialog = (partner: Provider) => {
     setSelectedPartnerForWallet(partner);
@@ -476,7 +488,7 @@ export default function AdminPartners() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => partner.userId && impersonateMutation.mutate(partner.userId)}
+                            onClick={() => partner.userId && impersonateMutation.mutate({ userId: partner.userId, partner })}
                             disabled={impersonateMutation.isPending || !partner.userId}
                             title="Login as partner"
                             data-testid={`button-login-as-partner-${partner.id}`}
@@ -787,6 +799,42 @@ export default function AdminPartners() {
           <DialogFooter>
             <Button variant="outline" onClick={closeWalletDialog} data-testid="button-close-wallet">
               Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={impersonateDialogOpen} onOpenChange={setImpersonateDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Login as {impersonatePartner?.shopName || "Partner"}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Copy this link and open it in an <strong>incognito/private window</strong> to login as this partner without affecting your admin session.
+            </p>
+            <div className="flex items-center gap-2">
+              <Input 
+                value={impersonateLink} 
+                readOnly 
+                className="text-xs"
+                data-testid="input-impersonate-link"
+              />
+              <Button size="icon" variant="outline" onClick={copyImpersonateLink} data-testid="button-copy-link">
+                <Copy className="h-4 w-4" />
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              This link expires in 5 minutes and can only be used once.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setImpersonateDialogOpen(false)}>
+              Close
+            </Button>
+            <Button onClick={() => window.open(impersonateLink, '_blank')} data-testid="button-open-link">
+              <ExternalLink className="h-4 w-4 mr-2" />
+              Open in New Tab
             </Button>
           </DialogFooter>
         </DialogContent>

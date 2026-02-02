@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Search, Users, Loader2, Plus, Pencil, Phone, Mail, MapPin, ChevronLeft, ChevronRight, X, Trash2, UserPlus, LogIn } from "lucide-react";
+import { Search, Users, Loader2, Plus, Pencil, Phone, Mail, MapPin, ChevronLeft, ChevronRight, X, Trash2, UserPlus, LogIn, Copy, ExternalLink } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -82,6 +82,8 @@ export default function AdminCustomers() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [upgradeDialogOpen, setUpgradeDialogOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<User | null>(null);
+  const [impersonateDialogOpen, setImpersonateDialogOpen] = useState(false);
+  const [impersonateLink, setImpersonateLink] = useState("");
 
   const cities = district ? getCitiesForDistrict(district) : [];
 
@@ -172,17 +174,25 @@ export default function AdminCustomers() {
 
   const impersonateMutation = useMutation({
     mutationFn: async (userId: string) => {
-      return apiRequest("POST", "/api/admin/impersonate", { userId });
+      const res = await apiRequest("POST", "/api/admin/impersonate", { userId });
+      return res.json();
     },
-    onSuccess: () => {
-      toast({ title: "Logged in as customer" });
-      // Redirect to customer dashboard
-      window.location.href = "/customer";
+    onSuccess: (data: { token: string; user: User }) => {
+      const baseUrl = window.location.origin;
+      const link = `${baseUrl}/api/auth/impersonate-login/${data.token}`;
+      setImpersonateLink(link);
+      setSelectedCustomer(data.user);
+      setImpersonateDialogOpen(true);
     },
     onError: (error: Error) => {
-      toast({ title: "Failed to login as customer", description: error.message, variant: "destructive" });
+      toast({ title: "Failed to generate login link", description: error.message, variant: "destructive" });
     },
   });
+
+  const copyImpersonateLink = () => {
+    navigator.clipboard.writeText(impersonateLink);
+    toast({ title: "Link copied!", description: "Open this link in an incognito window" });
+  };
 
   const handleSearch = () => {
     setSearchTerm(searchInput);
@@ -628,6 +638,42 @@ export default function AdminCustomers() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={impersonateDialogOpen} onOpenChange={setImpersonateDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Login as {selectedCustomer?.fullName || "Customer"}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Copy this link and open it in an <strong>incognito/private window</strong> to login as this customer without affecting your admin session.
+            </p>
+            <div className="flex items-center gap-2">
+              <Input 
+                value={impersonateLink} 
+                readOnly 
+                className="text-xs"
+                data-testid="input-impersonate-link"
+              />
+              <Button size="icon" variant="outline" onClick={copyImpersonateLink} data-testid="button-copy-link">
+                <Copy className="h-4 w-4" />
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              This link expires in 5 minutes and can only be used once.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setImpersonateDialogOpen(false)}>
+              Close
+            </Button>
+            <Button onClick={() => window.open(impersonateLink, '_blank')} data-testid="button-open-link">
+              <ExternalLink className="h-4 w-4 mr-2" />
+              Open in New Tab
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }

@@ -647,7 +647,20 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     });
   });
 
-  // Admin impersonation - login as customer or provider
+  // In-memory store for impersonation tokens (expires after 5 minutes)
+  const impersonationTokens = new Map<string, { userId: string; role: string; expiresAt: number }>();
+  
+  // Clean up expired tokens every minute
+  setInterval(() => {
+    const now = Date.now();
+    for (const [token, data] of impersonationTokens.entries()) {
+      if (data.expiresAt < now) {
+        impersonationTokens.delete(token);
+      }
+    }
+  }, 60000);
+
+  // Admin impersonation - generate a one-time token for incognito login
   app.post("/api/admin/impersonate", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
@@ -675,23 +688,77 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
     
     // Log the impersonation for audit purposes
-    console.log(`[Impersonate] Admin ${adminUser.fullName || adminUser.phoneNumber} (${adminUserId}) logged in as ${targetUser.fullName || targetUser.phoneNumber} (${userId})`);
+    console.log(`[Impersonate] Admin ${adminUser.fullName || adminUser.phoneNumber} (${adminUserId}) generated token for ${targetUser.fullName || targetUser.phoneNumber} (${userId})`);
+    
+    // Generate a one-time token
+    const token = crypto.randomUUID();
+    impersonationTokens.set(token, {
+      userId: targetUser.id,
+      role: targetUser.role,
+      expiresAt: Date.now() + 5 * 60 * 1000, // 5 minutes
+    });
+    
+    res.json({ 
+      success: true, 
+      token,
+      user: targetUser,
+      message: `Token generated for ${targetUser.fullName || targetUser.phoneNumber}`
+    });
+  });
+
+  // Token-based login for impersonation (for incognito windows)
+  app.get("/api/auth/impersonate-login/:token", async (req, res) => {
+    const { token } = req.params;
+    
+    const tokenData = impersonationTokens.get(token);
+    if (!tokenData) {
+      return res.status(400).send(`
+        <html>
+          <body style="font-family: system-ui; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;">
+            <div style="text-align: center;">
+              <h2>Invalid or Expired Link</h2>
+              <p>This login link has expired or already been used.</p>
+              <p>Please generate a new link from the admin panel.</p>
+            </div>
+          </body>
+        </html>
+      `);
+    }
+    
+    // Delete the token (one-time use)
+    impersonationTokens.delete(token);
+    
+    // Check if expired
+    if (tokenData.expiresAt < Date.now()) {
+      return res.status(400).send(`
+        <html>
+          <body style="font-family: system-ui; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;">
+            <div style="text-align: center;">
+              <h2>Link Expired</h2>
+              <p>This login link has expired. Please generate a new one.</p>
+            </div>
+          </body>
+        </html>
+      `);
+    }
+    
+    const targetUser = await storage.getUser(tokenData.userId);
+    if (!targetUser) {
+      return res.status(404).send("User not found");
+    }
+    
+    console.log(`[Impersonate] Token login for ${targetUser.fullName || targetUser.phoneNumber} (${tokenData.userId})`);
     
     // Login as the target user
     req.login({ claims: { sub: targetUser.id } }, (err) => {
-      if (err) return res.status(500).json({ message: "Impersonation failed" });
+      if (err) return res.status(500).send("Login failed");
       
-      // Explicitly save the session before responding
       req.session.save((saveErr) => {
-        if (saveErr) {
-          console.error("[Impersonate] Session save error:", saveErr);
-          return res.status(500).json({ message: "Failed to save session" });
-        }
-        res.json({ 
-          success: true, 
-          user: targetUser,
-          message: `Now logged in as ${targetUser.fullName || targetUser.phoneNumber}`
-        });
+        if (saveErr) return res.status(500).send("Session save failed");
+        
+        // Redirect based on role
+        const redirectPath = targetUser.role === "provider" ? "/provider" : "/customer";
+        res.redirect(redirectPath);
       });
     });
   });
