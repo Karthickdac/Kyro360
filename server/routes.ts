@@ -647,6 +647,47 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     });
   });
 
+  // Admin impersonation - login as customer or provider
+  app.post("/api/admin/impersonate", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    const sessionUser = req.user as any;
+    const adminUserId = sessionUser?.claims?.sub;
+    if (!adminUserId) return res.sendStatus(401);
+    
+    // Verify current user is admin
+    const adminUser = await storage.getUser(adminUserId);
+    if (!adminUser || adminUser.role !== "admin") {
+      return res.status(403).json({ message: "Only admins can impersonate users" });
+    }
+    
+    const { userId } = z.object({ userId: z.string() }).parse(req.body);
+    
+    // Get the target user
+    const targetUser = await storage.getUser(userId);
+    if (!targetUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    // Cannot impersonate another admin
+    if (targetUser.role === "admin") {
+      return res.status(403).json({ message: "Cannot impersonate admin users" });
+    }
+    
+    // Log the impersonation for audit purposes
+    console.log(`[Impersonate] Admin ${adminUser.fullName || adminUser.phoneNumber} (${adminUserId}) logged in as ${targetUser.fullName || targetUser.phoneNumber} (${userId})`);
+    
+    // Login as the target user
+    req.login({ claims: { sub: targetUser.id } }, (err) => {
+      if (err) return res.status(500).json({ message: "Impersonation failed" });
+      res.json({ 
+        success: true, 
+        user: targetUser,
+        message: `Now logged in as ${targetUser.fullName || targetUser.phoneNumber}`
+      });
+    });
+  });
+
   // ========== USER PROFILE ==========
   app.patch("/api/users/me", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);

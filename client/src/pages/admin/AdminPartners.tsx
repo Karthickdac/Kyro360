@@ -32,7 +32,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Textarea } from "@/components/ui/textarea";
-import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power, ChevronLeft, ChevronRight, X, Wallet, IndianRupee, ArrowDownCircle, ArrowUpCircle } from "lucide-react";
+import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power, ChevronLeft, ChevronRight, X, Wallet, IndianRupee, ArrowDownCircle, ArrowUpCircle, LogIn } from "lucide-react";
 import type { Provider, Wallet as WalletType, WalletTransaction } from "@shared/schema";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
@@ -193,6 +193,20 @@ export default function AdminPartners() {
     },
     onError: (error: Error) => {
       toast({ title: "Failed to add balance", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const impersonateMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      return apiRequest("POST", "/api/admin/impersonate", { userId });
+    },
+    onSuccess: () => {
+      toast({ title: "Logged in as partner" });
+      // Redirect to provider dashboard
+      window.location.href = "/provider";
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to login as partner", description: error.message, variant: "destructive" });
     },
   });
 
@@ -459,6 +473,16 @@ export default function AdminPartners() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => partner.userId && impersonateMutation.mutate(partner.userId)}
+                            disabled={impersonateMutation.isPending || !partner.userId}
+                            title="Login as partner"
+                            data-testid={`button-login-as-partner-${partner.id}`}
+                          >
+                            <LogIn className="w-4 h-4 text-blue-600" />
+                          </Button>
                           <Button
                             variant="ghost"
                             size="icon"

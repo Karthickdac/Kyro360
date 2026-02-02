@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Search, Users, Loader2, Plus, Pencil, Phone, Mail, MapPin, ChevronLeft, ChevronRight, X, Trash2, UserPlus } from "lucide-react";
+import { Search, Users, Loader2, Plus, Pencil, Phone, Mail, MapPin, ChevronLeft, ChevronRight, X, Trash2, UserPlus, LogIn } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -167,6 +167,20 @@ export default function AdminCustomers() {
     },
     onError: (error: Error) => {
       toast({ title: "Failed to upgrade customer", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const impersonateMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      return apiRequest("POST", "/api/admin/impersonate", { userId });
+    },
+    onSuccess: () => {
+      toast({ title: "Logged in as customer" });
+      // Redirect to customer dashboard
+      window.location.href = "/customer";
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to login as customer", description: error.message, variant: "destructive" });
     },
   });
 
@@ -380,6 +394,16 @@ export default function AdminCustomers() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => impersonateMutation.mutate(customer.id)}
+                            disabled={impersonateMutation.isPending}
+                            title="Login as customer"
+                            data-testid={`button-login-as-customer-${customer.id}`}
+                          >
+                            <LogIn className="w-4 h-4 text-blue-600" />
+                          </Button>
                           <Button
                             variant="ghost"
                             size="icon"
