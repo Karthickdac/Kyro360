@@ -1,0 +1,24 @@
+building client...
+vite v7.3.0 building client environment for production...
+✓ 5 modules transformed.
+✗ Build failed in 1.22s
+[vite]: Rollup failed to resolve import "react-helmet-async" from "/home/kyro360/htdocs/www.kyro360.com/kyro360/client/src/App.tsx".
+This is most likely unintended because it can break your application at runtime.
+If you do want to externalize this module explicitly add it to
+`build.rollupOptions.external`
+    at viteLog (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/vite/dist/node/chunks/config.js:33634:57)
+    at <anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/vite/dist/node/chunks/config.js:33668:73)
+    at onwarn (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/@vitejs/plugin-react/dist/index.js:90:7)
+    at <anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/vite/dist/node/chunks/config.js:33668:28)
+    at onRollupLog (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/vite/dist/node/chunks/config.js:33663:63)
+    at onLog (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/vite/dist/node/chunks/config.js:33466:4)
+    at <anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/rollup/dist/es/shared/node-entry.js:21004:32)
+    at Object.logger (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/rollup/dist/es/shared/node-entry.js:22891:9)
+    at ModuleLoader.handleInvalidResolvedId (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/rollup/dist/es/shared/node-entry.js:21635:26)
+    at <anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/rollup/dist/es/shared/node-entry.js:21593:26) {
+  watchFiles: [
+    '/home/kyro360/htdocs/www.kyro360.com/kyro360/client/index.html',
+    '/home/kyro360/htdocs/www.kyro360.com/kyro360/client/src/main.tsx',
+    '/home/kyro360/htdocs/www.kyro360.com/kyro360/package.json',
+    '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/react/jsx-runtime.js',
+    '/home/kyro360/htdocs/www.kyro360.com/kyro360/node_modules/react-dom/client.js',
