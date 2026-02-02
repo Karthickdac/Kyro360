@@ -129,7 +129,7 @@ export default function Cart() {
               <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
                 <ShoppingBag className="h-10 w-10 text-muted-foreground" />
               </div>
-              <h2 className="text-2xl font-bold mb-2">Your cart is empty</h2>
+              <h2 className="text-xl md:text-2xl font-bold mb-2">Your cart is empty</h2>
               <p className="text-muted-foreground mb-6">Looks like you haven't added any items to your cart yet.</p>
               <Button size="lg" onClick={() => setLocation(productsPath)} data-testid="button-browse-products">
                 <Package className="w-5 h-5 mr-2" />

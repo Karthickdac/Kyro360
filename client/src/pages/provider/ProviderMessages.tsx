@@ -95,7 +95,7 @@ export default function ProviderMessages() {
       <AppShell>
         <div className="space-y-6">
           <div>
-            <h1 className="text-2xl font-bold">Messages</h1>
+            <h1 className="text-xl md:text-2xl font-bold">Messages</h1>
             <p className="text-muted-foreground">Communicate with your customers</p>
           </div>
           <Alert variant="destructive" data-testid="alert-subscription-required-messages">
@@ -114,7 +114,7 @@ export default function ProviderMessages() {
     <AppShell>
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold">Messages</h1>
+          <h1 className="text-xl md:text-2xl font-bold">Messages</h1>
           <p className="text-muted-foreground">Communicate with your customers</p>
         </div>
 

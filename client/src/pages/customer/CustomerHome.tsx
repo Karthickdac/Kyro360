@@ -104,7 +104,7 @@ export default function CustomerHome() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Find CCTV Service Providers</h1>
+          <h1 className="text-xl md:text-2xl font-bold">Find CCTV Service Providers</h1>
           <p className="text-muted-foreground">Connect with trusted security professionals near you</p>
         </div>
 

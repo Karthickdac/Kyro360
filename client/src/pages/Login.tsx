@@ -352,7 +352,7 @@ export default function Login() {
               {step === "phone" && (
                 <>
                   <div className="text-center mb-8">
-                    <h2 className="text-2xl font-bold text-foreground">Welcome</h2>
+                    <h2 className="text-xl md:text-2xl font-bold text-foreground">Welcome</h2>
                     <p className="text-muted-foreground mt-2">Sign in to access your dashboard</p>
                   </div>
 
@@ -396,7 +396,7 @@ export default function Login() {
               {step === "otp" && (
                 <>
                   <div className="text-center mb-8">
-                    <h2 className="text-2xl font-bold text-foreground">Verify OTP</h2>
+                    <h2 className="text-xl md:text-2xl font-bold text-foreground">Verify OTP</h2>
                     <p className="text-muted-foreground mt-2">Enter the 6-digit code sent to +91 {phone}</p>
                   </div>
 
@@ -458,7 +458,7 @@ export default function Login() {
               {step === "register" && (
                 <>
                   <div className="text-center mb-6">
-                    <h2 className="text-2xl font-bold text-foreground">Create Account</h2>
+                    <h2 className="text-xl md:text-2xl font-bold text-foreground">Create Account</h2>
                     <p className="text-muted-foreground mt-2">Complete your registration</p>
                   </div>
 

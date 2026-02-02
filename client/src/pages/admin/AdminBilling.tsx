@@ -202,33 +202,33 @@ export default function AdminBilling() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Billing & Payouts</h1>
+          <h1 className="text-xl md:text-2xl font-bold">Billing & Payouts</h1>
           <p className="text-muted-foreground">Manage partner bills and payout requests</p>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card>
             <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-yellow-600">{pendingBills.length}</p>
-              <p className="text-sm text-muted-foreground">Pending Review</p>
+              <p className="text-lg md:text-2xl font-bold text-yellow-600">{pendingBills.length}</p>
+              <p className="text-xs md:text-sm text-muted-foreground">Pending Review</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-blue-600">{approvedBills.length}</p>
-              <p className="text-sm text-muted-foreground">Approved</p>
+              <p className="text-lg md:text-2xl font-bold text-blue-600">{approvedBills.length}</p>
+              <p className="text-xs md:text-sm text-muted-foreground">Approved</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-purple-600">{sentBills.length}</p>
-              <p className="text-sm text-muted-foreground">Awaiting Payment</p>
+              <p className="text-lg md:text-2xl font-bold text-purple-600">{sentBills.length}</p>
+              <p className="text-xs md:text-sm text-muted-foreground">Awaiting Payment</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-orange-600">{pendingPayouts.length}</p>
-              <p className="text-sm text-muted-foreground">Payout Requests</p>
+              <p className="text-lg md:text-2xl font-bold text-orange-600">{pendingPayouts.length}</p>
+              <p className="text-xs md:text-sm text-muted-foreground">Payout Requests</p>
             </CardContent>
           </Card>
         </div>

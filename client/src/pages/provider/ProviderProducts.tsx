@@ -281,7 +281,7 @@ export default function ProviderProducts() {
               <div className="flex items-center gap-2 mb-1">
                 <Badge className="bg-orange-500 text-white">Partner Store</Badge>
               </div>
-              <h1 className="text-3xl font-bold">CCTV Products</h1>
+              <h1 className="text-2xl md:text-3xl font-bold">CCTV Products</h1>
               <p className="text-muted-foreground mt-1">Exclusive partner pricing on all products</p>
             </div>
             <Button

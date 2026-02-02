@@ -196,8 +196,8 @@ export default function ProviderNvrs() {
       <div className="container mx-auto py-6 px-4">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <HardDrive className="h-6 w-6" />
+            <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+              <HardDrive className="h-5 w-5 md:h-6 md:w-6" />
               My NVR Installations
             </h1>
             <p className="text-muted-foreground mt-1">Manage NVRs installed for your customers</p>

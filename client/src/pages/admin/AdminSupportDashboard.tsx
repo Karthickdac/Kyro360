@@ -143,14 +143,14 @@ export default function AdminSupportDashboard() {
           </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
           <Card data-testid="card-total-tickets">
             <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Tickets</CardTitle>
               <Ticket className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.totalTickets || 0}</div>
+              <div className="text-lg md:text-2xl font-bold">{stats?.totalTickets || 0}</div>
               <p className="text-xs text-muted-foreground">All time support requests</p>
             </CardContent>
           </Card>
@@ -161,7 +161,7 @@ export default function AdminSupportDashboard() {
               <AlertCircle className="h-4 w-4 text-yellow-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.pendingTickets || 0}</div>
+              <div className="text-lg md:text-2xl font-bold">{stats?.pendingTickets || 0}</div>
               <p className="text-xs text-muted-foreground">Awaiting action</p>
             </CardContent>
           </Card>
@@ -172,7 +172,7 @@ export default function AdminSupportDashboard() {
               <CheckCircle className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.completedTickets || 0}</div>
+              <div className="text-lg md:text-2xl font-bold">{stats?.completedTickets || 0}</div>
               <p className="text-xs text-muted-foreground">Successfully resolved</p>
             </CardContent>
           </Card>
@@ -183,20 +183,20 @@ export default function AdminSupportDashboard() {
               <IndianRupee className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{formatCurrency(stats?.totalRevenue || 0)}</div>
+              <div className="text-lg md:text-2xl font-bold">{formatCurrency(stats?.totalRevenue || 0)}</div>
               <p className="text-xs text-muted-foreground">From completed sessions</p>
             </CardContent>
           </Card>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
           <Card data-testid="card-in-progress">
             <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">In Progress</CardTitle>
               <Video className="h-4 w-4 text-purple-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.inProgressTickets || 0}</div>
+              <div className="text-lg md:text-2xl font-bold">{stats?.inProgressTickets || 0}</div>
               <p className="text-xs text-muted-foreground">Active sessions</p>
             </CardContent>
           </Card>
@@ -207,7 +207,7 @@ export default function AdminSupportDashboard() {
               <Clock className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.averageSessionMinutes || 0} min</div>
+              <div className="text-lg md:text-2xl font-bold">{stats?.averageSessionMinutes || 0} min</div>
               <p className="text-xs text-muted-foreground">Average duration</p>
             </CardContent>
           </Card>
@@ -218,7 +218,7 @@ export default function AdminSupportDashboard() {
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-lg md:text-2xl font-bold">
                 {stats?.totalTickets ? Math.round((stats.completedTickets / stats.totalTickets) * 100) : 0}%
               </div>
               <p className="text-xs text-muted-foreground">Success rate</p>
@@ -231,7 +231,7 @@ export default function AdminSupportDashboard() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.topProviders?.length || 0}</div>
+              <div className="text-lg md:text-2xl font-bold">{stats?.topProviders?.length || 0}</div>
               <p className="text-xs text-muted-foreground">Using support</p>
             </CardContent>
           </Card>

@@ -90,8 +90,8 @@ export default function CustomerOrders() {
     <AppShell>
     <div className="container mx-auto py-6 px-4 max-w-4xl">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Package className="h-6 w-6" />
+        <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+          <Package className="h-5 w-5 md:h-6 md:w-6" />
           My Orders
         </h1>
         <p className="text-muted-foreground mt-1">Track and manage your orders</p>

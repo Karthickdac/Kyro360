@@ -280,7 +280,7 @@ export default function CustomerProducts() {
         <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent rounded-lg p-6">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
-              <h1 className="text-3xl font-bold">CCTV Products</h1>
+              <h1 className="text-2xl md:text-3xl font-bold">CCTV Products</h1>
               <p className="text-muted-foreground mt-1">Shop from top brands with fast delivery</p>
             </div>
             <Button

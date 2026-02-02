@@ -141,8 +141,8 @@ export default function ProviderNvrIssues() {
       <div className="p-4 md:p-6 space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <AlertTriangle className="h-6 w-6 text-orange-500" />
+            <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 md:h-6 md:w-6 text-orange-500" />
               NVR Issues
             </h1>
             <p className="text-muted-foreground">Track and resolve issues for your installed NVRs</p>

@@ -77,7 +77,7 @@ export default function Home() {
 
         <section className="py-16 px-4 bg-muted/30">
           <div className="container mx-auto">
-            <h2 className="text-2xl font-bold text-center mb-12">Why Choose Kyro 360</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-center mb-8 md:mb-12">Why Choose Kyro 360</h2>
             <div className="grid md:grid-cols-3 gap-6">
               <Card data-testid="card-feature-installation">
                 <CardContent className="p-6 text-center">

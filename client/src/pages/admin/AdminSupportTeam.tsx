@@ -327,7 +327,7 @@ export default function AdminSupportTeam() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{members.length}</div>
+              <div className="text-lg md:text-2xl font-bold">{members.length}</div>
             </CardContent>
           </Card>
           <Card data-testid="card-active-members">
@@ -336,7 +336,7 @@ export default function AdminSupportTeam() {
               <CheckCircle className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{members.filter(m => m.status === 'active').length}</div>
+              <div className="text-lg md:text-2xl font-bold">{members.filter(m => m.status === 'active').length}</div>
             </CardContent>
           </Card>
           <Card data-testid="card-available-members">
@@ -345,7 +345,7 @@ export default function AdminSupportTeam() {
               <Clock className="h-4 w-4 text-blue-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{members.filter(m => m.status === 'active' && m.isAvailable).length}</div>
+              <div className="text-lg md:text-2xl font-bold">{members.filter(m => m.status === 'active' && m.isAvailable).length}</div>
             </CardContent>
           </Card>
           <Card data-testid="card-total-handled">
@@ -353,7 +353,7 @@ export default function AdminSupportTeam() {
               <CardTitle className="text-sm font-medium">Tickets Handled</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-lg md:text-2xl font-bold">
                 {members.reduce((sum, m) => sum + (m.totalTicketsHandled || 0), 0)}
               </div>
             </CardContent>

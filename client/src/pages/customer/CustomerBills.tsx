@@ -158,7 +158,7 @@ export default function CustomerBills() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">My Bills</h1>
+          <h1 className="text-xl md:text-2xl font-bold">My Bills</h1>
           <p className="text-muted-foreground">View your service bills and payment status</p>
         </div>
 

@@ -41,7 +41,7 @@ export default function ProviderDashboard() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Provider Dashboard</h1>
+          <h1 className="text-xl md:text-2xl font-bold">Provider Dashboard</h1>
           <p className="text-muted-foreground">Manage your leads and services</p>
         </div>
 

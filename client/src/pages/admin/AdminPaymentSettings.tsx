@@ -92,8 +92,8 @@ export default function AdminPaymentSettings() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title">
-            <Settings className="w-6 h-6" />
+          <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2" data-testid="text-page-title">
+            <Settings className="w-5 h-5 md:w-6 md:h-6" />
             Settings
           </h1>
           <p className="text-muted-foreground">

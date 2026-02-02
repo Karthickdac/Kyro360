@@ -311,7 +311,7 @@ export default function ProviderQuotations() {
       <div className="p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Quotations</h1>
+            <h1 className="text-xl md:text-2xl font-bold" data-testid="text-page-title">Quotations</h1>
             <p className="text-muted-foreground">Create and manage quotations for your customers</p>
           </div>
           <Button onClick={() => setCreateDialogOpen(true)} data-testid="button-create-quotation">

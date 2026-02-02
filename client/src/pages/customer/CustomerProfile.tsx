@@ -67,7 +67,7 @@ export default function CustomerProfile() {
       <div className="space-y-6 max-w-2xl">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold">My Profile</h1>
+            <h1 className="text-xl md:text-2xl font-bold">My Profile</h1>
             <p className="text-muted-foreground">View and manage your account information</p>
           </div>
           {!isEditing && (

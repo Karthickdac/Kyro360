@@ -190,8 +190,8 @@ export default function ProviderLabourers() {
       <div className="space-y-6 p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Users className="w-6 h-6" />
+            <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+              <Users className="w-5 h-5 md:w-6 md:h-6" />
               Workers Insurance
             </h1>
             <p className="text-muted-foreground">
