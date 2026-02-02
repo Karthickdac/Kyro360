@@ -1002,6 +1002,78 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(lead);
   });
 
+  // Admin create new lead
+  app.post("/api/admin/leads", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const schema = z.object({
+      customerName: z.string().min(1, "Customer name is required"),
+      customerPhone: z.string().min(10, "Valid phone number required"),
+      customerCity: z.string().optional(),
+      customerDistrict: z.string().optional(),
+      description: z.string().min(1, "Description is required"),
+      priority: z.enum(["urgent", "high", "normal", "low"]).default("normal"),
+      source: z.string().default("manual"),
+      providerId: z.number().optional(),
+    });
+    
+    const data = schema.parse(req.body);
+    
+    // Find or create customer user by phone
+    let customer = await storage.getUserByPhone(data.customerPhone);
+    if (!customer) {
+      // Create a new customer user
+      const customerId = `customer_${data.customerPhone}_${Date.now()}`;
+      customer = await storage.createUser({
+        id: customerId,
+        phoneNumber: data.customerPhone,
+        firstName: data.customerName.split(' ')[0] || data.customerName,
+        lastName: data.customerName.split(' ').slice(1).join(' ') || '',
+        role: "customer",
+        city: data.customerCity,
+        district: data.customerDistrict,
+      });
+    }
+    
+    // Create the lead using admin method
+    const lead = await storage.createLeadFromAdmin({
+      customerId: customer.id,
+      description: data.description,
+      priority: data.priority,
+      source: data.source,
+      providerId: data.providerId,
+    });
+    
+    // Log activity
+    await storage.createLeadActivity({
+      leadId: lead.id,
+      userId,
+      activityType: "lead_created",
+      notes: `Lead created by admin for ${data.customerName} (${data.customerPhone})`,
+    });
+    
+    // Notify provider if assigned
+    if (data.providerId) {
+      const provider = await storage.getProvider(data.providerId);
+      if (provider?.userId) {
+        const { sendPushNotification } = await import("./services/pushNotification");
+        sendPushNotification(provider.userId, {
+          title: "New Lead Assigned",
+          body: data.description.slice(0, 100) || "A new lead has been assigned to you",
+          tag: "new-lead",
+          url: "/provider/leads",
+          data: { type: "lead", leadId: lead.id },
+        }).catch(err => console.error("[Push] Provider lead notification failed:", err));
+      }
+    }
+    
+    res.status(201).json(lead);
+  });
+
   // Lead Activities
   app.get("/api/leads/:id/activities", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);

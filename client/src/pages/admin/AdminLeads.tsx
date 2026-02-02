@@ -21,9 +21,24 @@ import { useToast } from "@/hooks/use-toast";
 import { 
   Clock, UserPlus, Loader2, Phone, MapPin, User, Store, Search, Filter, 
   CheckCircle, XCircle, AlertCircle, RefreshCw, Calendar, FileText, 
-  DollarSign, Star, MessageSquare, Eye, AlertTriangle, Briefcase
+  DollarSign, Star, MessageSquare, Eye, AlertTriangle, Briefcase, Plus
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import type { Lead, Provider } from "@shared/schema";
 
@@ -61,6 +76,18 @@ export default function AdminLeads() {
   const [reassignReason, setReassignReason] = useState("");
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState<LeadWithDetails | null>(null);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [createProviderPopoverOpen, setCreateProviderPopoverOpen] = useState(false);
+  const [createProviderSearch, setCreateProviderSearch] = useState("");
+  const [createFormData, setCreateFormData] = useState({
+    customerName: "",
+    customerPhone: "",
+    customerCity: "",
+    customerDistrict: "",
+    description: "",
+    priority: "normal",
+    providerId: "",
+  });
 
   const { data: leads, isLoading: leadsLoading } = useQuery<LeadWithDetails[]>({
     queryKey: ["/api/admin/leads/detailed"],
@@ -69,7 +96,30 @@ export default function AdminLeads() {
   const { data: providersResponse } = useQuery<{ data: Provider[]; total: number }>({
     queryKey: ["/api/providers"],
   });
-  const providers = providersResponse?.data;
+  const providers = providersResponse?.data || [];
+
+  const { data: allProvidersResponse } = useQuery<{ data: Provider[]; total: number }>({
+    queryKey: ["/api/admin/partners", "all"],
+    queryFn: async () => {
+      const response = await fetch("/api/admin/partners?limit=1000", { credentials: "include" });
+      if (!response.ok) throw new Error("Failed to fetch partners");
+      return response.json();
+    },
+  });
+  const allProviders = allProvidersResponse?.data || [];
+
+  const filteredCreateProviders = useMemo(() => {
+    if (!createProviderSearch) return allProviders;
+    const search = createProviderSearch.toLowerCase();
+    return allProviders.filter((p: Provider) => 
+      p.shopName?.toLowerCase().includes(search) ||
+      p.ownerName?.toLowerCase().includes(search) ||
+      p.shopContact?.includes(search) ||
+      p.shopCity?.toLowerCase().includes(search)
+    );
+  }, [allProviders, createProviderSearch]);
+
+  const selectedCreateProvider = allProviders.find((p: Provider) => String(p.id) === createFormData.providerId);
 
   const { data: activities } = useQuery<LeadActivity[]>({
     queryKey: [`/api/leads/${selectedLead?.id}/activities`],
@@ -122,6 +172,47 @@ export default function AdminLeads() {
       toast({ variant: "destructive", title: "Failed to reassign lead" });
     },
   });
+
+  const createLeadMutation = useMutation({
+    mutationFn: async (data: typeof createFormData) => {
+      return apiRequest("POST", "/api/admin/leads", {
+        customerName: data.customerName,
+        customerPhone: data.customerPhone,
+        customerCity: data.customerCity || undefined,
+        customerDistrict: data.customerDistrict || undefined,
+        description: data.description,
+        priority: data.priority,
+        source: "manual",
+        providerId: data.providerId ? parseInt(data.providerId) : undefined,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/leads/detailed"] });
+      toast({ title: "Lead created successfully" });
+      setCreateDialogOpen(false);
+      setCreateFormData({
+        customerName: "",
+        customerPhone: "",
+        customerCity: "",
+        customerDistrict: "",
+        description: "",
+        priority: "normal",
+        providerId: "",
+      });
+      setCreateProviderSearch("");
+    },
+    onError: (error: any) => {
+      toast({ variant: "destructive", title: "Failed to create lead", description: error?.message || "Please try again" });
+    },
+  });
+
+  const handleCreateLead = () => {
+    if (!createFormData.customerName.trim() || !createFormData.customerPhone.trim() || !createFormData.description.trim()) {
+      toast({ variant: "destructive", description: "Please fill in all required fields" });
+      return;
+    }
+    createLeadMutation.mutate(createFormData);
+  };
 
   const openReassignDialog = (lead: LeadWithDetails) => {
     setReassignLead(lead);
@@ -232,9 +323,15 @@ export default function AdminLeads() {
   return (
     <AppShell>
       <div className="p-4 md:p-6 space-y-4 md:space-y-6">
-        <div>
-          <h1 className="text-xl md:text-2xl font-bold" data-testid="text-page-title">Leads Management</h1>
-          <p className="text-muted-foreground text-sm md:text-base">View, assign, and track all customer leads</p>
+        <div className="flex flex-col sm:flex-row justify-between gap-4">
+          <div>
+            <h1 className="text-xl md:text-2xl font-bold" data-testid="text-page-title">Leads Management</h1>
+            <p className="text-muted-foreground text-sm md:text-base">View, assign, and track all customer leads</p>
+          </div>
+          <Button onClick={() => setCreateDialogOpen(true)} data-testid="button-create-lead">
+            <Plus className="w-4 h-4 mr-2" />
+            Create Lead
+          </Button>
         </div>
 
         <div className="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
@@ -823,6 +920,186 @@ export default function AdminLeads() {
                 <RefreshCw className="w-4 h-4 mr-2" />
               )}
               Reassign Lead
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Create New Lead</DialogTitle>
+            <DialogDescription>
+              Add a new lead manually with customer details.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="customerName">Customer Name *</Label>
+                <Input
+                  id="customerName"
+                  placeholder="Enter customer name"
+                  value={createFormData.customerName}
+                  onChange={(e) => setCreateFormData({ ...createFormData, customerName: e.target.value })}
+                  data-testid="input-customer-name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="customerPhone">Phone Number *</Label>
+                <Input
+                  id="customerPhone"
+                  placeholder="Enter phone number"
+                  value={createFormData.customerPhone}
+                  onChange={(e) => setCreateFormData({ ...createFormData, customerPhone: e.target.value })}
+                  data-testid="input-customer-phone"
+                />
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="customerDistrict">District</Label>
+                <Input
+                  id="customerDistrict"
+                  placeholder="Enter district"
+                  value={createFormData.customerDistrict}
+                  onChange={(e) => setCreateFormData({ ...createFormData, customerDistrict: e.target.value })}
+                  data-testid="input-customer-district"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="customerCity">City</Label>
+                <Input
+                  id="customerCity"
+                  placeholder="Enter city"
+                  value={createFormData.customerCity}
+                  onChange={(e) => setCreateFormData({ ...createFormData, customerCity: e.target.value })}
+                  data-testid="input-customer-city"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="description">Service Description *</Label>
+              <Textarea
+                id="description"
+                placeholder="Describe the CCTV service requirement..."
+                value={createFormData.description}
+                onChange={(e) => setCreateFormData({ ...createFormData, description: e.target.value })}
+                rows={3}
+                data-testid="textarea-description"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Priority</Label>
+                <Select
+                  value={createFormData.priority}
+                  onValueChange={(value) => setCreateFormData({ ...createFormData, priority: value })}
+                >
+                  <SelectTrigger data-testid="select-priority">
+                    <SelectValue placeholder="Select priority" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="urgent">Urgent</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="normal">Normal</SelectItem>
+                    <SelectItem value="low">Low</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Assign to Partner (Optional)</Label>
+                <Popover open={createProviderPopoverOpen} onOpenChange={setCreateProviderPopoverOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={createProviderPopoverOpen}
+                      className="w-full justify-between"
+                      data-testid="select-assign-provider"
+                    >
+                      {selectedCreateProvider
+                        ? selectedCreateProvider.shopName || selectedCreateProvider.ownerName
+                        : "Select partner..."}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-full p-0" align="start">
+                    <Command shouldFilter={false}>
+                      <CommandInput 
+                        placeholder="Search partners..." 
+                        value={createProviderSearch}
+                        onValueChange={setCreateProviderSearch}
+                      />
+                      <CommandList>
+                        <CommandEmpty>No partner found.</CommandEmpty>
+                        <CommandGroup className="max-h-48 overflow-auto">
+                          <CommandItem
+                            value=""
+                            onSelect={() => {
+                              setCreateFormData({ ...createFormData, providerId: "" });
+                              setCreateProviderPopoverOpen(false);
+                              setCreateProviderSearch("");
+                            }}
+                          >
+                            <Check className={cn("mr-2 h-4 w-4", !createFormData.providerId ? "opacity-100" : "opacity-0")} />
+                            <span className="text-muted-foreground">No assignment (New lead)</span>
+                          </CommandItem>
+                          {filteredCreateProviders.slice(0, 50).map((provider: Provider) => (
+                            <CommandItem
+                              key={provider.id}
+                              value={String(provider.id)}
+                              onSelect={() => {
+                                setCreateFormData({ ...createFormData, providerId: String(provider.id) });
+                                setCreateProviderPopoverOpen(false);
+                                setCreateProviderSearch("");
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  createFormData.providerId === String(provider.id) ? "opacity-100" : "opacity-0"
+                                )}
+                              />
+                              <div className="flex flex-col">
+                                <span className="font-medium">{provider.shopName || provider.ownerName || 'Unnamed'}</span>
+                                <span className="text-xs text-muted-foreground">
+                                  {provider.shopContact} {provider.shopCity && `• ${provider.shopCity}`}
+                                </span>
+                              </div>
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setCreateDialogOpen(false)}
+              data-testid="button-cancel-create"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleCreateLead}
+              disabled={createLeadMutation.isPending}
+              data-testid="button-confirm-create"
+            >
+              {createLeadMutation.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Plus className="w-4 h-4 mr-2" />
+              )}
+              Create Lead
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -737,6 +737,25 @@ export class DatabaseStorage implements IStorage {
     return newLead;
   }
 
+  async createLeadFromAdmin(data: {
+    customerId: string;
+    description: string;
+    priority: string;
+    source: string;
+    providerId?: number;
+  }): Promise<Lead> {
+    const [newLead] = await db.insert(leads).values({
+      customerId: data.customerId,
+      description: data.description,
+      priority: data.priority,
+      source: data.source,
+      status: data.providerId ? "assigned" : "new",
+      providerId: data.providerId,
+      assignedAt: data.providerId ? new Date() : undefined,
+    }).returning();
+    return newLead;
+  }
+
   async getLeadsWithDetails(): Promise<(Lead & { customerName?: string; customerPhone?: string; customerCity?: string; customerDistrict?: string; providerName?: string; providerPhone?: string })[]> {
     const allLeads = await db.select().from(leads).orderBy(desc(leads.createdAt));
     
