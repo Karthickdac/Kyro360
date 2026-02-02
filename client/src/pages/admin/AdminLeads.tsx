@@ -80,6 +80,8 @@ export default function AdminLeads() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [createProviderPopoverOpen, setCreateProviderPopoverOpen] = useState(false);
   const [createProviderSearch, setCreateProviderSearch] = useState("");
+  const [customerSearching, setCustomerSearching] = useState(false);
+  const [foundCustomer, setFoundCustomer] = useState<{ id: string; name: string; phone: string; city?: string; district?: string } | null>(null);
   const [createFormData, setCreateFormData] = useState({
     customerName: "",
     customerPhone: "",
@@ -121,6 +123,46 @@ export default function AdminLeads() {
   }, [allProviders, createProviderSearch]);
 
   const selectedCreateProvider = allProviders.find((p: Provider) => String(p.id) === createFormData.providerId);
+
+  const searchCustomerByPhone = async (phone: string) => {
+    if (!phone || phone.length < 10) {
+      toast({ title: "Please enter a valid phone number", variant: "destructive" });
+      return;
+    }
+    setCustomerSearching(true);
+    try {
+      const response = await fetch(`/api/admin/customers?search=${encodeURIComponent(phone)}&limit=10`, {
+        credentials: "include"
+      });
+      if (!response.ok) throw new Error("Search failed");
+      const result = await response.json();
+      const customers = result.data || [];
+      const matchedCustomer = customers.find((c: any) => c.phone === phone);
+      if (matchedCustomer) {
+        setFoundCustomer({
+          id: matchedCustomer.id,
+          name: matchedCustomer.name || "",
+          phone: matchedCustomer.phone,
+          city: matchedCustomer.city,
+          district: matchedCustomer.district,
+        });
+        setCreateFormData(prev => ({
+          ...prev,
+          customerName: matchedCustomer.name || "",
+          customerCity: matchedCustomer.city || "",
+          customerDistrict: matchedCustomer.district || "",
+        }));
+        toast({ title: "Customer found", description: `${matchedCustomer.name} - ${matchedCustomer.phone}` });
+      } else {
+        setFoundCustomer(null);
+        toast({ title: "No customer found", description: "A new customer will be created" });
+      }
+    } catch (error) {
+      toast({ title: "Search failed", variant: "destructive" });
+    } finally {
+      setCustomerSearching(false);
+    }
+  };
 
   const { data: activities } = useQuery<LeadActivity[]>({
     queryKey: [`/api/leads/${selectedLead?.id}/activities`],
@@ -201,6 +243,7 @@ export default function AdminLeads() {
         providerId: "",
       });
       setCreateProviderSearch("");
+      setFoundCustomer(null);
     },
     onError: (error: any) => {
       toast({ variant: "destructive", title: "Failed to create lead", description: error?.message || "Please try again" });
@@ -948,13 +991,35 @@ export default function AdminLeads() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="customerPhone">Phone Number *</Label>
-                <Input
-                  id="customerPhone"
-                  placeholder="Enter phone number"
-                  value={createFormData.customerPhone}
-                  onChange={(e) => setCreateFormData({ ...createFormData, customerPhone: e.target.value })}
-                  data-testid="input-customer-phone"
-                />
+                <div className="flex gap-2">
+                  <Input
+                    id="customerPhone"
+                    placeholder="Enter phone number"
+                    value={createFormData.customerPhone}
+                    onChange={(e) => {
+                      setCreateFormData({ ...createFormData, customerPhone: e.target.value });
+                      if (foundCustomer && e.target.value !== foundCustomer.phone) {
+                        setFoundCustomer(null);
+                      }
+                    }}
+                    data-testid="input-customer-phone"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => searchCustomerByPhone(createFormData.customerPhone)}
+                    disabled={customerSearching || !createFormData.customerPhone}
+                    data-testid="button-search-customer"
+                  >
+                    {customerSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                  </Button>
+                </div>
+                {foundCustomer && (
+                  <p className="text-sm text-green-600 flex items-center gap-1">
+                    <CheckCircle className="h-3 w-3" />
+                    Found: {foundCustomer.name}
+                  </p>
+                )}
               </div>
             </div>
             
