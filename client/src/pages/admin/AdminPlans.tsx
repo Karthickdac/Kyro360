@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,11 +23,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Plus, Pencil, Trash2, CreditCard, Loader2, Users, Calendar, MessageSquare, Target } from "lucide-react";
+import { Plus, Pencil, Trash2, CreditCard, Loader2, Users, Calendar, MessageSquare, Target, Check, ChevronsUpDown, Search } from "lucide-react";
 import type { SubscriptionPlan, PartnerSubscription, Provider } from "@shared/schema";
 import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 interface PartnerSubscriptionWithDetails extends PartnerSubscription {
   plan: SubscriptionPlan;
@@ -54,6 +68,8 @@ export default function AdminPlans() {
     planId: "",
     paymentReference: "",
   });
+  const [partnerPopoverOpen, setPartnerPopoverOpen] = useState(false);
+  const [partnerSearch, setPartnerSearch] = useState("");
 
   const { data: plans, isLoading } = useQuery<SubscriptionPlan[]>({
     queryKey: ["/api/admin/subscription-plans"],
@@ -64,9 +80,26 @@ export default function AdminPlans() {
   });
 
   const { data: providersResponse } = useQuery<{ data: Provider[]; total: number }>({
-    queryKey: ["/api/admin/partners"],
+    queryKey: ["/api/admin/partners", "all"],
+    queryFn: async () => {
+      const response = await fetch("/api/admin/partners?limit=1000", { credentials: "include" });
+      if (!response.ok) throw new Error("Failed to fetch partners");
+      return response.json();
+    },
   });
-  const providers = providersResponse?.data;
+  const providers = providersResponse?.data || [];
+
+  const filteredProviders = useMemo(() => {
+    if (!partnerSearch) return providers;
+    const search = partnerSearch.toLowerCase();
+    return providers.filter((p: Provider) => 
+      p.shopName?.toLowerCase().includes(search) ||
+      p.ownerName?.toLowerCase().includes(search) ||
+      p.shopContact?.includes(search)
+    );
+  }, [providers, partnerSearch]);
+
+  const selectedPartner = providers.find((p: Provider) => String(p.id) === assignData.providerId);
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
@@ -515,22 +548,68 @@ export default function AdminPlans() {
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Select Partner</Label>
-                <Select
-                  value={assignData.providerId}
-                  onValueChange={(value) => setAssignData({ ...assignData, providerId: value })}
-                >
-                  <SelectTrigger data-testid="select-provider">
-                    <SelectValue placeholder="Choose a partner..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {providers?.map((provider) => (
-                      <SelectItem key={provider.id} value={String(provider.id)}>
-                        {provider.shopName || provider.ownerName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label>Select Partner ({providers.length} total)</Label>
+                <Popover open={partnerPopoverOpen} onOpenChange={setPartnerPopoverOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={partnerPopoverOpen}
+                      className="w-full justify-between"
+                      data-testid="select-provider"
+                    >
+                      {selectedPartner
+                        ? `${selectedPartner.shopName || selectedPartner.ownerName} - ${selectedPartner.shopContact || ''}`
+                        : "Search partner by name or phone..."}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-full p-0" align="start">
+                    <Command shouldFilter={false}>
+                      <CommandInput 
+                        placeholder="Type to search partners..." 
+                        value={partnerSearch}
+                        onValueChange={setPartnerSearch}
+                        data-testid="input-partner-search"
+                      />
+                      <CommandList>
+                        <CommandEmpty>No partner found.</CommandEmpty>
+                        <CommandGroup className="max-h-64 overflow-auto">
+                          {filteredProviders.slice(0, 50).map((provider: Provider) => (
+                            <CommandItem
+                              key={provider.id}
+                              value={String(provider.id)}
+                              onSelect={() => {
+                                setAssignData({ ...assignData, providerId: String(provider.id) });
+                                setPartnerPopoverOpen(false);
+                                setPartnerSearch("");
+                              }}
+                              data-testid={`option-provider-${provider.id}`}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  assignData.providerId === String(provider.id) ? "opacity-100" : "opacity-0"
+                                )}
+                              />
+                              <div className="flex flex-col">
+                                <span className="font-medium">{provider.shopName || provider.ownerName || 'Unnamed'}</span>
+                                <span className="text-xs text-muted-foreground">
+                                  {provider.shopContact} {provider.shopCity && `• ${provider.shopCity}`}
+                                </span>
+                              </div>
+                            </CommandItem>
+                          ))}
+                          {filteredProviders.length > 50 && (
+                            <div className="p-2 text-xs text-center text-muted-foreground">
+                              Showing 50 of {filteredProviders.length} results. Type to narrow down.
+                            </div>
+                          )}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
               </div>
               <div className="space-y-2">
                 <Label>Select Plan</Label>
