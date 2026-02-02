@@ -1,4 +1,4 @@
-package com.replit.cctvservices;
+package com.kyro360.app;
 
 import com.getcapacitor.BridgeActivity;
 
