@@ -920,7 +920,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       });
     }
     
-    // Include quotation details for each lead
+    // Include quotation details and customer name for each lead
     const leadsWithQuotations = await Promise.all(leads.map(async (lead) => {
       const quotation = await storage.getQuotationByLeadId(lead.id);
       let quotationDetails: any = null;
@@ -946,7 +946,19 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           })),
         };
       }
-      return { ...lead, quotationDetails };
+      
+      // Get customer name
+      let customerName: string | undefined;
+      let customerPhone: string | undefined;
+      if (lead.customerId) {
+        const customer = await storage.getUser(lead.customerId);
+        if (customer) {
+          customerName = customer.fullName || customer.username || undefined;
+          customerPhone = customer.phoneNumber || undefined;
+        }
+      }
+      
+      return { ...lead, quotationDetails, customerName, customerPhone };
     }));
     
     res.json(leadsWithQuotations);
