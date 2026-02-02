@@ -119,7 +119,7 @@ export default function CityLanding() {
                 <MapPin className="h-5 w-5 text-[hsl(221,83%,60%)]" />
                 <span className="text-[hsl(221,83%,60%)] font-medium">{cityInfo.name}, Tamil Nadu</span>
               </div>
-              <h1 className="text-3xl md:text-5xl font-bold mb-6">
+              <h1 className="text-3xl md:text-5xl font-bold mb-6 text-white">
                 CCTV Installation & Maintenance in{" "}
                 <span className="bg-gradient-to-r from-[hsl(221,83%,60%)] to-[hsl(45,100%,60%)] bg-clip-text text-transparent">{cityInfo.name}</span>
               </h1>
