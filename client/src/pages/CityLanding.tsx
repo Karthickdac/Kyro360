@@ -107,13 +107,21 @@ export default function CityLanding() {
         <section className="bg-[#0f1c3f] text-white py-16 md:py-24">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
+              {/* Brand Logo */}
+              <div className="mb-6">
+                <span className="text-4xl font-extrabold tracking-wide">
+                  <span className="text-white">KY</span>
+                  <span className="text-[#e31837]">RO</span>
+                  <span className="text-white"> 360</span>
+                </span>
+              </div>
               <div className="flex items-center justify-center gap-2 mb-4">
-                <MapPin className="h-5 w-5 text-blue-400" />
-                <span className="text-blue-400 font-medium">{cityInfo.name}, Tamil Nadu</span>
+                <MapPin className="h-5 w-5 text-[hsl(221,83%,60%)]" />
+                <span className="text-[hsl(221,83%,60%)] font-medium">{cityInfo.name}, Tamil Nadu</span>
               </div>
               <h1 className="text-3xl md:text-5xl font-bold mb-6">
                 CCTV Installation & Maintenance in{" "}
-                <span className="text-blue-400">{cityInfo.name}</span>
+                <span className="bg-gradient-to-r from-[hsl(221,83%,60%)] to-[hsl(45,100%,60%)] bg-clip-text text-transparent">{cityInfo.name}</span>
               </h1>
               <p className="text-lg md:text-xl text-gray-300 mb-8">
                 Connect with verified CCTV professionals in {cityInfo.description}. 
@@ -149,7 +157,7 @@ export default function CityLanding() {
             <div className="grid md:grid-cols-3 gap-6">
               <Card data-testid="card-service-installation">
                 <CardContent className="p-6 text-center">
-                  <Camera className="h-12 w-12 mx-auto mb-4 text-primary" />
+                  <Camera className="h-12 w-12 mx-auto mb-4 text-[hsl(221,83%,60%)]" />
                   <h3 className="text-xl font-semibold mb-2" data-testid="text-service-installation-title">CCTV Installation</h3>
                   <p className="text-muted-foreground" data-testid="text-service-installation-desc">
                     Professional installation of IP cameras, dome cameras, PTZ cameras, 
@@ -159,7 +167,7 @@ export default function CityLanding() {
               </Card>
               <Card data-testid="card-service-maintenance">
                 <CardContent className="p-6 text-center">
-                  <Wrench className="h-12 w-12 mx-auto mb-4 text-primary" />
+                  <Wrench className="h-12 w-12 mx-auto mb-4 text-[hsl(221,83%,60%)]" />
                   <h3 className="text-xl font-semibold mb-2" data-testid="text-service-maintenance-title">Maintenance & Repair</h3>
                   <p className="text-muted-foreground" data-testid="text-service-maintenance-desc">
                     Regular maintenance, camera repositioning, cable management, 
@@ -169,7 +177,7 @@ export default function CityLanding() {
               </Card>
               <Card data-testid="card-service-nvr">
                 <CardContent className="p-6 text-center">
-                  <Shield className="h-12 w-12 mx-auto mb-4 text-primary" />
+                  <Shield className="h-12 w-12 mx-auto mb-4 text-[hsl(221,83%,60%)]" />
                   <h3 className="text-xl font-semibold mb-2" data-testid="text-service-nvr-title">NVR/DVR Support</h3>
                   <p className="text-muted-foreground" data-testid="text-service-nvr-desc">
                     Network Video Recorder setup, configuration, storage expansion, 
@@ -194,7 +202,7 @@ export default function CityLanding() {
                   className="bg-background px-4 py-2 rounded-full border flex items-center gap-2"
                   data-testid={`district-badge-${i}`}
                 >
-                  <CheckCircle className="h-4 w-4 text-green-600" />
+                  <CheckCircle className="h-4 w-4 text-[hsl(221,83%,60%)]" />
                   <span data-testid={`text-district-${i}`}>{district}</span>
                 </div>
               ))}
@@ -216,7 +224,7 @@ export default function CityLanding() {
                 { icon: CheckCircle, title: "Warranty Support", desc: "Post-installation support and warranty claims" }
               ].map((item, i) => (
                 <div key={i} className="text-center" data-testid={`feature-item-${i}`}>
-                  <item.icon className="h-10 w-10 mx-auto mb-3 text-primary" />
+                  <item.icon className="h-10 w-10 mx-auto mb-3 text-[hsl(221,83%,60%)]" />
                   <h3 className="font-semibold mb-1" data-testid={`text-feature-title-${i}`}>{item.title}</h3>
                   <p className="text-sm text-muted-foreground" data-testid={`text-feature-desc-${i}`}>{item.desc}</p>
                 </div>
