@@ -495,24 +495,45 @@ export default function AdminCustomers() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="city">City</Label>
-                  <Input
-                    id="city"
-                    data-testid="input-customer-city"
-                    value={form.city}
-                    onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    placeholder="City"
-                  />
+                  <Label>District</Label>
+                  <Select
+                    value={form.district}
+                    onValueChange={(value) => setForm({ 
+                      ...form, 
+                      district: value,
+                      city: "" 
+                    })}
+                  >
+                    <SelectTrigger data-testid="select-form-district">
+                      <SelectValue placeholder="Select district" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {districtsList.map((d) => (
+                        <SelectItem key={d} value={d}>
+                          {d}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="district">District</Label>
-                  <Input
-                    id="district"
-                    data-testid="input-customer-district"
-                    value={form.district}
-                    onChange={(e) => setForm({ ...form, district: e.target.value })}
-                    placeholder="District"
-                  />
+                  <Label>City</Label>
+                  <Select
+                    value={form.city}
+                    onValueChange={(value) => setForm({ ...form, city: value })}
+                    disabled={!form.district}
+                  >
+                    <SelectTrigger data-testid="select-form-city">
+                      <SelectValue placeholder={form.district ? "Select city" : "Select district first"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {getCitiesForDistrict(form.district).map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
               <div className="grid gap-2">
