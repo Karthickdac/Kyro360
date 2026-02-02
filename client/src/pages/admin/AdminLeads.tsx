@@ -41,6 +41,7 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import type { Lead, Provider } from "@shared/schema";
+import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
 interface LeadWithDetails extends Lead {
   customerName?: string;
@@ -959,24 +960,45 @@ export default function AdminLeads() {
             
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="customerDistrict">District</Label>
-                <Input
-                  id="customerDistrict"
-                  placeholder="Enter district"
+                <Label>District</Label>
+                <Select
                   value={createFormData.customerDistrict}
-                  onChange={(e) => setCreateFormData({ ...createFormData, customerDistrict: e.target.value })}
-                  data-testid="input-customer-district"
-                />
+                  onValueChange={(value) => setCreateFormData({ 
+                    ...createFormData, 
+                    customerDistrict: value,
+                    customerCity: "" 
+                  })}
+                >
+                  <SelectTrigger data-testid="select-customer-district">
+                    <SelectValue placeholder="Select district" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {districtsList.map((district) => (
+                      <SelectItem key={district} value={district}>
+                        {district}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="customerCity">City</Label>
-                <Input
-                  id="customerCity"
-                  placeholder="Enter city"
+                <Label>City</Label>
+                <Select
                   value={createFormData.customerCity}
-                  onChange={(e) => setCreateFormData({ ...createFormData, customerCity: e.target.value })}
-                  data-testid="input-customer-city"
-                />
+                  onValueChange={(value) => setCreateFormData({ ...createFormData, customerCity: value })}
+                  disabled={!createFormData.customerDistrict}
+                >
+                  <SelectTrigger data-testid="select-customer-city">
+                    <SelectValue placeholder={createFormData.customerDistrict ? "Select city" : "Select district first"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {getCitiesForDistrict(createFormData.customerDistrict).map((city) => (
+                      <SelectItem key={city} value={city}>
+                        {city}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
