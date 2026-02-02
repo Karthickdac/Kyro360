@@ -28,6 +28,32 @@ import { useState } from "react";
 import type { Lead } from "@shared/schema";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
+interface QuotationItemDetails {
+  description: string;
+  quantity: number;
+  unit?: string;
+  unitPrice: string;
+  amount: string;
+}
+
+interface QuotationDetails {
+  id: number;
+  quotationNumber: string;
+  subtotal: string;
+  taxAmount: string;
+  discountAmount?: string;
+  totalAmount: string;
+  taxRate: string;
+  notes?: string;
+  status: string;
+  createdAt: string;
+  items: QuotationItemDetails[];
+}
+
+type LeadWithQuotation = Lead & {
+  quotationDetails?: QuotationDetails | null;
+};
+
 interface LeadActivity {
   id: number;
   leadId: number;
@@ -43,7 +69,7 @@ interface LeadActivity {
 
 export default function ProviderLeads() {
   const { toast } = useToast();
-  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+  const [selectedLead, setSelectedLead] = useState<LeadWithQuotation | null>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const [actionDialogOpen, setActionDialogOpen] = useState(false);
   const [actionType, setActionType] = useState<string>("");
@@ -540,23 +566,70 @@ export default function ProviderLeads() {
                   </CardContent>
                 </Card>
 
-                {(selectedLead.quotationAmount || selectedLead.paymentAmount) && (
+                {(selectedLead.quotationAmount || selectedLead.quotationDetails || selectedLead.paymentAmount) && (
                   <Card>
                     <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-medium">Financial Details</CardTitle>
+                      <CardTitle className="text-sm font-medium flex items-center gap-2">
+                        Financial Details
+                        {selectedLead.quotationDetails && (
+                          <span className="text-xs text-muted-foreground font-normal">
+                            Quotation #{selectedLead.quotationDetails.quotationNumber}
+                          </span>
+                        )}
+                      </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-2 text-sm">
-                      {selectedLead.quotationAmount && (
-                        <div><span className="text-muted-foreground">Quotation:</span> ₹{Number(selectedLead.quotationAmount).toLocaleString()}</div>
-                      )}
-                      {selectedLead.quotationNotes && (
-                        <div><span className="text-muted-foreground">Quote Notes:</span> {selectedLead.quotationNotes}</div>
+                    <CardContent className="space-y-3 text-sm">
+                      {selectedLead.quotationDetails ? (
+                        <>
+                          <div className="space-y-1">
+                            {selectedLead.quotationDetails.items.map((item, idx) => (
+                              <div key={idx} className="flex justify-between gap-2 py-1 border-b last:border-0">
+                                <div className="flex-1">
+                                  <p className="text-sm">{item.description}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {item.quantity} {item.unit || 'unit'} × ₹{Number(item.unitPrice).toLocaleString()}
+                                  </p>
+                                </div>
+                                <p className="font-medium">₹{Number(item.amount).toLocaleString()}</p>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="pt-2 border-t space-y-1">
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Subtotal</span>
+                              <span>₹{Number(selectedLead.quotationDetails.subtotal).toLocaleString()}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">GST ({selectedLead.quotationDetails.taxRate}%)</span>
+                              <span>₹{Number(selectedLead.quotationDetails.taxAmount).toLocaleString()}</span>
+                            </div>
+                            {selectedLead.quotationDetails.discountAmount && Number(selectedLead.quotationDetails.discountAmount) > 0 && (
+                              <div className="flex justify-between text-green-600">
+                                <span>Discount</span>
+                                <span>-₹{Number(selectedLead.quotationDetails.discountAmount).toLocaleString()}</span>
+                              </div>
+                            )}
+                            <div className="flex justify-between font-semibold text-base pt-1 border-t">
+                              <span>Total</span>
+                              <span>₹{Number(selectedLead.quotationDetails.totalAmount).toLocaleString()}</span>
+                            </div>
+                          </div>
+                        </>
+                      ) : selectedLead.quotationAmount && (
+                        <>
+                          <div><span className="text-muted-foreground">Quotation:</span> ₹{Number(selectedLead.quotationAmount).toLocaleString()}</div>
+                          {selectedLead.quotationNotes && (
+                            <div><span className="text-muted-foreground">Quote Notes:</span> {selectedLead.quotationNotes}</div>
+                          )}
+                        </>
                       )}
                       {selectedLead.paymentAmount && (
-                        <div><span className="text-muted-foreground">Payment:</span> ₹{Number(selectedLead.paymentAmount).toLocaleString()}</div>
-                      )}
-                      {selectedLead.paymentMethod && (
-                        <div><span className="text-muted-foreground">Payment Method:</span> {selectedLead.paymentMethod}</div>
+                        <div className="pt-2 border-t">
+                          <div><span className="text-muted-foreground">Payment Collected:</span> ₹{Number(selectedLead.paymentAmount).toLocaleString()}</div>
+                          {selectedLead.paymentMethod && (
+                            <div><span className="text-muted-foreground">Payment Method:</span> {selectedLead.paymentMethod}</div>
+                          )}
+                        </div>
                       )}
                     </CardContent>
                   </Card>

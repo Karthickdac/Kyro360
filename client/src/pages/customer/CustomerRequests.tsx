@@ -13,10 +13,35 @@ import { useState } from "react";
 import { format } from "date-fns";
 import type { Lead } from "@shared/schema";
 
+interface QuotationItemDetails {
+  description: string;
+  quantity: number;
+  unit?: string;
+  unitPrice: string;
+  amount: string;
+}
+
+interface QuotationDetails {
+  id: number;
+  quotationNumber: string;
+  subtotal: string;
+  taxAmount: string;
+  discountAmount?: string;
+  totalAmount: string;
+  taxRate: string;
+  notes?: string;
+  termsAndConditions?: string;
+  validUntil?: string;
+  status: string;
+  createdAt: string;
+  items: QuotationItemDetails[];
+}
+
 type LeadWithProvider = Lead & { 
   providerName?: string | null; 
   providerPhone?: string | null;
   providerNotes?: string[];
+  quotationDetails?: QuotationDetails | null;
 };
 
 export default function CustomerRequests() {
@@ -261,16 +286,71 @@ export default function CustomerRequests() {
                   </div>
                 )}
 
-                {selectedLead.quotationAmount && (
+                {(selectedLead.quotationAmount || selectedLead.quotationDetails) && (
                   <div className="border rounded-md p-3 space-y-3">
                     <h4 className="font-medium flex items-center gap-2">
                       <IndianRupee className="w-4 h-4" />
                       Quotation
+                      {selectedLead.quotationDetails && (
+                        <span className="text-xs text-muted-foreground ml-2">
+                          #{selectedLead.quotationDetails.quotationNumber}
+                        </span>
+                      )}
                     </h4>
-                    <p className="text-lg font-semibold">₹{Number(selectedLead.quotationAmount).toLocaleString()}</p>
-                    {selectedLead.quotationNotes && (
-                      <p className="text-sm text-muted-foreground">{selectedLead.quotationNotes}</p>
+                    
+                    {selectedLead.quotationDetails ? (
+                      <>
+                        <div className="space-y-2 text-sm">
+                          {selectedLead.quotationDetails.items.map((item, idx) => (
+                            <div key={idx} className="flex justify-between gap-2 py-1 border-b last:border-0">
+                              <div className="flex-1">
+                                <p>{item.description}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {item.quantity} {item.unit || 'unit'} × ₹{Number(item.unitPrice).toLocaleString()}
+                                </p>
+                              </div>
+                              <p className="font-medium">₹{Number(item.amount).toLocaleString()}</p>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="pt-2 border-t space-y-1 text-sm">
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Subtotal</span>
+                            <span>₹{Number(selectedLead.quotationDetails.subtotal).toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">GST ({selectedLead.quotationDetails.taxRate}%)</span>
+                            <span>₹{Number(selectedLead.quotationDetails.taxAmount).toLocaleString()}</span>
+                          </div>
+                          {selectedLead.quotationDetails.discountAmount && Number(selectedLead.quotationDetails.discountAmount) > 0 && (
+                            <div className="flex justify-between text-green-600">
+                              <span>Discount</span>
+                              <span>-₹{Number(selectedLead.quotationDetails.discountAmount).toLocaleString()}</span>
+                            </div>
+                          )}
+                          <div className="flex justify-between font-semibold text-base pt-1 border-t">
+                            <span>Total</span>
+                            <span>₹{Number(selectedLead.quotationDetails.totalAmount).toLocaleString()}</span>
+                          </div>
+                        </div>
+                        {selectedLead.quotationDetails.notes && (
+                          <p className="text-sm text-muted-foreground">{selectedLead.quotationDetails.notes}</p>
+                        )}
+                        {selectedLead.quotationDetails.validUntil && (
+                          <p className="text-xs text-muted-foreground">
+                            Valid until: {format(new Date(selectedLead.quotationDetails.validUntil), "PP")}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-lg font-semibold">₹{Number(selectedLead.quotationAmount).toLocaleString()}</p>
+                        {selectedLead.quotationNotes && (
+                          <p className="text-sm text-muted-foreground">{selectedLead.quotationNotes}</p>
+                        )}
+                      </>
                     )}
+                    
                     {selectedLead.quotationSentAt && (
                       <p className="text-xs text-muted-foreground">
                         Sent: {format(new Date(selectedLead.quotationSentAt), "PPp")}

@@ -181,6 +181,8 @@ export interface IStorage {
   // Quotations
   getQuotationsByProvider(providerId: number): Promise<(Quotation & { items: QuotationItem[]; providerName: string })[]>;
   getQuotation(id: number): Promise<(Quotation & { items: QuotationItem[]; providerName: string }) | undefined>;
+  getQuotationByLeadId(leadId: number): Promise<Quotation | undefined>;
+  getQuotationItems(quotationId: number): Promise<QuotationItem[]>;
   createQuotation(quotation: InsertQuotation, items: InsertQuotationItem[]): Promise<Quotation & { items: QuotationItem[] }>;
   updateQuotation(id: number, updates: Partial<Quotation>, items?: InsertQuotationItem[]): Promise<Quotation & { items: QuotationItem[] }>;
   deleteQuotation(id: number): Promise<void>;
@@ -1862,6 +1864,15 @@ export class DatabaseStorage implements IStorage {
       items,
       providerName: result.providerName || "Unknown",
     };
+  }
+
+  async getQuotationByLeadId(leadId: number): Promise<Quotation | undefined> {
+    const [result] = await db.select().from(quotations).where(eq(quotations.leadId, leadId)).limit(1);
+    return result;
+  }
+
+  async getQuotationItems(quotationId: number): Promise<QuotationItem[]> {
+    return await db.select().from(quotationItems).where(eq(quotationItems.quotationId, quotationId)).orderBy(quotationItems.sortOrder);
   }
 
   async createQuotation(quotation: InsertQuotation, items: InsertQuotationItem[]): Promise<Quotation & { items: QuotationItem[] }> {

@@ -830,6 +830,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       let providerName: string | null = null;
       let providerPhone: string | null = null;
       let providerNotes: string[] = [];
+      let quotationDetails: any = null;
       
       if (lead.providerId) {
         const provider = await storage.getProvider(lead.providerId);
@@ -847,7 +848,34 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           .slice(0, 5); // Limit to recent 5 notes
       }
       
-      return { ...lead, providerName, providerPhone, providerNotes };
+      // Get detailed quotation if exists
+      const quotation = await storage.getQuotationByLeadId(lead.id);
+      if (quotation) {
+        const items = await storage.getQuotationItems(quotation.id);
+        quotationDetails = {
+          id: quotation.id,
+          quotationNumber: quotation.quotationNumber,
+          subtotal: quotation.subtotal,
+          taxAmount: quotation.taxAmount,
+          discountAmount: quotation.discountAmount,
+          totalAmount: quotation.totalAmount,
+          taxRate: quotation.taxRate,
+          notes: quotation.notes,
+          termsAndConditions: quotation.termsAndConditions,
+          validUntil: quotation.validUntil,
+          status: quotation.status,
+          createdAt: quotation.createdAt,
+          items: items.map(item => ({
+            description: item.description,
+            quantity: item.quantity,
+            unit: item.unit,
+            unitPrice: item.unitPrice,
+            amount: item.amount,
+          })),
+        };
+      }
+      
+      return { ...lead, providerName, providerPhone, providerNotes, quotationDetails };
     }));
     
     res.json(leadsWithProvider);
@@ -892,7 +920,36 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       });
     }
     
-    res.json(leads);
+    // Include quotation details for each lead
+    const leadsWithQuotations = await Promise.all(leads.map(async (lead) => {
+      const quotation = await storage.getQuotationByLeadId(lead.id);
+      let quotationDetails: any = null;
+      if (quotation) {
+        const items = await storage.getQuotationItems(quotation.id);
+        quotationDetails = {
+          id: quotation.id,
+          quotationNumber: quotation.quotationNumber,
+          subtotal: quotation.subtotal,
+          taxAmount: quotation.taxAmount,
+          discountAmount: quotation.discountAmount,
+          totalAmount: quotation.totalAmount,
+          taxRate: quotation.taxRate,
+          notes: quotation.notes,
+          status: quotation.status,
+          createdAt: quotation.createdAt,
+          items: items.map(item => ({
+            description: item.description,
+            quantity: item.quantity,
+            unit: item.unit,
+            unitPrice: item.unitPrice,
+            amount: item.amount,
+          })),
+        };
+      }
+      return { ...lead, quotationDetails };
+    }));
+    
+    res.json(leadsWithQuotations);
   });
 
   app.post("/api/leads", async (req, res) => {
