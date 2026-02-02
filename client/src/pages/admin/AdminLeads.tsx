@@ -137,22 +137,22 @@ export default function AdminLeads() {
       if (!response.ok) throw new Error("Search failed");
       const result = await response.json();
       const customers = result.data || [];
-      const matchedCustomer = customers.find((c: any) => c.phone === phone);
+      const matchedCustomer = customers.find((c: any) => c.phoneNumber === phone);
       if (matchedCustomer) {
         setFoundCustomer({
           id: matchedCustomer.id,
-          name: matchedCustomer.name || "",
-          phone: matchedCustomer.phone,
+          name: matchedCustomer.fullName || "",
+          phone: matchedCustomer.phoneNumber,
           city: matchedCustomer.city,
           district: matchedCustomer.district,
         });
         setCreateFormData(prev => ({
           ...prev,
-          customerName: matchedCustomer.name || "",
+          customerName: matchedCustomer.fullName || "",
           customerCity: matchedCustomer.city || "",
           customerDistrict: matchedCustomer.district || "",
         }));
-        toast({ title: "Customer found", description: `${matchedCustomer.name} - ${matchedCustomer.phone}` });
+        toast({ title: "Customer found", description: `${matchedCustomer.fullName} - ${matchedCustomer.phoneNumber}` });
       } else {
         setFoundCustomer(null);
         toast({ title: "No customer found", description: "A new customer will be created" });
