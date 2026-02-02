@@ -1,0 +1,97 @@
+
+> rest-express@1.0.0 build
+> tsx script/build.ts
+
+building client...
+vite v7.3.0 building client environment for production...
+✓ 3527 modules transformed.
+../dist/public/index.html                              4.05 kB │ gzip:   1.29 kB
+../dist/public/assets/index-BVLcIh25.css              94.57 kB │ gzip:  15.65 kB
+../dist/public/assets/purify.es-Bzr520pe.js           22.45 kB │ gzip:   8.63 kB
+../dist/public/assets/index.es-C3FTG397.js           158.58 kB │ gzip:  52.93 kB
+../dist/public/assets/html2canvas.esm-DXEQVQnt.js    201.04 kB │ gzip:  47.43 kB
+../dist/public/assets/index-B_BSzMXj.js            2,363.97 kB │ gzip: 653.31 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 14.17s
+building server...
+
+  dist/index.cjs  4.7mb ⚠️
+
+⚡ Done in 958ms
+Use --update-env to update environment variables
+[PM2] Applying action reloadProcessId on app [all](ids: [ 0, 1 ])
+[PM2] [kyro360](0) ✓
+[PM2] [kyro360](1) ✓
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360# pm2 logs --line50
+
+  error: unknown option `--line50'
+
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360# pm2 logs
+[TAILING] Tailing last 15 lines for [all] processes (change the value with --lines option)
+/root/.pm2/pm2.log last 15 lines:
+PM2        | 2026-02-02T17:05:33: PM2 log: pid=337483 msg=process killed
+PM2        | 2026-02-02T17:23:15: PM2 log: App [kyro360:0] starting in -cluster mode-
+PM2        | 2026-02-02T17:23:15: PM2 log: App [kyro360:0] online
+PM2        | 2026-02-02T17:23:15: PM2 log: -reload- New worker listening
+PM2        | 2026-02-02T17:23:15: PM2 log: Stopping app:kyro360 id:_old_0
+PM2        | 2026-02-02T17:23:15: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-02-02T17:23:15: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-02-02T17:23:16: PM2 log: pid=337944 msg=process killed
+PM2        | 2026-02-02T17:23:16: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-02-02T17:23:16: PM2 log: App [kyro360:1] online
+PM2        | 2026-02-02T17:23:16: PM2 log: -reload- New worker listening
+PM2        | 2026-02-02T17:23:16: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-02-02T17:23:16: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-02-02T17:23:16: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-02-02T17:23:16: PM2 log: pid=337956 msg=process killed
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-0.log last 15 lines:
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:5023
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | error: column "specifications" does not exist
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+0|kyro360  |     at async PB.getProductsPaginated (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:140912)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:5023
+0|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|kyro360  | error: column "specifications" does not exist
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+0|kyro360  |     at async PB.getProductsPaginated (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:140912)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:5023
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-1.log last 15 lines:
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:5023
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | error: column products.specifications does not exist
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async PB.getCartItems (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:144828)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:23430
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | error: column products.specifications does not exist
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async PB.getCartItems (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:144828)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:350:23430
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-0.log last 15 lines:
+0|kyro360  | neNumber":"8754065957","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":null,"username":"user_8754065957","role":"customer","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"false","referredByProviderId":null,"createdAt":"2026-01-23T02:39:25.603Z","updatedAt":"2026-01-23T02:39:25.603Z"},{"id":"585e3544-72aa-46f7-90ce-6907dd7a51ad","email":null,"phoneNumber":"7010551887","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":null,"username":"user_7010551887","role":"customer","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"false","referredByProviderId":null,"createdAt":"2026-01-23T02:19:13.066Z","updatedAt":"2026-01-23T02:19:13.066Z"},{"id":"216ec322-b067-4e76-bff8-cc77633f22c6","email":null,"phoneNumber":"9751239136","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":null,"username":"user_9751239136","role":"customer","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"false","referredByProviderId":null,"createdAt":"2026-01-29T17:06:48.589Z","updatedAt":"2026-01-29T17:06:48.589Z"},{"id":"b7f38576-00fb-42a6-97b7-121817ec949e","email":null,"phoneNumber":"9566664213","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":null,"username":"user_9566664213","role":"customer","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"false","referredByProviderId":null,"createdAt":"2026-01-23T02:47:57.700Z","updatedAt":"2026-01-23T02:47:57.700Z"}],"total":33}
+0|kyro360  | 2026-02-02T17:23:49: 5:23:49 PM [express] GET /api/auth/user 304 in 5ms :: {"id":"40226fb8-6057-441d-800a-1d05ec0fd064","email":"admin@example.com","phoneNumber":"9999999999","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Admin User","username":"admin","role":"admin","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-01T18:54:53.473Z","updatedAt":"2026-01-01T18:54:53.473Z"}
+0|kyro360  | 2026-02-02T17:23:51: 5:23:51 PM [express] GET /api/notifications/count 304 in 5ms :: {"count":0}
+0|kyro360  | 2026-02-02T17:24:02: 5:24:02 PM [express] POST /api/admin/impersonate 200 in 29ms
+0|kyro360  | 2026-02-02T17:24:03: 5:24:03 PM [express] GET /api/auth/user 304 in 14ms :: {"id":"40226fb8-6057-441d-800a-1d05ec0fd064","email":"admin@example.com","phoneNumber":"9999999999","otp":null,"otpExpiresAt":null,"firstName":null,"lastName":null,"fullName":"Admin User","username":"admin","role":"admin","profileImageUrl":null,"dob":null,"address":null,"district":null,"city":null,"pinCode":null,"isRegistered":"true","referredByProviderId":null,"createdAt":"2026-01-01T18:54:53.473Z","updatedAt":"2026-01-01T18:54:53.473Z"}
+0|kyro360  | 2026-02-02T17:24:03: 5:24:03 PM [express] GET /api/notifications/count 304 in 6ms :: {"count":0}
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-1.log last 15 lines:
+1|kyro360  | hopCity":"Sivakasi","shopPinCode":"626123","shopContact":"9345041480","gstNumber":null,"bio":null,"rating":"0","isAvailable":true,"isVerified":true,"subscriptionActive":false,"requestTypes":["residential","commercial","industry"],"serviceTypes":null},{"id":23,"userId":"3b70f2c6-dc94-453a-9350-693dbed6d9b7","ownerName":null,"shopName":"VELTECH IT SOLUTIONS ","shopAddress":"96/1 RCC COMPLAX SK ROAD AMBUR","shopDistrict":"Tirupattur","shopCity":"Ambur","shopPinCode":"635802","shopContact":"9566669547","gstNumber":null,"bio":null,"rating":"0","isAvailable":true,"isVerified":true,"subscriptionActive":false,"requestTypes":["residential","commercial","industry"],"serviceTypes":null},{"id":25,"userId":"d3e6a4f1-6e0c-4729-a9bc-a5305abf793c","ownerName":"","shopName":"SPYCAM SECURITY SYSTEM","shopAddress":"1st Floor,\nGonar Complex, Elambalur Road,\nPerambalur-621212","shopDistrict":"Perambalur","shopCity":"Perambalur","shopPinCode":"621212","shopContact":"8940508161","gstNumber":null,"bio":null,"rating":"0","isAvailable":true,"isVerified":true,"subscriptionActive":false,"requestTypes":["residential"],"serviceTypes":null}],"total":53}
+1|kyro360  | 2026-02-02T17:24:03: 5:24:03 PM [express] GET /api/admin/me/permissions 304 in 6ms :: {"role":{"id":1,"name":"super_admin","displayName":"Super Admin","description":"Full access to all admin features including role management","permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"},"permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSuperAdmin":true,"isSupportTeamMember":true}
+1|kyro360  | 2026-02-02T17:24:03: 5:24:03 PM [express] GET /api/admin/dashboard-stats 304 in 9ms :: {"totalLeads":7,"newLeads":1,"completedLeads":0,"totalProviders":53,"totalCustomers":33,"totalNvrs":1,"totalSales":60500,"totalOrders":3,"leadsByStatus":[{"status":"new","count":1},{"status":"quotation_sent","count":1},{"status":"quotation_approved","count":1},{"status":"work_completed","count":1},{"status":"closed","count":1},{"status":"site_visit_scheduled","count":1},{"status":"work_in_progress","count":1}],"salesByMonth":[{"month":"2026-01","amount":60500}],"leadsByMonth":[{"month":"2026-01","count":5},{"month":"2026-02","count":2}]}

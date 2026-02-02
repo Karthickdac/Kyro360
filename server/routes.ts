@@ -680,10 +680,18 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     // Login as the target user
     req.login({ claims: { sub: targetUser.id } }, (err) => {
       if (err) return res.status(500).json({ message: "Impersonation failed" });
-      res.json({ 
-        success: true, 
-        user: targetUser,
-        message: `Now logged in as ${targetUser.fullName || targetUser.phoneNumber}`
+      
+      // Explicitly save the session before responding
+      req.session.save((saveErr) => {
+        if (saveErr) {
+          console.error("[Impersonate] Session save error:", saveErr);
+          return res.status(500).json({ message: "Failed to save session" });
+        }
+        res.json({ 
+          success: true, 
+          user: targetUser,
+          message: `Now logged in as ${targetUser.fullName || targetUser.phoneNumber}`
+        });
       });
     });
   });
