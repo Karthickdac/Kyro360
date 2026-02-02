@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /services/
+
+Disallow: /admin/
+Disallow: /provider/
+Disallow: /customer/
+Disallow: /api/
+
+Sitemap: https://www.kyro360.com/sitemap.xml

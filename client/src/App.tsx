@@ -6,9 +6,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { useEffect, lazy, Suspense } from "react";
+import { HelmetProvider } from "react-helmet-async";
 
 import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
+
+const CityLanding = lazy(() => import("@/pages/CityLanding"));
 
 const Home = lazy(() => import("@/pages/Home"));
 
@@ -301,6 +304,11 @@ function Router() {
           <ProtectedRoute component={PaymentFailed} allowedRoles={["customer", "provider"]} />
         </Route>
 
+        {/* SEO Landing Pages for Cities */}
+        <Route path="/services/:city">
+          <CityLanding />
+        </Route>
+
         <Route component={NotFound} />
       </Switch>
     </Suspense>
@@ -309,12 +317,14 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <HelmetProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </HelmetProvider>
   );
 }
 

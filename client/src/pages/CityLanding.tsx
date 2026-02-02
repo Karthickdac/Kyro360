@@ -1,0 +1,267 @@
+import { useParams, useLocation } from "wouter";
+import { SEOHead } from "@/components/SEOHead";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Shield, Camera, Wrench, Phone, MapPin, CheckCircle, Star } from "lucide-react";
+
+const cityData: Record<string, { name: string; districts: string[]; description: string }> = {
+  chennai: {
+    name: "Chennai",
+    districts: ["T. Nagar", "Anna Nagar", "Velachery", "Adyar", "Tambaram", "OMR"],
+    description: "the capital city with over 200+ verified CCTV technicians"
+  },
+  coimbatore: {
+    name: "Coimbatore",
+    districts: ["RS Puram", "Gandhipuram", "Peelamedu", "Saibaba Colony", "Singanallur"],
+    description: "the industrial hub with specialized commercial security solutions"
+  },
+  madurai: {
+    name: "Madurai",
+    districts: ["Anna Nagar", "KK Nagar", "Thirunagar", "Palanganatham", "Goripalayam"],
+    description: "the temple city with heritage-compliant security installations"
+  },
+  tiruchirappalli: {
+    name: "Tiruchirappalli",
+    districts: ["Srirangam", "Thillai Nagar", "Woraiyur", "KK Nagar", "Cantonment"],
+    description: "the rock fortress city with reliable security providers"
+  },
+  salem: {
+    name: "Salem",
+    districts: ["Fairlands", "Hasthampatti", "Shevapet", "Suramangalam", "Alagapuram"],
+    description: "the steel city with industrial-grade security solutions"
+  },
+  tirunelveli: {
+    name: "Tirunelveli",
+    districts: ["Palayamkottai", "Vannarpettai", "Melapalayam", "Junction", "Tirunelveli Town"],
+    description: "the southern hub with comprehensive surveillance coverage"
+  },
+  erode: {
+    name: "Erode",
+    districts: ["Perundurai", "Bhavani", "Gobichettipalayam", "Sathyamangalam", "Erode Town"],
+    description: "the textile city with warehouse security expertise"
+  },
+  vellore: {
+    name: "Vellore",
+    districts: ["Katpadi", "Sathuvachari", "Gandhi Nagar", "Kosapet", "Bagayam"],
+    description: "the fort city with educational institution security specialists"
+  },
+  thanjavur: {
+    name: "Thanjavur",
+    districts: ["Medical College Road", "Karanthai", "Nanjikottai Road", "Railway Station", "Membalam"],
+    description: "the rice bowl with agricultural property surveillance"
+  },
+  tiruppur: {
+    name: "Tiruppur",
+    districts: ["Avinashi Road", "Palladam", "Mangalam Road", "Karumathampatty", "TEKIC"],
+    description: "the knitwear capital with factory security solutions"
+  }
+};
+
+export default function CityLanding() {
+  const { city } = useParams<{ city: string }>();
+  const [, setLocation] = useLocation();
+  
+  const citySlug = city?.replace("cctv-installation-", "") || "";
+  const cityInfo = cityData[citySlug];
+  
+  if (!cityInfo) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">City Not Found</h1>
+          <Button onClick={() => setLocation("/")}>Go Home</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": `Kyro 360 - CCTV Services in ${cityInfo.name}`,
+    "description": `Professional CCTV installation and maintenance services in ${cityInfo.name}, Tamil Nadu`,
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": cityInfo.name,
+      "addressRegion": "Tamil Nadu",
+      "addressCountry": "IN"
+    },
+    "areaServed": cityInfo.districts.map(d => ({
+      "@type": "Place",
+      "name": `${d}, ${cityInfo.name}`
+    }))
+  };
+
+  return (
+    <>
+      <SEOHead
+        title={`CCTV Installation & Maintenance in ${cityInfo.name} | Kyro 360`}
+        description={`Find trusted CCTV installation and maintenance services in ${cityInfo.name}, Tamil Nadu. Professional security camera setup for homes, offices, and commercial properties. Get free quotes today!`}
+        keywords={`CCTV installation ${cityInfo.name}, CCTV maintenance ${cityInfo.name}, security cameras ${cityInfo.name}, NVR setup ${cityInfo.name}, surveillance system ${cityInfo.name}, Tamil Nadu CCTV`}
+        canonical={`https://www.kyro360.com/services/cctv-installation-${citySlug}`}
+        structuredData={structuredData}
+      />
+      
+      <div className="min-h-screen bg-background">
+        {/* Hero Section */}
+        <section className="bg-[#0f1c3f] text-white py-16 md:py-24">
+          <div className="container mx-auto px-4">
+            <div className="max-w-4xl mx-auto text-center">
+              <div className="flex items-center justify-center gap-2 mb-4">
+                <MapPin className="h-5 w-5 text-blue-400" />
+                <span className="text-blue-400 font-medium">{cityInfo.name}, Tamil Nadu</span>
+              </div>
+              <h1 className="text-3xl md:text-5xl font-bold mb-6">
+                CCTV Installation & Maintenance in{" "}
+                <span className="text-blue-400">{cityInfo.name}</span>
+              </h1>
+              <p className="text-lg md:text-xl text-gray-300 mb-8">
+                Connect with verified CCTV professionals in {cityInfo.description}. 
+                Get instant quotes and book services online.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button 
+                  size="lg" 
+                  className="bg-blue-600 hover:bg-blue-700"
+                  onClick={() => setLocation("/login")}
+                  data-testid="button-get-quote"
+                >
+                  Get Free Quote
+                </Button>
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="border-white text-white hover:bg-white/10"
+                  onClick={() => setLocation("/login")}
+                  data-testid="button-become-provider"
+                >
+                  Become a Provider
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Services Section */}
+        <section className="py-16">
+          <div className="container mx-auto px-4">
+            <h2 className="text-2xl md:text-3xl font-bold text-center mb-12">
+              Our Services in {cityInfo.name}
+            </h2>
+            <div className="grid md:grid-cols-3 gap-6">
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Camera className="h-12 w-12 mx-auto mb-4 text-blue-600" />
+                  <h3 className="text-xl font-semibold mb-2">CCTV Installation</h3>
+                  <p className="text-muted-foreground">
+                    Professional installation of IP cameras, dome cameras, PTZ cameras, 
+                    and complete surveillance systems for homes and businesses.
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Wrench className="h-12 w-12 mx-auto mb-4 text-blue-600" />
+                  <h3 className="text-xl font-semibold mb-2">Maintenance & Repair</h3>
+                  <p className="text-muted-foreground">
+                    Regular maintenance, camera repositioning, cable management, 
+                    and quick repair services to keep your system running smoothly.
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Shield className="h-12 w-12 mx-auto mb-4 text-blue-600" />
+                  <h3 className="text-xl font-semibold mb-2">NVR/DVR Support</h3>
+                  <p className="text-muted-foreground">
+                    Network Video Recorder setup, configuration, storage expansion, 
+                    remote viewing setup, and troubleshooting assistance.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        {/* Areas Covered */}
+        <section className="py-16 bg-muted/50">
+          <div className="container mx-auto px-4">
+            <h2 className="text-2xl md:text-3xl font-bold text-center mb-8">
+              Areas We Cover in {cityInfo.name}
+            </h2>
+            <div className="flex flex-wrap justify-center gap-3">
+              {cityInfo.districts.map((district) => (
+                <div 
+                  key={district}
+                  className="bg-background px-4 py-2 rounded-full border flex items-center gap-2"
+                >
+                  <CheckCircle className="h-4 w-4 text-green-600" />
+                  <span>{district}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Why Choose Us */}
+        <section className="py-16">
+          <div className="container mx-auto px-4">
+            <h2 className="text-2xl md:text-3xl font-bold text-center mb-12">
+              Why Choose Kyro 360 in {cityInfo.name}?
+            </h2>
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[
+                { icon: Shield, title: "Verified Technicians", desc: "Background-checked and certified professionals" },
+                { icon: Star, title: "Quality Assured", desc: "Customer ratings and reviews for transparency" },
+                { icon: Phone, title: "Quick Response", desc: "Same-day service for urgent requirements" },
+                { icon: CheckCircle, title: "Warranty Support", desc: "Post-installation support and warranty claims" }
+              ].map((item, i) => (
+                <div key={i} className="text-center">
+                  <item.icon className="h-10 w-10 mx-auto mb-3 text-blue-600" />
+                  <h3 className="font-semibold mb-1">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-16 bg-[#0f1c3f] text-white">
+          <div className="container mx-auto px-4 text-center">
+            <h2 className="text-2xl md:text-3xl font-bold mb-4">
+              Ready to Secure Your Property in {cityInfo.name}?
+            </h2>
+            <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
+              Join thousands of satisfied customers who trust Kyro 360 for their security needs. 
+              Get started with a free consultation today.
+            </p>
+            <Button 
+              size="lg" 
+              className="bg-blue-600 hover:bg-blue-700"
+              onClick={() => setLocation("/login")}
+              data-testid="button-request-service"
+            >
+              Request Service Now
+            </Button>
+          </div>
+        </section>
+
+        {/* Footer with local SEO content */}
+        <footer className="py-8 border-t">
+          <div className="container mx-auto px-4">
+            <div className="text-center text-sm text-muted-foreground">
+              <p className="mb-2">
+                Kyro 360 provides professional CCTV installation, maintenance, and NVR support 
+                services across {cityInfo.name} and all of Tamil Nadu.
+              </p>
+              <p>
+                Serving: {cityInfo.districts.join(", ")} and surrounding areas in {cityInfo.name}.
+              </p>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </>
+  );
+}

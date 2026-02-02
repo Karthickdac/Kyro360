@@ -32,6 +32,133 @@
     <link rel="apple-touch-icon" href="/favicon.png" />
     
     <link rel="icon" type="image/png" href="/favicon.png" />
+    
+    <!-- Structured Data - Organization -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Kyro 360",
+      "url": "https://www.kyro360.com",
+      "logo": "https://www.kyro360.com/favicon.png",
+      "description": "Tamil Nadu's leading CCTV installation and maintenance service marketplace",
+      "address": {
+        "@type": "PostalAddress",
+        "addressRegion": "Tamil Nadu",
+        "addressCountry": "IN"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "availableLanguage": ["English", "Tamil"]
+      },
+      "sameAs": []
+    }
+    </script>
+    
+    <!-- Structured Data - LocalBusiness -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "name": "Kyro 360 - CCTV Services",
+      "image": "https://www.kyro360.com/favicon.png",
+      "description": "Professional CCTV installation, maintenance, and NVR support services across Tamil Nadu",
+      "@id": "https://www.kyro360.com",
+      "url": "https://www.kyro360.com",
+      "priceRange": "$$",
+      "address": {
+        "@type": "PostalAddress",
+        "addressRegion": "Tamil Nadu",
+        "addressCountry": "IN"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": "11.1271",
+        "longitude": "78.6569"
+      },
+      "areaServed": {
+        "@type": "State",
+        "name": "Tamil Nadu"
+      },
+      "serviceArea": {
+        "@type": "GeoCircle",
+        "geoMidpoint": {
+          "@type": "GeoCoordinates",
+          "latitude": "11.1271",
+          "longitude": "78.6569"
+        },
+        "geoRadius": "500"
+      }
+    }
+    </script>
+    
+    <!-- Structured Data - Service -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "serviceType": "CCTV Installation and Maintenance",
+      "provider": {
+        "@type": "Organization",
+        "name": "Kyro 360"
+      },
+      "areaServed": {
+        "@type": "State",
+        "name": "Tamil Nadu",
+        "containedInPlace": {
+          "@type": "Country",
+          "name": "India"
+        }
+      },
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "CCTV Services",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "CCTV Installation",
+              "description": "Professional installation of security cameras for homes and businesses"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "CCTV Maintenance",
+              "description": "Regular maintenance and repair of existing CCTV systems"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "NVR/DVR Support",
+              "description": "Network Video Recorder setup, configuration, and troubleshooting"
+            }
+          }
+        ]
+      }
+    }
+    </script>
+    
+    <!-- Structured Data - WebSite with SearchAction -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Kyro 360",
+      "url": "https://www.kyro360.com",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://www.kyro360.com/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
