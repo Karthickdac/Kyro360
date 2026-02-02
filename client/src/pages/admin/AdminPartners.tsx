@@ -559,24 +559,45 @@ export default function AdminPartners() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="shopCity">City</Label>
-                  <Input
-                    id="shopCity"
-                    data-testid="input-partner-city"
-                    value={form.shopCity}
-                    onChange={(e) => setForm({ ...form, shopCity: e.target.value })}
-                    placeholder="City"
-                  />
+                  <Label>District</Label>
+                  <Select
+                    value={form.shopDistrict}
+                    onValueChange={(value) => setForm({ 
+                      ...form, 
+                      shopDistrict: value,
+                      shopCity: "" 
+                    })}
+                  >
+                    <SelectTrigger data-testid="select-partner-district">
+                      <SelectValue placeholder="Select district" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {districtsList.map((district) => (
+                        <SelectItem key={district} value={district}>
+                          {district}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="shopDistrict">District</Label>
-                  <Input
-                    id="shopDistrict"
-                    data-testid="input-partner-district"
-                    value={form.shopDistrict}
-                    onChange={(e) => setForm({ ...form, shopDistrict: e.target.value })}
-                    placeholder="District"
-                  />
+                  <Label>City</Label>
+                  <Select
+                    value={form.shopCity}
+                    onValueChange={(value) => setForm({ ...form, shopCity: value })}
+                    disabled={!form.shopDistrict}
+                  >
+                    <SelectTrigger data-testid="select-partner-city">
+                      <SelectValue placeholder={form.shopDistrict ? "Select city" : "Select district first"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {getCitiesForDistrict(form.shopDistrict).map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
               <div className="grid gap-2">
