@@ -122,7 +122,6 @@ export default function CityLanding() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button 
                   size="lg" 
-                  className="bg-blue-600 hover:bg-blue-700"
                   onClick={() => setLocation("/login")}
                   data-testid="button-get-quote"
                 >
@@ -131,7 +130,6 @@ export default function CityLanding() {
                 <Button 
                   size="lg" 
                   variant="outline" 
-                  className="border-white text-white hover:bg-white/10"
                   onClick={() => setLocation("/login")}
                   data-testid="button-become-provider"
                 >
@@ -149,31 +147,31 @@ export default function CityLanding() {
               Our Services in {cityInfo.name}
             </h2>
             <div className="grid md:grid-cols-3 gap-6">
-              <Card>
+              <Card data-testid="card-service-installation">
                 <CardContent className="p-6 text-center">
-                  <Camera className="h-12 w-12 mx-auto mb-4 text-blue-600" />
-                  <h3 className="text-xl font-semibold mb-2">CCTV Installation</h3>
-                  <p className="text-muted-foreground">
+                  <Camera className="h-12 w-12 mx-auto mb-4 text-primary" />
+                  <h3 className="text-xl font-semibold mb-2" data-testid="text-service-installation-title">CCTV Installation</h3>
+                  <p className="text-muted-foreground" data-testid="text-service-installation-desc">
                     Professional installation of IP cameras, dome cameras, PTZ cameras, 
                     and complete surveillance systems for homes and businesses.
                   </p>
                 </CardContent>
               </Card>
-              <Card>
+              <Card data-testid="card-service-maintenance">
                 <CardContent className="p-6 text-center">
-                  <Wrench className="h-12 w-12 mx-auto mb-4 text-blue-600" />
-                  <h3 className="text-xl font-semibold mb-2">Maintenance & Repair</h3>
-                  <p className="text-muted-foreground">
+                  <Wrench className="h-12 w-12 mx-auto mb-4 text-primary" />
+                  <h3 className="text-xl font-semibold mb-2" data-testid="text-service-maintenance-title">Maintenance & Repair</h3>
+                  <p className="text-muted-foreground" data-testid="text-service-maintenance-desc">
                     Regular maintenance, camera repositioning, cable management, 
                     and quick repair services to keep your system running smoothly.
                   </p>
                 </CardContent>
               </Card>
-              <Card>
+              <Card data-testid="card-service-nvr">
                 <CardContent className="p-6 text-center">
-                  <Shield className="h-12 w-12 mx-auto mb-4 text-blue-600" />
-                  <h3 className="text-xl font-semibold mb-2">NVR/DVR Support</h3>
-                  <p className="text-muted-foreground">
+                  <Shield className="h-12 w-12 mx-auto mb-4 text-primary" />
+                  <h3 className="text-xl font-semibold mb-2" data-testid="text-service-nvr-title">NVR/DVR Support</h3>
+                  <p className="text-muted-foreground" data-testid="text-service-nvr-desc">
                     Network Video Recorder setup, configuration, storage expansion, 
                     remote viewing setup, and troubleshooting assistance.
                   </p>
@@ -190,13 +188,14 @@ export default function CityLanding() {
               Areas We Cover in {cityInfo.name}
             </h2>
             <div className="flex flex-wrap justify-center gap-3">
-              {cityInfo.districts.map((district) => (
+              {cityInfo.districts.map((district, i) => (
                 <div 
                   key={district}
                   className="bg-background px-4 py-2 rounded-full border flex items-center gap-2"
+                  data-testid={`district-badge-${i}`}
                 >
                   <CheckCircle className="h-4 w-4 text-green-600" />
-                  <span>{district}</span>
+                  <span data-testid={`text-district-${i}`}>{district}</span>
                 </div>
               ))}
             </div>
@@ -216,10 +215,10 @@ export default function CityLanding() {
                 { icon: Phone, title: "Quick Response", desc: "Same-day service for urgent requirements" },
                 { icon: CheckCircle, title: "Warranty Support", desc: "Post-installation support and warranty claims" }
               ].map((item, i) => (
-                <div key={i} className="text-center">
-                  <item.icon className="h-10 w-10 mx-auto mb-3 text-blue-600" />
-                  <h3 className="font-semibold mb-1">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground">{item.desc}</p>
+                <div key={i} className="text-center" data-testid={`feature-item-${i}`}>
+                  <item.icon className="h-10 w-10 mx-auto mb-3 text-primary" />
+                  <h3 className="font-semibold mb-1" data-testid={`text-feature-title-${i}`}>{item.title}</h3>
+                  <p className="text-sm text-muted-foreground" data-testid={`text-feature-desc-${i}`}>{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -229,16 +228,15 @@ export default function CityLanding() {
         {/* CTA Section */}
         <section className="py-16 bg-[#0f1c3f] text-white">
           <div className="container mx-auto px-4 text-center">
-            <h2 className="text-2xl md:text-3xl font-bold mb-4">
+            <h2 className="text-2xl md:text-3xl font-bold mb-4" data-testid="text-cta-heading">
               Ready to Secure Your Property in {cityInfo.name}?
             </h2>
-            <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
+            <p className="text-gray-300 mb-8 max-w-2xl mx-auto" data-testid="text-cta-description">
               Join thousands of satisfied customers who trust Kyro 360 for their security needs. 
               Get started with a free consultation today.
             </p>
             <Button 
               size="lg" 
-              className="bg-blue-600 hover:bg-blue-700"
               onClick={() => setLocation("/login")}
               data-testid="button-request-service"
             >
