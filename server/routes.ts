@@ -6503,6 +6503,164 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // ==================== Broadcast Notification Routes ====================
+
+  // Get all broadcast templates
+  app.get("/api/admin/broadcast/templates", requirePermission(ADMIN_PERMISSIONS.BROADCAST_VIEW), async (_req, res) => {
+    try {
+      const templates = await storage.getBroadcastTemplates();
+      res.json(templates);
+    } catch (err) {
+      console.error("[Broadcast] Get templates error:", err);
+      res.status(500).json({ message: "Failed to get templates" });
+    }
+  });
+
+  // Create broadcast template
+  app.post("/api/admin/broadcast/templates", requirePermission(ADMIN_PERMISSIONS.BROADCAST_MANAGE), async (req, res) => {
+    try {
+      const sessionUser = req.user as any;
+      const userId = sessionUser?.claims?.sub;
+      const template = await storage.createBroadcastTemplate({
+        ...req.body,
+        createdBy: userId,
+      });
+      res.status(201).json(template);
+    } catch (err) {
+      console.error("[Broadcast] Create template error:", err);
+      res.status(500).json({ message: "Failed to create template" });
+    }
+  });
+
+  // Update broadcast template
+  app.patch("/api/admin/broadcast/templates/:id", requirePermission(ADMIN_PERMISSIONS.BROADCAST_MANAGE), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const template = await storage.updateBroadcastTemplate(id, req.body);
+      res.json(template);
+    } catch (err) {
+      console.error("[Broadcast] Update template error:", err);
+      res.status(500).json({ message: "Failed to update template" });
+    }
+  });
+
+  // Delete broadcast template
+  app.delete("/api/admin/broadcast/templates/:id", requirePermission(ADMIN_PERMISSIONS.BROADCAST_MANAGE), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteBroadcastTemplate(id);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[Broadcast] Delete template error:", err);
+      res.status(500).json({ message: "Failed to delete template" });
+    }
+  });
+
+  // Get all broadcast campaigns
+  app.get("/api/admin/broadcast/campaigns", requirePermission(ADMIN_PERMISSIONS.BROADCAST_VIEW), async (_req, res) => {
+    try {
+      const campaigns = await storage.getBroadcastCampaigns();
+      res.json(campaigns);
+    } catch (err) {
+      console.error("[Broadcast] Get campaigns error:", err);
+      res.status(500).json({ message: "Failed to get campaigns" });
+    }
+  });
+
+  // Get broadcast campaign by ID with recipients
+  app.get("/api/admin/broadcast/campaigns/:id", requirePermission(ADMIN_PERMISSIONS.BROADCAST_VIEW), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const campaign = await storage.getBroadcastCampaign(id);
+      if (!campaign) {
+        return res.status(404).json({ message: "Campaign not found" });
+      }
+      const recipients = await storage.getBroadcastRecipientsByCampaign(id);
+      res.json({ ...campaign, recipients });
+    } catch (err) {
+      console.error("[Broadcast] Get campaign error:", err);
+      res.status(500).json({ message: "Failed to get campaign" });
+    }
+  });
+
+  // Create broadcast campaign
+  app.post("/api/admin/broadcast/campaigns", requirePermission(ADMIN_PERMISSIONS.BROADCAST_MANAGE), async (req, res) => {
+    try {
+      const sessionUser = req.user as any;
+      const userId = sessionUser?.claims?.sub;
+      const campaign = await storage.createBroadcastCampaign({
+        ...req.body,
+        createdBy: userId,
+      });
+      res.status(201).json(campaign);
+    } catch (err) {
+      console.error("[Broadcast] Create campaign error:", err);
+      res.status(500).json({ message: "Failed to create campaign" });
+    }
+  });
+
+  // Update broadcast campaign
+  app.patch("/api/admin/broadcast/campaigns/:id", requirePermission(ADMIN_PERMISSIONS.BROADCAST_MANAGE), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const campaign = await storage.updateBroadcastCampaign(id, req.body);
+      res.json(campaign);
+    } catch (err) {
+      console.error("[Broadcast] Update campaign error:", err);
+      res.status(500).json({ message: "Failed to update campaign" });
+    }
+  });
+
+  // Delete broadcast campaign
+  app.delete("/api/admin/broadcast/campaigns/:id", requirePermission(ADMIN_PERMISSIONS.BROADCAST_MANAGE), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteBroadcastCampaign(id);
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[Broadcast] Delete campaign error:", err);
+      res.status(500).json({ message: "Failed to delete campaign" });
+    }
+  });
+
+  // Preview broadcast audience (get count and sample recipients)
+  app.post("/api/admin/broadcast/preview-audience", requirePermission(ADMIN_PERMISSIONS.BROADCAST_VIEW), async (req, res) => {
+    try {
+      const { audienceType, audienceFilter } = req.body;
+      const { previewBroadcastAudience } = await import("./services/broadcast");
+      const preview = await previewBroadcastAudience(audienceType, audienceFilter);
+      res.json(preview);
+    } catch (err) {
+      console.error("[Broadcast] Preview audience error:", err);
+      res.status(500).json({ message: "Failed to preview audience" });
+    }
+  });
+
+  // Execute/send broadcast campaign
+  app.post("/api/admin/broadcast/campaigns/:id/send", requirePermission(ADMIN_PERMISSIONS.BROADCAST_MANAGE), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { executeBroadcastCampaign } = await import("./services/broadcast");
+      const result = await executeBroadcastCampaign(id);
+      res.json(result);
+    } catch (err) {
+      console.error("[Broadcast] Send campaign error:", err);
+      res.status(500).json({ message: "Failed to send campaign" });
+    }
+  });
+
+  // Get campaign recipients
+  app.get("/api/admin/broadcast/campaigns/:id/recipients", requirePermission(ADMIN_PERMISSIONS.BROADCAST_VIEW), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const recipients = await storage.getBroadcastRecipientsByCampaign(id);
+      res.json(recipients);
+    } catch (err) {
+      console.error("[Broadcast] Get recipients error:", err);
+      res.status(500).json({ message: "Failed to get recipients" });
+    }
+  });
+
   // Start email ingestion scheduler (auto-sync every 15 minutes)
   startEmailIngestionScheduler();
 
