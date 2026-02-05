@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Bell, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,15 +16,18 @@ const PROMPT_DISMISSED_KEY = "push_notification_prompt_dismissed";
 
 export function PushNotificationPrompt() {
   const [showPrompt, setShowPrompt] = useState(false);
+  const hasShownRef = useRef(false);
   const { isSupported, isSubscribed, isLoading, permission, subscribe } = usePushNotifications();
   const { toast } = useToast();
 
   useEffect(() => {
-    const checkShouldShowPrompt = () => {
+    if (hasShownRef.current) return;
+    if (isLoading) return;
+
+    const shouldShow = () => {
       if (!isSupported) return false;
       if (isSubscribed) return false;
       if (permission === "denied") return false;
-      if (isLoading) return false;
       
       const dismissed = localStorage.getItem(PROMPT_DISMISSED_KEY);
       if (dismissed) {
@@ -36,21 +39,26 @@ export function PushNotificationPrompt() {
       return true;
     };
 
-    const timer = setTimeout(() => {
-      if (checkShouldShowPrompt()) {
+    if (shouldShow()) {
+      const timer = setTimeout(() => {
+        hasShownRef.current = true;
         setShowPrompt(true);
-      }
-    }, 2000);
+      }, 2000);
 
-    return () => clearTimeout(timer);
+      return () => clearTimeout(timer);
+    }
   }, [isSupported, isSubscribed, permission, isLoading]);
+
+  const handleClose = () => {
+    localStorage.setItem(PROMPT_DISMISSED_KEY, new Date().toISOString());
+    setShowPrompt(false);
+  };
 
   const handleEnable = async () => {
     const success = await subscribe();
-    setShowPrompt(false);
+    handleClose();
     
     if (success) {
-      localStorage.setItem(PROMPT_DISMISSED_KEY, new Date().toISOString());
       toast({
         title: "Notifications enabled",
         description: "You'll now receive alerts for NVR issues and important updates.",
@@ -64,15 +72,10 @@ export function PushNotificationPrompt() {
     }
   };
 
-  const handleDismiss = () => {
-    localStorage.setItem(PROMPT_DISMISSED_KEY, new Date().toISOString());
-    setShowPrompt(false);
-  };
-
   if (!showPrompt) return null;
 
   return (
-    <Dialog open={showPrompt} onOpenChange={setShowPrompt}>
+    <Dialog open={showPrompt} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="sm:max-w-md" data-testid="dialog-push-notification-prompt">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -107,7 +110,7 @@ export function PushNotificationPrompt() {
         <DialogFooter className="flex-col sm:flex-row gap-2">
           <Button 
             variant="outline" 
-            onClick={handleDismiss}
+            onClick={handleClose}
             data-testid="button-dismiss-notification-prompt"
           >
             Maybe Later
