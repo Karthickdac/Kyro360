@@ -1,0 +1,116 @@
+2        | 2026-02-05T15:25:13: PM2 log: -reload- New worker listening
+PM2        | 2026-02-05T15:25:13: PM2 log: Stopping app:kyro360 id:_old_0
+PM2        | 2026-02-05T15:25:13: PM2 log: App name:kyro360 id:_old_0 disconnected
+PM2        | 2026-02-05T15:25:13: PM2 log: App [kyro360:_old_0] exited with code [0] via signal [SIGINT]
+PM2        | 2026-02-05T15:25:13: PM2 log: pid=408841 msg=process killed
+PM2        | 2026-02-05T15:25:13: PM2 log: App [kyro360:1] starting in -cluster mode-
+PM2        | 2026-02-05T15:25:13: PM2 log: App [kyro360:1] online
+PM2        | 2026-02-05T15:25:14: PM2 log: -reload- New worker listening
+PM2        | 2026-02-05T15:25:14: PM2 log: Stopping app:kyro360 id:_old_1
+PM2        | 2026-02-05T15:25:14: PM2 log: App name:kyro360 id:_old_1 disconnected
+PM2        | 2026-02-05T15:25:14: PM2 log: App [kyro360:_old_1] exited with code [0] via signal [SIGINT]
+PM2        | 2026-02-05T15:25:14: PM2 log: pid=408853 msg=process killed
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-0.log last 50 lines:
+0|kyro360  | 2026-02-05T14:24:45: [Register] Error: error: duplicate key value violates unique constraint "users_email_unique"
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+0|kyro360  |     at async OB.updateUser (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:131619)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:35903 {
+0|kyro360  |   length: 222,
+0|kyro360  |   severity: 'ERROR',
+0|kyro360  |   code: '23505',
+0|kyro360  |   detail: 'Key (email)=(nethajisystems@gmail.com) already exists.',
+0|kyro360  |   hint: undefined,
+0|kyro360  |   position: undefined,
+0|kyro360  |   internalPosition: undefined,
+0|kyro360  |   internalQuery: undefined,
+0|kyro360  |   where: undefined,
+0|kyro360  |   schema: 'public',
+0|kyro360  |   table: 'users',
+0|kyro360  |   column: undefined,
+0|kyro360  |   dataType: undefined,
+0|kyro360  |   constraint: 'users_email_unique',
+0|kyro360  |   file: 'nbtinsert.c',
+0|kyro360  |   line: '666',
+0|kyro360  |   routine: '_bt_check_unique'
+0|kyro360  | }
+0|kyro360  | 2026-02-05T14:24:50: [Register] Error: error: duplicate key value violates unique constraint "users_email_unique"
+0|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+0|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+0|kyro360  |     at async OB.updateUser (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:131619)
+0|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:35903 {
+0|kyro360  |   length: 222,
+0|kyro360  |   severity: 'ERROR',
+0|kyro360  |   code: '23505',
+0|kyro360  |   detail: 'Key (email)=(nethajisystems@gmail.com) already exists.',
+0|kyro360  |   hint: undefined,
+0|kyro360  |   position: undefined,
+0|kyro360  |   internalPosition: undefined,
+0|kyro360  |   internalQuery: undefined,
+0|kyro360  |   where: undefined,
+0|kyro360  |   schema: 'public',
+0|kyro360  |   table: 'users',
+0|kyro360  |   column: undefined,
+0|kyro360  |   dataType: undefined,
+0|kyro360  |   constraint: 'users_email_unique',
+0|kyro360  |   file: 'nbtinsert.c',
+0|kyro360  |   line: '666',
+0|kyro360  |   routine: '_bt_check_unique'
+0|kyro360  | }
+0|kyro360  | 2026-02-05T15:17:09: Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+0|kyro360  | 2026-02-05T15:17:10: Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-1.log last 50 lines:
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | error: column products.specifications does not exist
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async OB.getCartItems (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:144989)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:369:23430
+1|kyro360  | 2026-02-05T11:53:08: Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | error: column products.specifications does not exist
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async OB.getCartItems (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:144989)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:369:23430
+1|kyro360  | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+1|kyro360  | error: column products.specifications does not exist
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:147705
+1|kyro360  |     at async Promise.all (index 0)
+1|kyro360  |     at async OB.getUserOrdersWithItems (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:147665)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:369:24512
+1|kyro360  | 2026-02-05T14:24:48: [Register] Error: error: duplicate key value violates unique constraint "users_email_unique"
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async OB.updateUser (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:131619)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:35903 {
+1|kyro360  |   length: 222,
+1|kyro360  |   severity: 'ERROR',
+1|kyro360  |   code: '23505',
+1|kyro360  |   detail: 'Key (email)=(nethajisystems@gmail.com) already exists.',
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: undefined,
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: 'public',
+1|kyro360  |   table: 'users',
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: 'users_email_unique',
+1|kyro360  |   file: 'nbtinsert.c',
+1|kyro360  |   line: '666',
+1|kyro360  |   routine: '_bt_check_unique'
+1|kyro360  | }
+1|kyro360  | 2026-02-05T15:17:10: Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+1|kyro360  | 2026-02-05T15:17:10: Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
