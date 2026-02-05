@@ -389,10 +389,30 @@ export async function fetchAndProcessEmails(config: EmailConfig): Promise<{ proc
   });
 }
 
-export function getEmailConfig(): EmailConfig | null {
-  const host = process.env.IMAP_HOST;
-  const user = process.env.IMAP_USER;
-  const password = process.env.IMAP_PASSWORD;
+export async function getEmailConfig(): Promise<EmailConfig | null> {
+  // First try environment variables (for backward compatibility)
+  let host = process.env.IMAP_HOST;
+  let user = process.env.IMAP_USER;
+  let password = process.env.IMAP_PASSWORD;
+  let port = process.env.IMAP_PORT || "993";
+  let tls = process.env.IMAP_TLS !== "false";
+
+  // If not in env vars, try database system settings
+  if (!host || !user || !password) {
+    try {
+      const imapSettings = await storage.getSystemSettings("imap");
+      const settingsMap = new Map(imapSettings.map(s => [s.settingKey, s.settingValue]));
+      
+      host = settingsMap.get("host") || host;
+      user = settingsMap.get("user") || user;
+      password = settingsMap.get("password") || password;
+      port = settingsMap.get("port") || port;
+      const tlsSetting = settingsMap.get("tls");
+      tls = tlsSetting !== "false";
+    } catch (error) {
+      console.error("[Email Ingestion] Failed to fetch IMAP settings from database:", error);
+    }
+  }
 
   if (!host || !user || !password) {
     return null;
@@ -400,15 +420,15 @@ export function getEmailConfig(): EmailConfig | null {
 
   return {
     host,
-    port: parseInt(process.env.IMAP_PORT || "993", 10),
+    port: parseInt(port, 10),
     user,
     password,
-    tls: process.env.IMAP_TLS !== "false",
+    tls,
   };
 }
 
 export async function runEmailIngestion(): Promise<{ processed: number; errors: number } | null> {
-  const config = getEmailConfig();
+  const config = await getEmailConfig();
   if (!config) {
     console.log("[Email Ingestion] IMAP not configured, skipping...");
     return null;
@@ -425,13 +445,13 @@ export async function runEmailIngestion(): Promise<{ processed: number; errors: 
 
 let schedulerTask: ReturnType<typeof cron.schedule> | null = null;
 
-export function startEmailIngestionScheduler(): void {
+export async function startEmailIngestionScheduler(): Promise<void> {
   if (schedulerTask) {
     console.log("[Email Ingestion] Scheduler already running");
     return;
   }
 
-  const config = getEmailConfig();
+  const config = await getEmailConfig();
   if (!config) {
     console.log("[Email Ingestion] IMAP not configured, scheduler not started");
     return;
@@ -460,7 +480,7 @@ export function stopEmailIngestionScheduler(): void {
 }
 
 export async function deleteOldEmails(): Promise<{ deleted: number }> {
-  const config = getEmailConfig();
+  const config = await getEmailConfig();
   if (!config) {
     console.log("[Email Cleanup] IMAP not configured, skipping...");
     return { deleted: 0 };
@@ -541,13 +561,13 @@ export async function deleteOldEmails(): Promise<{ deleted: number }> {
 
 let cleanupSchedulerTask: ReturnType<typeof cron.schedule> | null = null;
 
-export function startEmailCleanupScheduler(): void {
+export async function startEmailCleanupScheduler(): Promise<void> {
   if (cleanupSchedulerTask) {
     console.log("[Email Cleanup] Scheduler already running");
     return;
   }
 
-  const config = getEmailConfig();
+  const config = await getEmailConfig();
   if (!config) {
     console.log("[Email Cleanup] IMAP not configured, scheduler not started");
     return;
