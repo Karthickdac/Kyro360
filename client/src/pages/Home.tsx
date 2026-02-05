@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Camera, Shield, Smartphone, Loader2 } from "lucide-react";
+import { Camera, Shield, Smartphone, Loader2, Phone, Mail, Building2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 export default function Home() {
@@ -109,11 +109,62 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* Contact Section */}
+        <section className="py-16 px-4">
+          <div className="container mx-auto">
+            <h2 className="text-xl md:text-2xl font-bold text-center mb-8 md:mb-12">Contact Us</h2>
+            <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+              <Card data-testid="card-contact-phone">
+                <CardContent className="p-6 text-center">
+                  <Phone className="w-10 h-10 mx-auto mb-4 text-red-600" />
+                  <h3 className="font-semibold mb-2" data-testid="text-contact-phone-title">Call Us</h3>
+                  <a 
+                    href="tel:+919514444063" 
+                    className="text-red-600 hover:underline"
+                    data-testid="link-phone"
+                  >
+                    +91-9514444063
+                  </a>
+                </CardContent>
+              </Card>
+              <Card data-testid="card-contact-email">
+                <CardContent className="p-6 text-center">
+                  <Mail className="w-10 h-10 mx-auto mb-4 text-red-600" />
+                  <h3 className="font-semibold mb-2" data-testid="text-contact-email-title">Email Us</h3>
+                  <a 
+                    href="mailto:Support@kyro360.com" 
+                    className="text-red-600 hover:underline"
+                    data-testid="link-email"
+                  >
+                    Support@kyro360.com
+                  </a>
+                </CardContent>
+              </Card>
+              <Card data-testid="card-contact-office">
+                <CardContent className="p-6 text-center">
+                  <Building2 className="w-10 h-10 mx-auto mb-4 text-red-600" />
+                  <h3 className="font-semibold mb-2" data-testid="text-contact-office-title">Corporate Office</h3>
+                  <p className="text-sm text-muted-foreground" data-testid="text-office-address">
+                    2nd Floor, Kyro Tower, Opp to SRV School, Natham Road, Dindigul - 624005
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="border-t py-8 px-4 bg-[#0f1c3f]">
         <div className="container mx-auto text-center text-sm text-gray-400">
-          Kyro 360 - Your Security Partner
+          <p className="mb-4">Kyro 360 - Your Security Partner</p>
+          <div className="flex flex-wrap justify-center gap-4 text-xs">
+            <span data-testid="text-footer-phone">Call: +91-9514444063</span>
+            <span>|</span>
+            <span data-testid="text-footer-email">Email: Support@kyro360.com</span>
+            <span>|</span>
+            <span data-testid="text-footer-address">Corporate Office: Dindigul - 624005</span>
+          </div>
         </div>
       </footer>
     </div>
