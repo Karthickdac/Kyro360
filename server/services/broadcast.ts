@@ -16,7 +16,8 @@ export async function getRecipientsForCampaign(campaign: BroadcastCampaign): Pro
 
   switch (campaign.audienceType) {
     case "all_partners": {
-      const result = await storage.getProvidersWithUsers({});
+      // Fetch all partners by setting a high limit to avoid pagination issues
+      const result = await storage.getProvidersWithUsers({ limit: 10000 });
       for (const provider of result.data) {
         if (provider.user?.phoneNumber) {
           if (filter.districts?.length && !filter.districts.includes(provider.shopDistrict)) continue;
