@@ -4899,6 +4899,43 @@ _Powered by Kyro 360_`;
     }
   });
 
+  // Test SMS connection
+  app.post("/api/admin/system-settings/test-sms", async (req, res) => {
+    const user = req.user as any;
+    if (!user?.claims?.sub) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userData = await storage.getUser(user.claims.sub);
+    if (!userData || userData.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    try {
+      const { phoneNumber, messageType } = z.object({ 
+        phoneNumber: z.string().min(10),
+        messageType: z.enum(["otp", "lead"]).optional().default("lead")
+      }).parse(req.body);
+      
+      const { sendSmsMessage } = await import("./services/sms");
+      
+      let message: string;
+      if (messageType === "otp") {
+        message = `Your Kyro 360 verification code is: 123456. Valid for 10 minutes. EYE THIRD`;
+      } else {
+        message = `Kyro 360: New lead #TEST assigned to you. Customer needs CCTV service. Check your dashboard for details. EYE THIRD`;
+      }
+      
+      const success = await sendSmsMessage(phoneNumber, message);
+      res.json({ 
+        success, 
+        message: success ? "Test SMS sent successfully" : "Failed to send test SMS. Check server logs for details."
+      });
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to test SMS" });
+    }
+  });
+
   // ========== LABOURERS (Insurance Workers) ==========
 
   // Provider gets their labourers
