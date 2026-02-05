@@ -13,7 +13,10 @@ import {
   Eye,
   Filter,
   ChevronDown,
-  Trash2
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Calendar
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -59,6 +62,19 @@ type IssueWithDetails = NvrIssue & {
   providerName?: string;
 };
 
+type PaginatedResponse = {
+  data: IssueWithDetails[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  statusCounts: {
+    open: number;
+    resolved: number;
+    unmatched: number;
+  };
+};
+
 const STATUS_BADGES: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
   open: { label: "Open", variant: "destructive" },
   resolved: { label: "Resolved", variant: "default" },
@@ -76,6 +92,10 @@ export default function AdminNvrIssues() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [severityFilter, setSeverityFilter] = useState<string>("all");
+  const [fromDate, setFromDate] = useState<string>("");
+  const [toDate, setToDate] = useState<string>("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(20);
   const [showDetailDialog, setShowDetailDialog] = useState(false);
   const [selectedIssue, setSelectedIssue] = useState<IssueWithDetails | null>(null);
   const [resolutionNotes, setResolutionNotes] = useState("");
@@ -84,18 +104,28 @@ export default function AdminNvrIssues() {
   const queryParams = new URLSearchParams();
   if (statusFilter && statusFilter !== "all") queryParams.set("status", statusFilter);
   if (severityFilter && severityFilter !== "all") queryParams.set("severity", severityFilter);
+  if (fromDate) queryParams.set("fromDate", fromDate);
+  if (toDate) queryParams.set("toDate", toDate);
+  if (searchQuery) queryParams.set("search", searchQuery);
+  queryParams.set("page", String(currentPage));
+  queryParams.set("limit", String(pageSize));
   
   const queryString = queryParams.toString();
-  const apiUrl = queryString ? `/api/admin/nvr-issues?${queryString}` : "/api/admin/nvr-issues";
+  const apiUrl = `/api/admin/nvr-issues?${queryString}`;
 
-  const { data: issues = [], isLoading, refetch } = useQuery<IssueWithDetails[]>({
-    queryKey: ["/api/admin/nvr-issues", statusFilter, severityFilter],
+  const { data: response, isLoading, refetch } = useQuery<PaginatedResponse>({
+    queryKey: ["/api/admin/nvr-issues", statusFilter, severityFilter, fromDate, toDate, searchQuery, currentPage, pageSize],
     queryFn: async () => {
       const res = await fetch(apiUrl);
       if (!res.ok) throw new Error("Failed to fetch issues");
       return res.json();
     },
   });
+
+  const issues = response?.data || [];
+  const totalPages = response?.totalPages || 1;
+  const totalCount = response?.total || 0;
+  const statusCounts = response?.statusCounts || { open: 0, resolved: 0, unmatched: 0 };
 
   const { data: nvrs = [] } = useQuery<(Nvr & { customerName: string; providerName: string })[]>({
     queryKey: ["/api/admin/nvrs"],
@@ -152,18 +182,6 @@ export default function AdminNvrIssues() {
     }
   };
 
-  const filteredIssues = issues.filter((issue) => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
-    return (
-      issue.nvrSerial?.toLowerCase().includes(query) ||
-      issue.summary.toLowerCase().includes(query) ||
-      issue.customerName?.toLowerCase().includes(query) ||
-      issue.providerName?.toLowerCase().includes(query) ||
-      issue.incidentType.toLowerCase().includes(query)
-    );
-  });
-
   const openIssue = (issue: IssueWithDetails) => {
     setSelectedIssue(issue);
     setResolutionNotes(issue.resolutionNotes || "");
@@ -194,12 +212,21 @@ export default function AdminNvrIssues() {
     });
   };
 
-  const statusCounts = {
-    all: issues.length,
-    open: issues.filter(i => i.status === "open").length,
-    resolved: issues.filter(i => i.status === "resolved").length,
-    unmatched: issues.filter(i => i.status === "unmatched").length,
+  const handleStatusFilterClick = (status: string) => {
+    setStatusFilter(status);
+    setCurrentPage(1);
   };
+
+  const clearFilters = () => {
+    setStatusFilter("all");
+    setSeverityFilter("all");
+    setFromDate("");
+    setToDate("");
+    setSearchQuery("");
+    setCurrentPage(1);
+  };
+
+  const hasActiveFilters = statusFilter !== "all" || severityFilter !== "all" || fromDate || toDate || searchQuery;
 
   return (
     <AppShell>
@@ -236,25 +263,25 @@ export default function AdminNvrIssues() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className={statusFilter === "all" ? "ring-2 ring-primary" : "cursor-pointer hover-elevate"} onClick={() => setStatusFilter("all")}>
+          <Card className={statusFilter === "all" ? "ring-2 ring-primary" : "cursor-pointer hover-elevate"} onClick={() => handleStatusFilterClick("all")}>
             <CardContent className="pt-4">
-              <div className="text-2xl font-bold">{statusCounts.all}</div>
+              <div className="text-2xl font-bold">{statusCounts.open + statusCounts.resolved + statusCounts.unmatched}</div>
               <div className="text-sm text-muted-foreground">Total Issues</div>
             </CardContent>
           </Card>
-          <Card className={statusFilter === "open" ? "ring-2 ring-primary" : "cursor-pointer hover-elevate"} onClick={() => setStatusFilter("open")}>
+          <Card className={statusFilter === "open" ? "ring-2 ring-primary" : "cursor-pointer hover-elevate"} onClick={() => handleStatusFilterClick("open")}>
             <CardContent className="pt-4">
               <div className="text-2xl font-bold text-red-500">{statusCounts.open}</div>
               <div className="text-sm text-muted-foreground">Open</div>
             </CardContent>
           </Card>
-          <Card className={statusFilter === "resolved" ? "ring-2 ring-primary" : "cursor-pointer hover-elevate"} onClick={() => setStatusFilter("resolved")}>
+          <Card className={statusFilter === "resolved" ? "ring-2 ring-primary" : "cursor-pointer hover-elevate"} onClick={() => handleStatusFilterClick("resolved")}>
             <CardContent className="pt-4">
               <div className="text-2xl font-bold text-green-500">{statusCounts.resolved}</div>
               <div className="text-sm text-muted-foreground">Resolved</div>
             </CardContent>
           </Card>
-          <Card className={statusFilter === "unmatched" ? "ring-2 ring-primary" : "cursor-pointer hover-elevate"} onClick={() => setStatusFilter("unmatched")}>
+          <Card className={statusFilter === "unmatched" ? "ring-2 ring-primary" : "cursor-pointer hover-elevate"} onClick={() => handleStatusFilterClick("unmatched")}>
             <CardContent className="pt-4">
               <div className="text-2xl font-bold text-orange-500">{statusCounts.unmatched}</div>
               <div className="text-sm text-muted-foreground">Unmatched</div>
@@ -265,14 +292,20 @@ export default function AdminNvrIssues() {
         <Card>
           <CardHeader>
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <CardTitle>Issues List</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                Issues List
+                {totalCount > 0 && <Badge variant="secondary">{totalCount} total</Badge>}
+              </CardTitle>
               <div className="flex gap-2 flex-wrap">
                 <div className="relative flex-1 min-w-[200px]">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     placeholder="Search issues..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setCurrentPage(1);
+                    }}
                     className="pl-9"
                     data-testid="input-search"
                   />
@@ -282,6 +315,7 @@ export default function AdminNvrIssues() {
                     <Button variant="outline" size="sm" data-testid="button-toggle-filters">
                       <Filter className="h-4 w-4 mr-2" />
                       Filters
+                      {hasActiveFilters && <Badge variant="secondary" className="ml-2">Active</Badge>}
                       <ChevronDown className={`h-4 w-4 ml-2 transition-transform ${showFilters ? "rotate-180" : ""}`} />
                     </Button>
                   </CollapsibleTrigger>
@@ -290,10 +324,10 @@ export default function AdminNvrIssues() {
             </div>
             <Collapsible open={showFilters} onOpenChange={setShowFilters}>
               <CollapsibleContent className="pt-4">
-                <div className="flex gap-4 flex-wrap">
+                <div className="flex gap-4 flex-wrap items-end">
                   <div className="w-40">
                     <Label className="text-sm">Severity</Label>
-                    <Select value={severityFilter} onValueChange={setSeverityFilter}>
+                    <Select value={severityFilter} onValueChange={(v) => { setSeverityFilter(v); setCurrentPage(1); }}>
                       <SelectTrigger data-testid="select-severity-filter">
                         <SelectValue placeholder="All severities" />
                       </SelectTrigger>
@@ -305,6 +339,35 @@ export default function AdminNvrIssues() {
                       </SelectContent>
                     </Select>
                   </div>
+                  <div className="w-40">
+                    <Label className="text-sm flex items-center gap-1">
+                      <Calendar className="h-3 w-3" />
+                      From Date
+                    </Label>
+                    <Input
+                      type="date"
+                      value={fromDate}
+                      onChange={(e) => { setFromDate(e.target.value); setCurrentPage(1); }}
+                      data-testid="input-from-date"
+                    />
+                  </div>
+                  <div className="w-40">
+                    <Label className="text-sm flex items-center gap-1">
+                      <Calendar className="h-3 w-3" />
+                      To Date
+                    </Label>
+                    <Input
+                      type="date"
+                      value={toDate}
+                      onChange={(e) => { setToDate(e.target.value); setCurrentPage(1); }}
+                      data-testid="input-to-date"
+                    />
+                  </div>
+                  {hasActiveFilters && (
+                    <Button variant="ghost" size="sm" onClick={clearFilters} data-testid="button-clear-filters">
+                      Clear Filters
+                    </Button>
+                  )}
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -314,7 +377,7 @@ export default function AdminNvrIssues() {
               <div className="flex justify-center items-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
-            ) : filteredIssues.length === 0 ? (
+            ) : issues.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
                 <AlertCircle className="h-12 w-12 mx-auto mb-4 opacity-50" />
                 <p>No issues found</p>
@@ -337,7 +400,7 @@ export default function AdminNvrIssues() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filteredIssues.map((issue) => {
+                      {issues.map((issue) => {
                         const statusBadge = STATUS_BADGES[issue.status] || STATUS_BADGES.open;
                         const severityBadge = SEVERITY_BADGES[issue.severity] || SEVERITY_BADGES.medium;
                         return (
@@ -371,7 +434,7 @@ export default function AdminNvrIssues() {
                   </Table>
                 </div>
                 <div className="md:hidden space-y-3">
-                  {filteredIssues.map((issue) => {
+                  {issues.map((issue) => {
                     const statusBadge = STATUS_BADGES[issue.status] || STATUS_BADGES.open;
                     const severityBadge = SEVERITY_BADGES[issue.severity] || SEVERITY_BADGES.medium;
                     return (
@@ -412,6 +475,36 @@ export default function AdminNvrIssues() {
                     );
                   })}
                 </div>
+
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                    <div className="text-sm text-muted-foreground">
+                      Page {currentPage} of {totalPages} ({totalCount} total)
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                        disabled={currentPage <= 1}
+                        data-testid="button-prev-page"
+                      >
+                        <ChevronLeft className="h-4 w-4 mr-1" />
+                        Previous
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                        disabled={currentPage >= totalPages}
+                        data-testid="button-next-page"
+                      >
+                        Next
+                        <ChevronRight className="h-4 w-4 ml-1" />
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </>
             )}
           </CardContent>
@@ -524,18 +617,16 @@ export default function AdminNvrIssues() {
                 )}
               </div>
             )}
-            <DialogFooter className="gap-2">
-              <Button variant="destructive" onClick={() => selectedIssue && handleDelete(selectedIssue.id)} disabled={deleteMutation.isPending} data-testid="button-delete-issue">
-                {deleteMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Trash2 className="h-4 w-4 mr-2" />}
-                Delete
-              </Button>
-              <Button variant="outline" onClick={() => setShowDetailDialog(false)}>Close</Button>
+            <DialogFooter className="flex-col sm:flex-row gap-2">
               {selectedIssue?.status !== "resolved" && (
-                <Button onClick={handleResolve} disabled={updateMutation.isPending} data-testid="button-resolve-issue">
+                <Button onClick={handleResolve} disabled={updateMutation.isPending} data-testid="button-resolve">
                   {updateMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle className="h-4 w-4 mr-2" />}
                   Mark Resolved
                 </Button>
               )}
+              <Button variant="outline" onClick={() => setShowDetailDialog(false)} data-testid="button-close-dialog">
+                Close
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

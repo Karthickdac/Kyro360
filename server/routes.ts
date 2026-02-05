@@ -3186,7 +3186,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  // Admin: Get all issues with optional filters
+  // Admin: Get all issues with optional filters and pagination
   app.get("/api/admin/nvr-issues", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const sessionUser = req.user as any;
@@ -3197,15 +3197,20 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!user || user.role !== "admin") return res.sendStatus(403);
 
     try {
-      const { status, severity, providerId, customerId } = req.query;
-      const filters: { status?: string; severity?: string; providerId?: number; customerId?: string } = {};
-      if (status && typeof status === "string") filters.status = status;
-      if (severity && typeof severity === "string") filters.severity = severity;
+      const { status, severity, providerId, customerId, fromDate, toDate, search, page, limit } = req.query;
+      const filters: { status?: string; severity?: string; providerId?: number; customerId?: string; fromDate?: string; toDate?: string; search?: string; page?: number; limit?: number } = {};
+      if (status && typeof status === "string" && status !== "all") filters.status = status;
+      if (severity && typeof severity === "string" && severity !== "all") filters.severity = severity;
       if (providerId) filters.providerId = Number(providerId);
       if (customerId && typeof customerId === "string") filters.customerId = customerId;
+      if (fromDate && typeof fromDate === "string") filters.fromDate = fromDate;
+      if (toDate && typeof toDate === "string") filters.toDate = toDate;
+      if (search && typeof search === "string") filters.search = search;
+      if (page) filters.page = Number(page);
+      if (limit) filters.limit = Number(limit);
 
-      const issues = await storage.getNvrIssues(filters);
-      res.json(issues);
+      const result = await storage.getNvrIssuesPaginated(filters);
+      res.json(result);
     } catch (err) {
       console.error("[NVR Issues] Error fetching issues:", err);
       res.status(500).json({ message: "Failed to fetch issues" });

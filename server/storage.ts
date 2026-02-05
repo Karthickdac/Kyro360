@@ -159,6 +159,7 @@ export interface IStorage {
   deleteNvr(id: number): Promise<void>;
 
   // NVR Issues
+  getNvrIssuesPaginated(filters?: { status?: string; severity?: string; providerId?: number; customerId?: string; fromDate?: string; toDate?: string; search?: string; page?: number; limit?: number }): Promise<{ data: (NvrIssue & { nvrSerial?: string; customerName?: string; providerName?: string })[]; total: number; page: number; limit: number; totalPages: number; statusCounts: { open: number; resolved: number; unmatched: number } }>;
   getNvrIssues(filters?: { status?: string; severity?: string; providerId?: number; customerId?: string }): Promise<(NvrIssue & { nvrSerial?: string; customerName?: string; providerName?: string })[]>;
   getNvrIssuesByProvider(providerId: number): Promise<(NvrIssue & { nvrSerial?: string; customerName?: string })[]>;
   getNvrIssuesByCustomer(customerId: string): Promise<(NvrIssue & { nvrSerial?: string; providerName?: string })[]>;
@@ -1659,6 +1660,108 @@ export class DatabaseStorage implements IStorage {
   }
 
   // NVR Issues
+  async getNvrIssuesPaginated(filters?: { status?: string; severity?: string; providerId?: number; customerId?: string; fromDate?: string; toDate?: string; search?: string; page?: number; limit?: number }): Promise<{ data: (NvrIssue & { nvrSerial?: string; customerName?: string; providerName?: string })[]; total: number; page: number; limit: number; totalPages: number; statusCounts: { open: number; resolved: number; unmatched: number } }> {
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 20;
+    const offset = (page - 1) * limit;
+
+    const conditions = [];
+    if (filters?.status) conditions.push(eq(nvrIssues.status, filters.status));
+    if (filters?.severity) conditions.push(eq(nvrIssues.severity, filters.severity));
+    if (filters?.providerId) conditions.push(eq(nvrIssues.providerId, filters.providerId));
+    if (filters?.customerId) conditions.push(eq(nvrIssues.customerId, filters.customerId));
+    if (filters?.fromDate) {
+      conditions.push(gte(nvrIssues.reportedAt, new Date(filters.fromDate)));
+    }
+    if (filters?.toDate) {
+      conditions.push(lte(nvrIssues.reportedAt, new Date(filters.toDate + 'T23:59:59')));
+    }
+    if (filters?.search) {
+      const searchPattern = `%${filters.search}%`;
+      conditions.push(
+        or(
+          ilike(nvrIssues.summary, searchPattern),
+          ilike(nvrIssues.serialNumber, searchPattern),
+          ilike(nvrIssues.incidentType, searchPattern)
+        )
+      );
+    }
+
+    const baseCountQuery = conditions.length > 0 
+      ? db.select({ count: sql<number>`count(*)` }).from(nvrIssues).where(and(...conditions))
+      : db.select({ count: sql<number>`count(*)` }).from(nvrIssues);
+    
+    const countResult = await baseCountQuery;
+    const total = Number(countResult[0]?.count || 0);
+
+    const baseQuery = conditions.length > 0 
+      ? db.select().from(nvrIssues).where(and(...conditions))
+      : db.select().from(nvrIssues);
+
+    const issues = await baseQuery
+      .orderBy(desc(nvrIssues.reportedAt))
+      .limit(limit)
+      .offset(offset);
+
+    const enrichedIssues = await Promise.all(issues.map(async (issue) => {
+      let nvrSerial: string | undefined;
+      let customerName: string | undefined;
+      let providerName: string | undefined;
+
+      if (issue.nvrId) {
+        const nvr = await this.getNvr(issue.nvrId);
+        nvrSerial = nvr?.serialNumber;
+      } else if (issue.serialNumber) {
+        nvrSerial = issue.serialNumber;
+      }
+
+      if (issue.customerId) {
+        const customer = await this.getUser(issue.customerId);
+        customerName = customer?.fullName || customer?.username || undefined;
+      }
+
+      if (issue.providerId) {
+        const provider = await this.getProvider(issue.providerId);
+        providerName = provider?.shopName || undefined;
+      }
+
+      return { ...issue, nvrSerial, customerName, providerName };
+    }));
+
+    const dateConditions: ReturnType<typeof gte>[] = [];
+    if (filters?.fromDate) {
+      dateConditions.push(gte(nvrIssues.reportedAt, new Date(filters.fromDate)));
+    }
+    if (filters?.toDate) {
+      dateConditions.push(lte(nvrIssues.reportedAt, new Date(filters.toDate + 'T23:59:59')));
+    }
+
+    const statusCountsQuery = async (status: string) => {
+      const statusConditions = [...dateConditions, eq(nvrIssues.status, status)];
+      const result = await db.select({ count: sql<number>`count(*)` }).from(nvrIssues).where(and(...statusConditions));
+      return Number(result[0]?.count || 0);
+    };
+
+    const [openCount, resolvedCount, unmatchedCount] = await Promise.all([
+      dateConditions.length > 0 ? statusCountsQuery("open") : db.select({ count: sql<number>`count(*)` }).from(nvrIssues).where(eq(nvrIssues.status, "open")).then(r => Number(r[0]?.count || 0)),
+      dateConditions.length > 0 ? statusCountsQuery("resolved") : db.select({ count: sql<number>`count(*)` }).from(nvrIssues).where(eq(nvrIssues.status, "resolved")).then(r => Number(r[0]?.count || 0)),
+      dateConditions.length > 0 ? statusCountsQuery("unmatched") : db.select({ count: sql<number>`count(*)` }).from(nvrIssues).where(eq(nvrIssues.status, "unmatched")).then(r => Number(r[0]?.count || 0)),
+    ]);
+
+    return {
+      data: enrichedIssues,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+      statusCounts: {
+        open: openCount,
+        resolved: resolvedCount,
+        unmatched: unmatchedCount,
+      },
+    };
+  }
+
   async getNvrIssues(filters?: { status?: string; severity?: string; providerId?: number; customerId?: string }): Promise<(NvrIssue & { nvrSerial?: string; customerName?: string; providerName?: string })[]> {
     const conditions = [];
     if (filters?.status) conditions.push(eq(nvrIssues.status, filters.status));
