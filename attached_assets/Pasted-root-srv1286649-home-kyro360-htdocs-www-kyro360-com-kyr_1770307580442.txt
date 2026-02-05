@@ -1,0 +1,17 @@
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360# pm2 reload all --force
+Use --update-env to update environment variables
+[PM2] Applying action reloadProcessId on app [all](ids: [ 0, 1 ])
+[PM2] [kyro360](0) ✓
+[PM2] [kyro360](1) ✓
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360# tail -f /home/kyro360/htdocs/www.kyro360.com/kyro360/logs/out-0.log
+2026-02-05T16:04:30: [Email Ingestion] IMAP not configured, scheduler not started
+2026-02-05T16:04:30: [Email Cleanup] IMAP not configured, scheduler not started
+2026-02-05T16:04:30: 4:04:30 PM [express] serving on port 5000
+2026-02-05T16:04:37: 4:04:37 PM [express] GET /api/admin/me/permissions 304 in 20ms :: {"role":{"id":1,"name":"super_admin","displayName":"Super Admin","description":"Full access to all admin features including role management","permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSystem":true,"createdAt":"2026-01-12T16:52:39.931Z","updatedAt":"2026-01-12T16:52:39.931Z"},"permissions":["dashboard:view","customers:view","customers:manage","partners:view","partners:manage","products:view","products:manage","orders:view","orders:manage","leads:view","leads:manage","leads:assign","billing:view","billing:manage","nvrs:view","nvrs:manage","nvr_issues:view","nvr_issues:manage","workers:view","workers:manage","plans:view","plans:manage","settings:view","settings:manage","roles:view","roles:manage"],"isSuperAdmin":true,"isSupportTeamMember":true}
+2026-02-05T16:04:37: 4:04:37 PM [express] GET /api/notifications/count 304 in 4ms :: {"count":0}
+2026-02-05T16:04:40: 4:04:40 PM [express] GET /api/admin/nvrs 304 in 8ms :: [{"id":1,"serialNumber":"1620231012CCRRAH0293138WCVU","brand":"HikVision","model":"PSM TEMPLE","customerId":"39266a6e-f373-4766-adfc-48f4cd3295ec","providerId":2,"installedAt":"2026-01-10T00:00:00.000Z","notes":"psm","createdAt":"2026-01-11T17:35:09.871Z","updatedAt":"2026-01-11T17:38:28.532Z","customerFullName":"Karthick","customerFirstName":null,"customerUsername":"user_7358337470","customerPhone":"7358337470","providerName":"Visual Defence","customerName":"Karthick"}]
+2026-02-05T16:04:53: 4:04:53 PM [express] GET /api/admin/nvr-issues 304 in 22ms :: []
+2026-02-05T16:05:14: 4:05:14 PM [express] GET /api/admin/nvr-issues 304 in 24ms :: []
+2026-02-05T16:05:16: 4:05:16 PM [express] GET /api/admin/nvr-issues 304 in 5ms :: []
+2026-02-05T16:05:35: 4:05:35 PM [express] GET /api/admin/nvr-issues 304 in 22ms :: []
+2026-02-05T16:05:55: 4:05:55 PM [express] GET /api/admin/nvr-issues 304 in 20ms :: []
