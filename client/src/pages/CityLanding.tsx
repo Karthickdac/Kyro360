@@ -2,7 +2,7 @@ import { useParams, useLocation } from "wouter";
 import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Shield, Camera, Wrench, Phone, MapPin, CheckCircle, Star } from "lucide-react";
+import { Shield, Camera, Wrench, Phone, MapPin, CheckCircle, Star, Mail, Building2 } from "lucide-react";
 
 const cityData: Record<string, { name: string; districts: string[]; description: string }> = {
   chennai: {
@@ -80,9 +80,13 @@ export default function CityLanding() {
     "@type": "LocalBusiness",
     "name": `Kyro 360 - CCTV Services in ${cityInfo.name}`,
     "description": `Professional CCTV installation and maintenance services in ${cityInfo.name}, Tamil Nadu`,
+    "telephone": "+91-9514444063",
+    "email": "Support@kyro360.com",
     "address": {
       "@type": "PostalAddress",
-      "addressLocality": cityInfo.name,
+      "streetAddress": "2nd Floor, Kyro Tower, Opp to SRV School, Natham Road",
+      "addressLocality": "Dindigul",
+      "postalCode": "624005",
       "addressRegion": "Tamil Nadu",
       "addressCountry": "IN"
     },
@@ -233,6 +237,52 @@ export default function CityLanding() {
           </div>
         </section>
 
+        {/* Contact Section */}
+        <section className="py-16 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <h2 className="text-2xl md:text-3xl font-bold text-center mb-12">
+              Contact Us
+            </h2>
+            <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+              <Card data-testid="card-contact-phone">
+                <CardContent className="p-6 text-center">
+                  <Phone className="h-10 w-10 mx-auto mb-4 text-[hsl(221,83%,60%)]" />
+                  <h3 className="font-semibold mb-2" data-testid="text-contact-phone-title">Call Us</h3>
+                  <a 
+                    href="tel:+919514444063" 
+                    className="text-[hsl(221,83%,60%)] hover:underline"
+                    data-testid="link-phone"
+                  >
+                    +91-9514444063
+                  </a>
+                </CardContent>
+              </Card>
+              <Card data-testid="card-contact-email">
+                <CardContent className="p-6 text-center">
+                  <Mail className="h-10 w-10 mx-auto mb-4 text-[hsl(221,83%,60%)]" />
+                  <h3 className="font-semibold mb-2" data-testid="text-contact-email-title">Email Us</h3>
+                  <a 
+                    href="mailto:Support@kyro360.com" 
+                    className="text-[hsl(221,83%,60%)] hover:underline"
+                    data-testid="link-email"
+                  >
+                    Support@kyro360.com
+                  </a>
+                </CardContent>
+              </Card>
+              <Card data-testid="card-contact-office">
+                <CardContent className="p-6 text-center">
+                  <Building2 className="h-10 w-10 mx-auto mb-4 text-[hsl(221,83%,60%)]" />
+                  <h3 className="font-semibold mb-2" data-testid="text-contact-office-title">Corporate Office</h3>
+                  <p className="text-sm text-muted-foreground" data-testid="text-office-address">
+                    2nd Floor, Kyro Tower, Opp to SRV School, Natham Road, Dindigul - 624005
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
         {/* CTA Section */}
         <section className="py-16 bg-[#0f1c3f] text-white">
           <div className="container mx-auto px-4 text-center">
@@ -261,9 +311,16 @@ export default function CityLanding() {
                 Kyro 360 provides professional CCTV installation, maintenance, and NVR support 
                 services across {cityInfo.name} and all of Tamil Nadu.
               </p>
-              <p>
+              <p className="mb-4">
                 Serving: {cityInfo.districts.join(", ")} and surrounding areas in {cityInfo.name}.
               </p>
+              <div className="flex flex-wrap justify-center gap-4 text-xs">
+                <span data-testid="text-footer-phone">Call: +91-9514444063</span>
+                <span>|</span>
+                <span data-testid="text-footer-email">Email: Support@kyro360.com</span>
+                <span>|</span>
+                <span data-testid="text-footer-address">Corporate Office: Dindigul - 624005</span>
+              </div>
             </div>
           </div>
         </footer>
