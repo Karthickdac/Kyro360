@@ -4,6 +4,7 @@ import {
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
   quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests, billingSettings, labourers, adminRoles, adminUserRoles,
   systemSettings, supportTariffs, supportTickets, supportAppointments, supportTeamMembers,
+  broadcastTemplates, broadcastCampaigns, broadcastRecipients,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
@@ -21,7 +22,9 @@ import {
   type SystemSetting, type InsertSystemSetting,
   type SupportTariff, type InsertSupportTariff, type SupportTicket, type InsertSupportTicket,
   type SupportAppointment, type InsertSupportAppointment,
-  type SupportTeamMember, type InsertSupportTeamMember
+  type SupportTeamMember, type InsertSupportTeamMember,
+  type BroadcastTemplate, type InsertBroadcastTemplate, type BroadcastCampaign, type InsertBroadcastCampaign,
+  type BroadcastRecipient, type InsertBroadcastRecipient
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray, gte, lte } from "drizzle-orm";
@@ -291,6 +294,25 @@ export interface IStorage {
   incrementTeamMemberTicketCount(userId: string): Promise<void>;
   decrementTeamMemberTicketCount(userId: string): Promise<void>;
   getAdminUsersForSupportTeam(): Promise<{ id: string; username: string | null; firstName: string | null; lastName: string | null }[]>;
+
+  // Broadcast Templates
+  getBroadcastTemplates(): Promise<BroadcastTemplate[]>;
+  getBroadcastTemplate(id: number): Promise<BroadcastTemplate | undefined>;
+  createBroadcastTemplate(template: InsertBroadcastTemplate): Promise<BroadcastTemplate>;
+  updateBroadcastTemplate(id: number, updates: Partial<BroadcastTemplate>): Promise<BroadcastTemplate>;
+  deleteBroadcastTemplate(id: number): Promise<void>;
+
+  // Broadcast Campaigns
+  getBroadcastCampaigns(): Promise<BroadcastCampaign[]>;
+  getBroadcastCampaign(id: number): Promise<BroadcastCampaign | undefined>;
+  createBroadcastCampaign(campaign: InsertBroadcastCampaign): Promise<BroadcastCampaign>;
+  updateBroadcastCampaign(id: number, updates: Partial<BroadcastCampaign>): Promise<BroadcastCampaign>;
+  deleteBroadcastCampaign(id: number): Promise<void>;
+
+  // Broadcast Recipients
+  getBroadcastRecipientsByCampaign(campaignId: number): Promise<BroadcastRecipient[]>;
+  createBroadcastRecipient(recipient: InsertBroadcastRecipient): Promise<BroadcastRecipient>;
+  updateBroadcastRecipient(id: number, updates: Partial<BroadcastRecipient>): Promise<BroadcastRecipient>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2939,6 +2961,79 @@ export class DatabaseStorage implements IStorage {
     const existingUserIds = new Set(existingMembers.map(m => m.userId));
     
     return adminUsers.filter(u => !existingUserIds.has(u.id));
+  }
+
+  // Broadcast Templates
+  async getBroadcastTemplates(): Promise<BroadcastTemplate[]> {
+    return db.select().from(broadcastTemplates).orderBy(desc(broadcastTemplates.createdAt));
+  }
+
+  async getBroadcastTemplate(id: number): Promise<BroadcastTemplate | undefined> {
+    const [template] = await db.select().from(broadcastTemplates).where(eq(broadcastTemplates.id, id));
+    return template;
+  }
+
+  async createBroadcastTemplate(template: InsertBroadcastTemplate): Promise<BroadcastTemplate> {
+    const [created] = await db.insert(broadcastTemplates).values(template).returning();
+    return created;
+  }
+
+  async updateBroadcastTemplate(id: number, updates: Partial<BroadcastTemplate>): Promise<BroadcastTemplate> {
+    const [updated] = await db.update(broadcastTemplates)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(broadcastTemplates.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteBroadcastTemplate(id: number): Promise<void> {
+    await db.delete(broadcastTemplates).where(eq(broadcastTemplates.id, id));
+  }
+
+  // Broadcast Campaigns
+  async getBroadcastCampaigns(): Promise<BroadcastCampaign[]> {
+    return db.select().from(broadcastCampaigns).orderBy(desc(broadcastCampaigns.createdAt));
+  }
+
+  async getBroadcastCampaign(id: number): Promise<BroadcastCampaign | undefined> {
+    const [campaign] = await db.select().from(broadcastCampaigns).where(eq(broadcastCampaigns.id, id));
+    return campaign;
+  }
+
+  async createBroadcastCampaign(campaign: InsertBroadcastCampaign): Promise<BroadcastCampaign> {
+    const [created] = await db.insert(broadcastCampaigns).values(campaign as any).returning();
+    return created;
+  }
+
+  async updateBroadcastCampaign(id: number, updates: Partial<BroadcastCampaign>): Promise<BroadcastCampaign> {
+    const [updated] = await db.update(broadcastCampaigns)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(broadcastCampaigns.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteBroadcastCampaign(id: number): Promise<void> {
+    await db.delete(broadcastRecipients).where(eq(broadcastRecipients.campaignId, id));
+    await db.delete(broadcastCampaigns).where(eq(broadcastCampaigns.id, id));
+  }
+
+  // Broadcast Recipients
+  async getBroadcastRecipientsByCampaign(campaignId: number): Promise<BroadcastRecipient[]> {
+    return db.select().from(broadcastRecipients).where(eq(broadcastRecipients.campaignId, campaignId));
+  }
+
+  async createBroadcastRecipient(recipient: InsertBroadcastRecipient): Promise<BroadcastRecipient> {
+    const [created] = await db.insert(broadcastRecipients).values(recipient).returning();
+    return created;
+  }
+
+  async updateBroadcastRecipient(id: number, updates: Partial<BroadcastRecipient>): Promise<BroadcastRecipient> {
+    const [updated] = await db.update(broadcastRecipients)
+      .set(updates)
+      .where(eq(broadcastRecipients.id, id))
+      .returning();
+    return updated;
   }
 }
 
