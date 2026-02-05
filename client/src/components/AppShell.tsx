@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
 import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings, BarChart3, Headphones, Video, ChevronDown, IndianRupee } from "lucide-react";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
+import { PushNotificationPrompt } from "@/components/PushNotificationPrompt";
 import {
   Popover,
   PopoverContent,
@@ -491,6 +492,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Main Content */}
         <main className="flex-1 p-4 md:p-6 overflow-y-auto">{children}</main>
       </div>
+
+      {/* Push Notification First-time Prompt */}
+      <PushNotificationPrompt />
     </div>
   );
 }
