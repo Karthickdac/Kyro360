@@ -717,6 +717,69 @@ export const adminUserRoles = pgTable("admin_user_roles", {
 export const insertAdminRoleSchema = createInsertSchema(adminRoles).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertAdminUserRoleSchema = createInsertSchema(adminUserRoles).omit({ id: true, assignedAt: true });
 
+// Broadcast Templates - Reusable message templates
+export const broadcastTemplates = pgTable("broadcast_templates", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  content: text("content").notNull(),
+  channel: varchar("channel", { length: 20 }).notNull().default("both"), // whatsapp, sms, both
+  category: varchar("category", { length: 50 }), // promotional, transactional, alert
+  isActive: boolean("is_active").default(true),
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Broadcast Campaigns - Main broadcast records
+export const broadcastCampaigns = pgTable("broadcast_campaigns", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  message: text("message").notNull(),
+  channel: varchar("channel", { length: 20 }).notNull(), // whatsapp, sms, both
+  audienceType: varchar("audience_type", { length: 50 }).notNull(), // all_partners, all_customers, specific_users, custom_numbers
+  audienceFilter: jsonb("audience_filter").$type<{
+    districts?: string[];
+    cities?: string[];
+    subscriptionStatus?: string;
+    userIds?: string[];
+    phoneNumbers?: string[];
+  }>(),
+  templateId: integer("template_id").references(() => broadcastTemplates.id),
+  status: varchar("status", { length: 20 }).notNull().default("draft"), // draft, scheduled, sending, completed, failed, cancelled
+  scheduledAt: timestamp("scheduled_at"),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  totalRecipients: integer("total_recipients").default(0),
+  sentCount: integer("sent_count").default(0),
+  deliveredCount: integer("delivered_count").default(0),
+  failedCount: integer("failed_count").default(0),
+  createdBy: varchar("created_by").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Broadcast Recipients - Individual recipient delivery status
+export const broadcastRecipients = pgTable("broadcast_recipients", {
+  id: serial("id").primaryKey(),
+  campaignId: integer("campaign_id").references(() => broadcastCampaigns.id).notNull(),
+  userId: varchar("user_id").references(() => users.id),
+  phoneNumber: varchar("phone_number", { length: 20 }).notNull(),
+  recipientName: varchar("recipient_name", { length: 255 }),
+  recipientType: varchar("recipient_type", { length: 20 }), // partner, customer, custom
+  whatsappStatus: varchar("whatsapp_status", { length: 20 }).default("pending"), // pending, sent, delivered, failed
+  smsStatus: varchar("sms_status", { length: 20 }).default("pending"), // pending, sent, delivered, failed
+  whatsappSentAt: timestamp("whatsapp_sent_at"),
+  smsSentAt: timestamp("sms_sent_at"),
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  campaignIdIdx: index("broadcast_recipients_campaign_id_idx").on(table.campaignId),
+}));
+
+export const insertBroadcastTemplateSchema = createInsertSchema(broadcastTemplates).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertBroadcastCampaignSchema = createInsertSchema(broadcastCampaigns).omit({ id: true, createdAt: true, updatedAt: true, status: true, startedAt: true, completedAt: true, totalRecipients: true, sentCount: true, deliveredCount: true, failedCount: true });
+export const insertBroadcastRecipientSchema = createInsertSchema(broadcastRecipients).omit({ id: true, createdAt: true });
+
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
 export type Service = typeof services.$inferSelect;
@@ -786,6 +849,12 @@ export type AdminUserRole = typeof adminUserRoles.$inferSelect;
 export type InsertAdminUserRole = z.infer<typeof insertAdminUserRoleSchema>;
 export type SystemSetting = typeof systemSettings.$inferSelect;
 export type InsertSystemSetting = z.infer<typeof insertSystemSettingSchema>;
+export type BroadcastTemplate = typeof broadcastTemplates.$inferSelect;
+export type InsertBroadcastTemplate = z.infer<typeof insertBroadcastTemplateSchema>;
+export type BroadcastCampaign = typeof broadcastCampaigns.$inferSelect;
+export type InsertBroadcastCampaign = z.infer<typeof insertBroadcastCampaignSchema>;
+export type BroadcastRecipient = typeof broadcastRecipients.$inferSelect;
+export type InsertBroadcastRecipient = z.infer<typeof insertBroadcastRecipientSchema>;
 
 // Available admin permissions
 export const ADMIN_PERMISSIONS = {
@@ -844,6 +913,10 @@ export const ADMIN_PERMISSIONS = {
   // Admin Roles (Super Admin only)
   ROLES_VIEW: "roles:view",
   ROLES_MANAGE: "roles:manage",
+  
+  // Broadcast Notifications
+  BROADCAST_VIEW: "broadcast:view",
+  BROADCAST_MANAGE: "broadcast:manage",
 } as const;
 
 export type AdminPermission = typeof ADMIN_PERMISSIONS[keyof typeof ADMIN_PERMISSIONS];
