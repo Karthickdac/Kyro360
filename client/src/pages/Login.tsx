@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
-import { Loader2, Shield, Eye, Wrench, ArrowRight, ArrowLeft, Upload, User, Building2 } from "lucide-react";
+import { Loader2, Shield, Eye, Wrench, ArrowRight, ArrowLeft, Upload, User, Building2, Phone, Mail, MapPin } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
@@ -330,8 +330,24 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="text-sm text-gray-500">
-          Trusted by 500+ businesses across the country
+        <div className="space-y-4">
+          <div className="text-sm text-gray-500">
+            Trusted by 500+ businesses across the country
+          </div>
+          <div className="flex flex-col gap-2 text-sm text-gray-400">
+            <div className="flex items-center gap-2">
+              <Phone className="w-4 h-4" />
+              <a href="tel:+919514444063" className="hover:text-white transition-colors">+91-9514444063</a>
+            </div>
+            <div className="flex items-center gap-2">
+              <Mail className="w-4 h-4" />
+              <a href="mailto:Support@kyro360.com" className="hover:text-white transition-colors">Support@kyro360.com</a>
+            </div>
+            <div className="flex items-start gap-2">
+              <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span>2nd Floor, Kyro Tower, Opp to SRV School, Natham Road, Dindigul - 624005</span>
+            </div>
+          </div>
         </div>
       </div>
 
