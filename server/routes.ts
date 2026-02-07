@@ -1063,18 +1063,27 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         };
       }
       
-      // Get customer name
       let customerName: string | undefined;
       let customerPhone: string | undefined;
+      let customerAddress: string | undefined;
+      let customerCity: string | undefined;
+      let customerDistrict: string | undefined;
+      let customerPinCode: string | undefined;
+      let customerEmail: string | undefined;
       if (lead.customerId) {
         const customer = await storage.getUser(lead.customerId);
         if (customer) {
           customerName = customer.fullName || customer.username || undefined;
           customerPhone = customer.phoneNumber || undefined;
+          customerAddress = customer.address || undefined;
+          customerCity = customer.city || undefined;
+          customerDistrict = customer.district || undefined;
+          customerPinCode = customer.pinCode || undefined;
+          customerEmail = customer.email || undefined;
         }
       }
       
-      return { ...lead, quotationDetails, customerName, customerPhone };
+      return { ...lead, quotationDetails, customerName, customerPhone, customerAddress, customerCity, customerDistrict, customerPinCode, customerEmail };
     }));
     
     res.json(leadsWithQuotations);

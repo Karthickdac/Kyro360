@@ -52,6 +52,13 @@ interface QuotationDetails {
 
 type LeadWithQuotation = Lead & {
   quotationDetails?: QuotationDetails | null;
+  customerName?: string;
+  customerPhone?: string;
+  customerAddress?: string;
+  customerCity?: string;
+  customerDistrict?: string;
+  customerPinCode?: string;
+  customerEmail?: string;
 };
 
 interface LeadActivity {
@@ -565,6 +572,44 @@ export default function ProviderLeads() {
                     <div><span className="text-muted-foreground">Created:</span> {selectedLead.createdAt ? format(new Date(selectedLead.createdAt), "PPp") : "N/A"}</div>
                   </CardContent>
                 </Card>
+
+                {(selectedLead.customerName || selectedLead.customerPhone) && (
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium flex items-center gap-2">
+                        <User className="w-4 h-4" /> Customer Information
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2 text-sm">
+                      {selectedLead.customerName && (
+                        <div className="flex items-center gap-2">
+                          <User className="w-4 h-4 text-muted-foreground" />
+                          <span>{selectedLead.customerName}</span>
+                        </div>
+                      )}
+                      {selectedLead.customerPhone && (
+                        <div className="flex items-center gap-2">
+                          <Phone className="w-4 h-4 text-muted-foreground" />
+                          <a href={`tel:${selectedLead.customerPhone}`} className="text-primary hover:underline" data-testid="link-customer-phone">{selectedLead.customerPhone}</a>
+                        </div>
+                      )}
+                      {selectedLead.customerEmail && (
+                        <div className="flex items-center gap-2">
+                          <Send className="w-4 h-4 text-muted-foreground" />
+                          <a href={`mailto:${selectedLead.customerEmail}`} className="text-primary hover:underline" data-testid="link-customer-email">{selectedLead.customerEmail}</a>
+                        </div>
+                      )}
+                      {(selectedLead.customerAddress || selectedLead.customerCity || selectedLead.customerDistrict) && (
+                        <div className="flex items-start gap-2">
+                          <MapPin className="w-4 h-4 text-muted-foreground mt-0.5" />
+                          <span>
+                            {[selectedLead.customerAddress, selectedLead.customerCity, selectedLead.customerDistrict, selectedLead.customerPinCode].filter(Boolean).join(", ")}
+                          </span>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
 
                 {(selectedLead.quotationAmount || selectedLead.quotationDetails || selectedLead.paymentAmount) && (
                   <Card>
