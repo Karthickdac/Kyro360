@@ -4,7 +4,7 @@ import {
   productCategories, productBrands, cartItems, subscriptionPlans, partnerSubscriptions, nvrs, nvrIssues, notifications, pushSubscriptions,
   quotations, quotationItems, bills, wallets, walletTransactions, payoutRequests, billingSettings, labourers, adminRoles, adminUserRoles,
   systemSettings, supportTariffs, supportTickets, supportAppointments, supportTeamMembers,
-  broadcastTemplates, broadcastCampaigns, broadcastRecipients,
+  broadcastTemplates, broadcastCampaigns, broadcastRecipients, auditLogs,
   type User, type Provider, type InsertProvider, type Service, type InsertService,
   type Lead, type InsertLead, type Product, type InsertProduct, type Order, type InsertOrder, type OrderItem,
   type ProviderReview, type InsertReview, type Conversation, type Message, type InsertMessage,
@@ -24,7 +24,8 @@ import {
   type SupportAppointment, type InsertSupportAppointment,
   type SupportTeamMember, type InsertSupportTeamMember,
   type BroadcastTemplate, type InsertBroadcastTemplate, type BroadcastCampaign, type InsertBroadcastCampaign,
-  type BroadcastRecipient, type InsertBroadcastRecipient
+  type BroadcastRecipient, type InsertBroadcastRecipient,
+  type AuditLog, type InsertAuditLog
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
 import { eq, ilike, and, desc, avg, sql, or, count, inArray, notInArray, gte, lte } from "drizzle-orm";
@@ -3241,6 +3242,34 @@ export class DatabaseStorage implements IStorage {
       .where(eq(broadcastRecipients.id, id))
       .returning();
     return updated;
+  }
+  async createAuditLog(data: InsertAuditLog): Promise<AuditLog> {
+    const [log] = await db.insert(auditLogs).values(data).returning();
+    return log;
+  }
+
+  async getAuditLogs(filters?: { entityType?: string; action?: string; limit?: number; offset?: number }): Promise<{ logs: AuditLog[]; total: number }> {
+    const conditions = [];
+    if (filters?.entityType) {
+      conditions.push(eq(auditLogs.entityType, filters.entityType));
+    }
+    if (filters?.action) {
+      conditions.push(eq(auditLogs.action, filters.action));
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const [totalResult] = await db.select({ count: count() }).from(auditLogs).where(whereClause);
+    const total = totalResult?.count || 0;
+
+    let query = db.select().from(auditLogs).where(whereClause).orderBy(desc(auditLogs.createdAt));
+
+    const limit = filters?.limit || 50;
+    const offset = filters?.offset || 0;
+
+    const logs = await query.limit(limit).offset(offset);
+
+    return { logs, total };
   }
 }
 
