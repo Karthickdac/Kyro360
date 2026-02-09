@@ -21,7 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { 
   Clock, UserPlus, Loader2, Phone, MapPin, User, Store, Search, Filter, 
   CheckCircle, XCircle, AlertCircle, RefreshCw, Calendar, FileText, 
-  DollarSign, Star, MessageSquare, Eye, AlertTriangle, Briefcase, Plus
+  DollarSign, Star, MessageSquare, Eye, AlertTriangle, Briefcase, Plus, Trash2
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import {
@@ -78,6 +78,9 @@ export default function AdminLeads() {
   const [showAllReassignProviders, setShowAllReassignProviders] = useState(false);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState<LeadWithDetails | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteLead, setDeleteLead] = useState<LeadWithDetails | null>(null);
+  const [deleteReason, setDeleteReason] = useState("");
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [createProviderPopoverOpen, setCreateProviderPopoverOpen] = useState(false);
   const [createProviderSearch, setCreateProviderSearch] = useState("");
@@ -250,6 +253,33 @@ export default function AdminLeads() {
       toast({ variant: "destructive", title: "Failed to create lead", description: error?.message || "Please try again" });
     },
   });
+
+  const deleteLeadMutation = useMutation({
+    mutationFn: async ({ id, reason }: { id: number; reason: string }) => {
+      await apiRequest("DELETE", `/api/admin/leads/${id}`, { reason });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/leads/detailed"] });
+      toast({ title: "Lead deleted successfully" });
+      setDeleteDialogOpen(false);
+      setDeleteLead(null);
+      setDeleteReason("");
+    },
+    onError: (error: any) => {
+      toast({ variant: "destructive", title: "Failed to delete lead", description: error?.message || "Please try again" });
+    },
+  });
+
+  const openDeleteDialog = (lead: LeadWithDetails) => {
+    setDeleteLead(lead);
+    setDeleteReason("");
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteLead = () => {
+    if (!deleteLead || !deleteReason.trim()) return;
+    deleteLeadMutation.mutate({ id: deleteLead.id, reason: deleteReason.trim() });
+  };
 
   const handleCreateLead = () => {
     if (!createFormData.customerName.trim() || !createFormData.customerPhone.trim() || !createFormData.description.trim()) {
@@ -586,15 +616,25 @@ export default function AdminLeads() {
                       </div>
 
                       <div className="flex flex-col gap-2 min-w-[200px]">
-                        <Button
-                          variant="outline"
-                          className="w-full"
-                          onClick={() => openDetailsDialog(lead)}
-                          data-testid={`button-view-details-${lead.id}`}
-                        >
-                          <Eye className="w-4 h-4 mr-2" />
-                          View Details
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            className="flex-1"
+                            onClick={() => openDetailsDialog(lead)}
+                            data-testid={`button-view-details-${lead.id}`}
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            View Details
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => openDeleteDialog(lead)}
+                            data-testid={`button-delete-lead-${lead.id}`}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
                         
                         {lead.status === "new" && (
                           <div className="space-y-2">
@@ -1220,6 +1260,58 @@ export default function AdminLeads() {
                 <Plus className="w-4 h-4 mr-2" />
               )}
               Create Lead
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Lead #{deleteLead?.id}</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this lead? This action cannot be undone. All associated activity history will be removed.
+            </DialogDescription>
+          </DialogHeader>
+          {deleteLead && (
+            <div className="space-y-3">
+              <div className="text-sm space-y-1">
+                <div><span className="text-muted-foreground">Customer:</span> {deleteLead.customerName || "Unknown"}</div>
+                <div><span className="text-muted-foreground">Description:</span> {deleteLead.description}</div>
+                <div><span className="text-muted-foreground">Status:</span> {statusConfig[deleteLead.status]?.label || deleteLead.status}</div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="delete-lead-reason">Reason for deletion *</Label>
+                <Textarea
+                  id="delete-lead-reason"
+                  placeholder="Enter the reason for deleting this lead..."
+                  value={deleteReason}
+                  onChange={(e) => setDeleteReason(e.target.value)}
+                  data-testid="input-delete-lead-reason"
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}
+              data-testid="button-cancel-delete-lead"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteLead}
+              disabled={!deleteReason.trim() || deleteLeadMutation.isPending}
+              data-testid="button-confirm-delete-lead"
+            >
+              {deleteLeadMutation.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Trash2 className="w-4 h-4 mr-2" />
+              )}
+              Delete Lead
             </Button>
           </DialogFooter>
         </DialogContent>

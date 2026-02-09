@@ -2270,6 +2270,52 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(partner);
   });
 
+  app.delete("/api/admin/partners/:id", requirePermission(ADMIN_PERMISSIONS.PARTNERS_MANAGE), async (req, res) => {
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+
+    const partnerId = Number(req.params.id);
+    const provider = await storage.getProvider(partnerId);
+    if (!provider) {
+      return res.status(404).json({ message: "Partner not found" });
+    }
+
+    const { reason } = req.body || {};
+    if (!reason || typeof reason !== "string" || reason.trim().length === 0) {
+      return res.status(400).json({ message: "Deletion reason is required" });
+    }
+
+    await storage.deleteProvider(partnerId);
+
+    if (provider.userId) {
+      await storage.updateUser(provider.userId, { role: "customer" });
+    }
+
+    console.log(`[ADMIN] Partner #${partnerId} (${provider.shopName}) deleted by admin ${userId}. Reason: ${reason.trim()}`);
+    res.json({ success: true, message: "Partner deleted successfully" });
+  });
+
+  app.delete("/api/admin/leads/:id", requirePermission(ADMIN_PERMISSIONS.LEADS_MANAGE), async (req, res) => {
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+
+    const leadId = Number(req.params.id);
+    const lead = await storage.getLead(leadId);
+    if (!lead) {
+      return res.status(404).json({ message: "Lead not found" });
+    }
+
+    const { reason } = req.body || {};
+    if (!reason || typeof reason !== "string" || reason.trim().length === 0) {
+      return res.status(400).json({ message: "Deletion reason is required" });
+    }
+
+    await storage.deleteLead(leadId);
+
+    console.log(`[ADMIN] Lead #${leadId} deleted by admin ${userId}. Reason: ${reason.trim()}`);
+    res.json({ success: true, message: "Lead deleted successfully" });
+  });
+
   // ========== ADMIN ORDER MANAGEMENT ==========
   app.get("/api/admin/orders", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);

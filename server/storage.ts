@@ -27,7 +27,7 @@ import {
   type BroadcastRecipient, type InsertBroadcastRecipient
 } from "@shared/schema";
 import { type UpsertUser } from "@shared/models/auth";
-import { eq, ilike, and, desc, avg, sql, or, count, inArray, gte, lte } from "drizzle-orm";
+import { eq, ilike, and, desc, avg, sql, or, count, inArray, notInArray, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // User & Auth
@@ -73,6 +73,8 @@ export interface IStorage {
   getPartnersWithFilters(filters: { search?: string; district?: string; city?: string; status?: string; page?: number; limit?: number }): Promise<{ data: Provider[]; total: number }>;
   createProvider(provider: InsertProvider): Promise<Provider>;
   updateProvider(id: number, updates: Partial<InsertProvider>): Promise<Provider>;
+  deleteProvider(id: number): Promise<void>;
+  canDeleteProvider(id: number): Promise<{ canDelete: boolean; reason?: string }>;
 
   // Services
   getServices(providerId?: number, category?: string): Promise<Service[]>;
@@ -83,6 +85,7 @@ export interface IStorage {
   getLead(id: number): Promise<Lead | undefined>;
   createLead(lead: InsertLead): Promise<Lead>;
   updateLead(id: number, updates: Partial<Lead>): Promise<Lead>;
+  deleteLead(id: number): Promise<void>;
   createLeadFromCall(customerId: string, providerId: number, description: string): Promise<Lead>;
   getLeadsWithDetails(): Promise<(Lead & { customerName?: string; customerPhone?: string; customerCity?: string; customerDistrict?: string; providerName?: string; providerPhone?: string })[]>;
   
@@ -740,6 +743,61 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  async deleteProvider(id: number): Promise<void> {
+    const providerLeads = await db.select({ id: leads.id }).from(leads).where(eq(leads.providerId, id));
+    const leadIds = providerLeads.map(l => l.id);
+    if (leadIds.length > 0) {
+      await db.delete(leadActivities).where(inArray(leadActivities.leadId, leadIds));
+      await db.delete(quotationItems).where(
+        inArray(quotationItems.quotationId,
+          db.select({ id: quotations.id }).from(quotations).where(inArray(quotations.leadId, leadIds))
+        )
+      );
+      await db.delete(quotations).where(inArray(quotations.leadId, leadIds));
+    }
+    await db.delete(leads).where(eq(leads.providerId, id));
+    await db.delete(leads).where(eq(leads.previousProviderId, id));
+    await db.delete(services).where(eq(services.providerId, id));
+    await db.delete(providerReviews).where(eq(providerReviews.providerId, id));
+    const providerConvos = await db.select({ id: conversations.id }).from(conversations).where(eq(conversations.providerId, id));
+    const convoIds = providerConvos.map(c => c.id);
+    if (convoIds.length > 0) {
+      await db.delete(messages).where(inArray(messages.conversationId, convoIds));
+    }
+    await db.delete(conversations).where(eq(conversations.providerId, id));
+    await db.delete(partnerSubscriptions).where(eq(partnerSubscriptions.providerId, id));
+    const providerNvrs = await db.select({ id: nvrs.id }).from(nvrs).where(eq(nvrs.providerId, id));
+    const nvrIds = providerNvrs.map(n => n.id);
+    if (nvrIds.length > 0) {
+      await db.delete(nvrIssues).where(inArray(nvrIssues.nvrId, nvrIds));
+    }
+    await db.delete(nvrs).where(eq(nvrs.providerId, id));
+    await db.delete(labourers).where(eq(labourers.providerId, id));
+    await db.delete(bills).where(eq(bills.providerId, id));
+    const providerWallets = await db.select({ id: wallets.id }).from(wallets).where(eq(wallets.providerId, id));
+    const walletIds = providerWallets.map(w => w.id);
+    if (walletIds.length > 0) {
+      await db.delete(walletTransactions).where(inArray(walletTransactions.walletId, walletIds));
+      await db.delete(payoutRequests).where(inArray(payoutRequests.walletId, walletIds));
+    }
+    await db.delete(wallets).where(eq(wallets.providerId, id));
+    await db.delete(supportTickets).where(eq(supportTickets.providerId, id));
+    await db.delete(providers).where(eq(providers.id, id));
+  }
+
+  async canDeleteProvider(id: number): Promise<{ canDelete: boolean; reason?: string }> {
+    const activeLeads = await db.select({ count: sql<number>`count(*)::int` })
+      .from(leads)
+      .where(and(
+        eq(leads.providerId, id),
+        notInArray(leads.status, ["closed", "cancelled"])
+      ));
+    if (activeLeads[0]?.count > 0) {
+      return { canDelete: false, reason: `Partner has ${activeLeads[0].count} active lead(s). Close or cancel them first.` };
+    }
+    return { canDelete: true };
+  }
+
   async getServices(providerId?: number, category?: string): Promise<Service[]> {
     const conditions = [];
     if (providerId) conditions.push(eq(services.providerId, providerId));
@@ -783,6 +841,17 @@ export class DatabaseStorage implements IStorage {
   async updateLead(id: number, updates: Partial<Lead>): Promise<Lead> {
     const [updated] = await db.update(leads).set(updates).where(eq(leads.id, id)).returning();
     return updated;
+  }
+
+  async deleteLead(id: number): Promise<void> {
+    await db.delete(leadActivities).where(eq(leadActivities.leadId, id));
+    const leadQuotations = await db.select({ id: quotations.id }).from(quotations).where(eq(quotations.leadId, id));
+    const quotationIds = leadQuotations.map(q => q.id);
+    if (quotationIds.length > 0) {
+      await db.delete(quotationItems).where(inArray(quotationItems.quotationId, quotationIds));
+    }
+    await db.delete(quotations).where(eq(quotations.leadId, id));
+    await db.delete(leads).where(eq(leads.id, id));
   }
 
   async createLeadFromCall(customerId: string, providerId: number, description: string): Promise<Lead> {
