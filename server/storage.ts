@@ -61,6 +61,7 @@ export interface IStorage {
   // Providers
   getProvider(id: number): Promise<Provider | undefined>;
   getProviderByUserId(userId: string): Promise<Provider | undefined>;
+  getProviderByShopContact(shopContact: string): Promise<Provider | undefined>;
   getProviders(search?: string): Promise<Provider[]>;
   getProvidersWithUsers(filters: { search?: string; district?: string; city?: string; requestType?: string; serviceType?: string; page?: number; limit?: number }): Promise<{ data: (Provider & { user: User | null })[]; total: number }>;
   getPartnersWithFilters(filters: { search?: string; district?: string; city?: string; status?: string; page?: number; limit?: number }): Promise<{ data: Provider[]; total: number }>;
@@ -531,6 +532,11 @@ export class DatabaseStorage implements IStorage {
 
   async getProviderByUserId(userId: string): Promise<Provider | undefined> {
     const [provider] = await db.select().from(providers).where(eq(providers.userId, userId));
+    return provider;
+  }
+
+  async getProviderByShopContact(shopContact: string): Promise<Provider | undefined> {
+    const [provider] = await db.select().from(providers).where(eq(providers.shopContact, shopContact));
     return provider;
   }
 

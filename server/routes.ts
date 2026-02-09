@@ -855,6 +855,18 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     });
     
     const data = schema.parse(req.body);
+
+    if (data.shopContact) {
+      const existingUser = await storage.getUserByPhone(data.shopContact);
+      if (existingUser && existingUser.id !== provider.userId) {
+        return res.status(400).json({ message: "This mobile number is already registered with another user" });
+      }
+      const existingProvider = await storage.getProviderByShopContact(data.shopContact);
+      if (existingProvider && existingProvider.id !== provider.id) {
+        return res.status(400).json({ message: "This mobile number is already registered with another partner" });
+      }
+    }
+
     const updated = await storage.updateProvider(provider.id, data);
     res.json(updated);
   });
@@ -2110,6 +2122,18 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     });
 
     const data = schema.parse(req.body);
+
+    if (data.phoneNumber) {
+      const existingUser = await storage.getUserByPhone(data.phoneNumber);
+      if (existingUser && existingUser.id !== req.params.id) {
+        return res.status(400).json({ message: "This mobile number is already registered with another customer or partner" });
+      }
+      const existingProvider = await storage.getProviderByShopContact(data.phoneNumber);
+      if (existingProvider) {
+        return res.status(400).json({ message: "This mobile number is already registered with a partner" });
+      }
+    }
+
     const customer = await storage.updateUser(req.params.id, data);
     res.json(customer);
   });
@@ -2227,6 +2251,19 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     });
 
     const data = schema.parse(req.body);
+
+    if (data.shopContact) {
+      const targetPartner = await storage.getProvider(Number(req.params.id));
+      const existingUser = await storage.getUserByPhone(data.shopContact);
+      if (existingUser && (!targetPartner || existingUser.id !== targetPartner.userId)) {
+        return res.status(400).json({ message: "This mobile number is already registered with another user" });
+      }
+      const existingProvider = await storage.getProviderByShopContact(data.shopContact);
+      if (existingProvider && existingProvider.id !== Number(req.params.id)) {
+        return res.status(400).json({ message: "This mobile number is already registered with another partner" });
+      }
+    }
+
     const partner = await storage.updateProvider(Number(req.params.id), data);
     res.json(partner);
   });
