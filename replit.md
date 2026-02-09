@@ -29,6 +29,8 @@ Preferred communication style: Simple, everyday language.
 - **Wallet Features**: Provider wallet recharge via Razorpay, and admin capability for manual balance adjustments.
 - **Support System**: Support team management with CRUD operations, specialized roles, and automated ticket counting. Integration for support call recording with quality assurance playback. Ticket reassignment feature for admins to transfer tickets between team members.
 - **Broadcast Notifications**: Comprehensive notification broadcasting system for sending messages to all partners, all customers, specific users, or custom phone numbers via WhatsApp and SMS. Includes reusable message templates, campaign management, audience preview, and delivery status tracking.
+- **Audit Logging**: Database-persisted audit trail for administrative actions (partner/lead deletions) with mandatory reason tracking, performer identification, and metadata capture. Admin UI at `/admin/audit-logs` with filtering and pagination.
+- **Admin Deletion**: Partners and leads can be deleted by admins with mandatory reason, cascading cleanup of all dependent records, and automatic audit log creation.
 
 ### Project Structure
 Organized into `client/` (React frontend), `server/` (Express backend), `shared/` (common types, schemas, API contracts), and `migrations/`.

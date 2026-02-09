@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, useLogout } from "@/hooks/use-auth";
-import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings, BarChart3, Headphones, Video, ChevronDown, IndianRupee, Radio } from "lucide-react";
+import { Home, User, Users, ShoppingBag, LayoutDashboard, LogOut, Menu, X, MessageCircle, MessageSquare, Package, ClipboardList, CreditCard, HardDrive, AlertTriangle, Bell, Check, FileText, Wallet, Receipt, Settings, BarChart3, Headphones, Video, ChevronDown, IndianRupee, Radio, ScrollText } from "lucide-react";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
 import { PushNotificationPrompt } from "@/components/PushNotificationPrompt";
 import {
@@ -134,6 +134,7 @@ const adminNavGroups: NavGroup[] = [
       { label: "Payment Settings", href: "/admin/payment-settings", icon: <Settings className="w-4 h-4" />, permission: "settings:view" },
       { label: "SMS/WhatsApp", href: "/admin/system-settings", icon: <MessageSquare className="w-4 h-4" />, permission: "settings:view" },
       { label: "Broadcast", href: "/admin/broadcast", icon: <Radio className="w-4 h-4" />, permission: "broadcast:view" },
+      { label: "Audit Logs", href: "/admin/audit-logs", icon: <ScrollText className="w-4 h-4" />, permission: "settings:view" },
     ],
   },
 ];

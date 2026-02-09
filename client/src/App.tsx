@@ -61,6 +61,7 @@ const AdminSupportQueue = lazy(() => import("@/pages/admin/AdminSupportQueue"));
 const AdminSupportDashboard = lazy(() => import("@/pages/admin/AdminSupportDashboard"));
 const AdminSupportTeam = lazy(() => import("@/pages/admin/AdminSupportTeam"));
 const AdminBroadcast = lazy(() => import("@/pages/admin/AdminBroadcast"));
+const AdminAuditLogs = lazy(() => import("@/pages/admin/AdminAuditLogs"));
 
 const SupportDashboard = lazy(() => import("@/pages/support/SupportDashboard"));
 const NewSupportRequest = lazy(() => import("@/pages/support/NewSupportRequest"));
@@ -281,6 +282,9 @@ function Router() {
         </Route>
         <Route path="/admin/broadcast">
           <ProtectedRoute component={AdminBroadcast} allowedRoles={["admin"]} />
+        </Route>
+        <Route path="/admin/audit-logs">
+          <ProtectedRoute component={AdminAuditLogs} allowedRoles={["admin"]} />
         </Route>
 
         {/* Support Portal Routes (for partners on support.kyro360.com) */}
