@@ -55,17 +55,21 @@ export async function sendSmsMessage(phoneNumber: string, message: string, templ
     const url = `${settings.apiUrl}?${params.toString()}`;
     
     console.log(`[SMS] Sending message to ${formattedPhone} via Ping4SMS`);
+    console.log(`[SMS] URL (without key): ${settings.apiUrl}?route=${settings.route}&sender=${settings.senderId}&number=${formattedPhone}&templateid=${usedTemplateId}`);
+    
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
     
     const response = await fetch(url, {
       method: "GET",
-      timeout: 15000,
-    } as RequestInit);
+      signal: controller.signal,
+    });
+    
+    clearTimeout(timeoutId);
     
     const resultText = await response.text();
-    console.log(`[SMS] API Response for ${formattedPhone}:`, resultText);
+    console.log(`[SMS] HTTP Status: ${response.status}, API Response for ${formattedPhone}:`, resultText);
     
-    // Ping4SMS returns a numeric message ID on success (e.g., "131527029")
-    // or an error message on failure
     const trimmedResult = resultText.trim();
     const isNumericId = /^\d+$/.test(trimmedResult);
     
@@ -74,7 +78,6 @@ export async function sendSmsMessage(phoneNumber: string, message: string, templ
       return true;
     }
     
-    // Also check for JSON success responses
     try {
       const result = JSON.parse(resultText);
       if (result.status === "success" || result.status === "OK") {
@@ -82,25 +85,26 @@ export async function sendSmsMessage(phoneNumber: string, message: string, templ
         return true;
       }
     } catch {
-      // Not JSON, check for text success indicators
       if (trimmedResult.toLowerCase().includes("success") || trimmedResult.toLowerCase().includes("submitted")) {
         console.log(`[SMS] Message sent successfully to ${formattedPhone}`);
         return true;
       }
     }
     
-    console.log(`[SMS] API returned error for ${formattedPhone}:`, resultText);
+    console.error(`[SMS] API returned error for ${formattedPhone}:`, resultText);
     return false;
-  } catch (error) {
-    console.error("[SMS] Error sending message:", error);
+  } catch (error: any) {
+    if (error?.name === "AbortError") {
+      console.error("[SMS] Request timed out after 15 seconds");
+    } else {
+      console.error("[SMS] Error sending message:", error?.message || error);
+    }
     return false;
   }
 }
 
 export async function sendOtpViaSms(phoneNumber: string, otp: string, expiryMinutes: number = 10): Promise<boolean> {
   const settings = await getSmsSettings();
-  // Approved Ping SMS template: "Your Kyro 360 verification code is: {#var#}. Valid for {#var#} minutes. EYE THIRD"
-  // TID: 1607100000000372224
   const message = `Your Kyro 360 verification code is: ${otp}. Valid for ${expiryMinutes} minutes. EYE THIRD`;
   return sendSmsMessage(phoneNumber, message, settings.templateId);
 }
