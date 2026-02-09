@@ -75,6 +75,7 @@ export default function AdminLeads() {
   const [reassignLead, setReassignLead] = useState<LeadWithDetails | null>(null);
   const [reassignProviderId, setReassignProviderId] = useState<string>("");
   const [reassignReason, setReassignReason] = useState("");
+  const [showAllReassignProviders, setShowAllReassignProviders] = useState(false);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState<LeadWithDetails | null>(null);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -262,6 +263,7 @@ export default function AdminLeads() {
     setReassignLead(lead);
     setReassignProviderId("");
     setReassignReason("");
+    setShowAllReassignProviders(false);
     setReassignDialogOpen(true);
   };
 
@@ -910,9 +912,28 @@ export default function AdminLeads() {
                 <p className="font-medium">{reassignLead.providerName}</p>
               </div>
             )}
+
+            {reassignLead?.customerDistrict && (
+              <div className="bg-muted/50 rounded-md p-3">
+                <p className="text-sm text-muted-foreground">Customer Location:</p>
+                <p className="font-medium">{[reassignLead.customerCity, reassignLead.customerDistrict].filter(Boolean).join(", ")}</p>
+              </div>
+            )}
             
             <div className="space-y-2">
-              <Label htmlFor="new-provider">New Provider</Label>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <Label htmlFor="new-provider">New Provider</Label>
+                {reassignLead?.customerDistrict && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAllReassignProviders(!showAllReassignProviders)}
+                    data-testid="button-toggle-all-providers"
+                  >
+                    {showAllReassignProviders ? "Show same district only" : "Show all providers"}
+                  </Button>
+                )}
+              </div>
               <Select
                 value={reassignProviderId}
                 onValueChange={setReassignProviderId}
@@ -921,15 +942,29 @@ export default function AdminLeads() {
                   <SelectValue placeholder="Select a new provider" />
                 </SelectTrigger>
                 <SelectContent>
-                  {providers
-                    ?.filter((p) => p.id !== reassignLead?.providerId)
-                    .map((p) => (
+                  {(() => {
+                    const filtered = allProviders
+                      .filter((p) => p.id !== reassignLead?.providerId)
+                      .filter((p) => {
+                        if (showAllReassignProviders || !reassignLead?.customerDistrict) return true;
+                        return p.shopDistrict?.toLowerCase() === reassignLead.customerDistrict?.toLowerCase();
+                      });
+                    if (filtered.length === 0) {
+                      return <SelectItem value="__none" disabled>No providers found in this district</SelectItem>;
+                    }
+                    return filtered.map((p) => (
                       <SelectItem key={p.id} value={String(p.id)}>
-                        {p.shopName || `Provider #${p.id}`}
+                        {p.shopName || `Provider #${p.id}`} - {p.shopDistrict}{p.shopCity ? `, ${p.shopCity}` : ''}
                       </SelectItem>
-                    ))}
+                    ));
+                  })()}
                 </SelectContent>
               </Select>
+              {!showAllReassignProviders && reassignLead?.customerDistrict && (
+                <p className="text-xs text-muted-foreground">
+                  Showing providers from {reassignLead.customerDistrict} district
+                </p>
+              )}
             </div>
             
             <div className="space-y-2">
