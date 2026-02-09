@@ -2291,6 +2291,16 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       await storage.updateUser(provider.userId, { role: "customer" });
     }
 
+    await storage.createAuditLog({
+      action: "delete",
+      entityType: "partner",
+      entityId: partnerId,
+      entityName: provider.shopName || `Partner #${partnerId}`,
+      reason: reason.trim(),
+      performedBy: userId,
+      metadata: { ownerName: provider.ownerName, shopDistrict: provider.shopDistrict },
+    });
+
     console.log(`[ADMIN] Partner #${partnerId} (${provider.shopName}) deleted by admin ${userId}. Reason: ${reason.trim()}`);
     res.json({ success: true, message: "Partner deleted successfully" });
   });
@@ -2311,6 +2321,16 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
 
     await storage.deleteLead(leadId);
+
+    await storage.createAuditLog({
+      action: "delete",
+      entityType: "lead",
+      entityId: leadId,
+      entityName: `Lead #${leadId}`,
+      reason: reason.trim(),
+      performedBy: userId,
+      metadata: { customerId: lead.customerId, status: lead.status, district: lead.district },
+    });
 
     console.log(`[ADMIN] Lead #${leadId} deleted by admin ${userId}. Reason: ${reason.trim()}`);
     res.json({ success: true, message: "Lead deleted successfully" });
@@ -6758,6 +6778,38 @@ _Powered by Kyro 360_`;
       console.error("[Broadcast] Get recipients error:", err);
       res.status(500).json({ message: "Failed to get recipients" });
     }
+  });
+
+  // ========== ADMIN AUDIT LOGS ==========
+  app.get("/api/admin/audit-logs", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const sessionUser = req.user as any;
+    const userId = sessionUser?.claims?.sub;
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ message: "Admin access required" });
+
+    const entityType = req.query.entityType as string | undefined;
+    const action = req.query.action as string | undefined;
+    const limit = req.query.limit ? parseInt(req.query.limit as string) : 50;
+    const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
+
+    const result = await storage.getAuditLogs({ entityType, action, limit, offset });
+
+    const performerIds = [...new Set(result.logs.map(l => l.performedBy))];
+    const performers: Record<string, string> = {};
+    for (const pid of performerIds) {
+      const pUser = await storage.getUser(pid);
+      if (pUser) {
+        performers[pid] = pUser.firstName || pUser.email || pid;
+      }
+    }
+
+    const logsWithPerformer = result.logs.map(l => ({
+      ...l,
+      performerName: performers[l.performedBy] || l.performedBy,
+    }));
+
+    res.json({ logs: logsWithPerformer, total: result.total });
   });
 
   // Start email ingestion scheduler (auto-sync every 15 minutes)
