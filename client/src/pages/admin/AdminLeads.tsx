@@ -599,17 +599,15 @@ export default function AdminLeads() {
                         {lead.status === "new" && (
                           <div className="space-y-2">
                             {(() => {
-                              const filteredProviders = providers?.filter(p => {
-                                if (!lead.customerDistrict && !lead.customerCity) return true;
-                                const matchDistrict = !lead.customerDistrict || p.shopDistrict?.toLowerCase() === lead.customerDistrict?.toLowerCase();
-                                const matchCity = !lead.customerCity || p.shopCity?.toLowerCase() === lead.customerCity?.toLowerCase();
-                                return matchDistrict || matchCity;
+                              const filteredProviders = allProviders?.filter(p => {
+                                if (!lead.customerDistrict) return true;
+                                return p.shopDistrict?.toLowerCase() === lead.customerDistrict?.toLowerCase();
                               });
                               return (
                                 <>
                                   {lead.customerDistrict && (
                                     <p className="text-xs text-muted-foreground">
-                                      Showing providers in {lead.customerDistrict}{lead.customerCity ? `, ${lead.customerCity}` : ''}
+                                      Showing providers in {lead.customerDistrict}
                                     </p>
                                   )}
                                   <Select
