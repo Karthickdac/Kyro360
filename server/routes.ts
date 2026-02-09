@@ -647,17 +647,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     });
   });
 
-  // In-memory store for impersonation tokens (expires after 5 minutes)
-  const impersonationTokens = new Map<string, { userId: string; role: string; expiresAt: number }>();
-  
-  // Clean up expired tokens every minute
+  // Clean up expired impersonation tokens every minute
   setInterval(() => {
-    const now = Date.now();
-    for (const [token, data] of impersonationTokens.entries()) {
-      if (data.expiresAt < now) {
-        impersonationTokens.delete(token);
-      }
-    }
+    storage.cleanupImpersonationTokens().catch(() => {});
   }, 60000);
 
   // Admin impersonation - generate a one-time token for incognito login
@@ -692,10 +684,10 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     
     // Generate a one-time token
     const token = crypto.randomUUID();
-    impersonationTokens.set(token, {
+    await storage.setImpersonationToken(token, {
       userId: targetUser.id,
       role: targetUser.role,
-      expiresAt: Date.now() + 5 * 60 * 1000, // 5 minutes
+      expiresAt: Date.now() + 30 * 60 * 1000, // 30 minutes
     });
     
     res.json({ 
@@ -710,7 +702,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.get("/api/auth/impersonate-login/:token", async (req, res) => {
     const { token } = req.params;
     
-    const tokenData = impersonationTokens.get(token);
+    const tokenData = await storage.getImpersonationToken(token);
     if (!tokenData) {
       return res.status(400).send(`
         <html>
@@ -726,7 +718,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
     
     // Delete the token (one-time use)
-    impersonationTokens.delete(token);
+    await storage.deleteImpersonationToken(token);
     
     // Check if expired
     if (tokenData.expiresAt < Date.now()) {

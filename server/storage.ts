@@ -58,6 +58,12 @@ export interface IStorage {
   canDeleteUser(id: string): Promise<{ canDelete: boolean; reason?: string }>;
   upgradeCustomerToPartner(userId: string): Promise<Provider>;
 
+  // Impersonation tokens
+  setImpersonationToken(token: string, data: { userId: string; role: string; expiresAt: number }): Promise<void>;
+  getImpersonationToken(token: string): Promise<{ userId: string; role: string; expiresAt: number } | undefined>;
+  deleteImpersonationToken(token: string): Promise<void>;
+  cleanupImpersonationTokens(): Promise<void>;
+
   // Providers
   getProvider(id: number): Promise<Provider | undefined>;
   getProviderByUserId(userId: string): Promise<Provider | undefined>;
@@ -538,6 +544,29 @@ export class DatabaseStorage implements IStorage {
   async getProviderByShopContact(shopContact: string): Promise<Provider | undefined> {
     const [provider] = await db.select().from(providers).where(eq(providers.shopContact, shopContact));
     return provider;
+  }
+
+  async setImpersonationToken(token: string, data: { userId: string; role: string; expiresAt: number }): Promise<void> {
+    await db.execute(sql`
+      INSERT INTO impersonation_tokens (token, user_id, role, expires_at)
+      VALUES (${token}, ${data.userId}, ${data.role}, ${new Date(data.expiresAt).toISOString()})
+      ON CONFLICT (token) DO UPDATE SET user_id = ${data.userId}, role = ${data.role}, expires_at = ${new Date(data.expiresAt).toISOString()}
+    `);
+  }
+
+  async getImpersonationToken(token: string): Promise<{ userId: string; role: string; expiresAt: number } | undefined> {
+    const result = await db.execute(sql`SELECT user_id, role, expires_at FROM impersonation_tokens WHERE token = ${token}`);
+    const row = (result as any).rows?.[0];
+    if (!row) return undefined;
+    return { userId: row.user_id, role: row.role, expiresAt: new Date(row.expires_at).getTime() };
+  }
+
+  async deleteImpersonationToken(token: string): Promise<void> {
+    await db.execute(sql`DELETE FROM impersonation_tokens WHERE token = ${token}`);
+  }
+
+  async cleanupImpersonationTokens(): Promise<void> {
+    await db.execute(sql`DELETE FROM impersonation_tokens WHERE expires_at < NOW()`);
   }
 
   async getProviders(search?: string): Promise<Provider[]> {
