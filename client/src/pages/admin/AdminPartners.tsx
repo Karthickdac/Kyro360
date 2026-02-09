@@ -32,7 +32,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Textarea } from "@/components/ui/textarea";
-import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power, ChevronLeft, ChevronRight, X, Wallet, IndianRupee, ArrowDownCircle, ArrowUpCircle, LogIn, Copy, ExternalLink } from "lucide-react";
+import { Search, Users, Loader2, Plus, Pencil, Phone, MapPin, Star, CheckCircle, XCircle, Power, ChevronLeft, ChevronRight, X, Wallet, IndianRupee, ArrowDownCircle, ArrowUpCircle, LogIn, Copy, ExternalLink, Trash2 } from "lucide-react";
 import type { Provider, Wallet as WalletType, WalletTransaction } from "@shared/schema";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
@@ -81,6 +81,9 @@ export default function AdminPartners() {
   const [impersonateDialogOpen, setImpersonateDialogOpen] = useState(false);
   const [impersonateLink, setImpersonateLink] = useState("");
   const [impersonatePartner, setImpersonatePartner] = useState<Provider | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Provider | null>(null);
+  const [deleteReason, setDeleteReason] = useState("");
 
   const cities = district ? getCitiesForDistrict(district) : [];
 
@@ -216,6 +219,33 @@ export default function AdminPartners() {
       toast({ title: "Failed to generate login link", description: error.message, variant: "destructive" });
     },
   });
+
+  const deletePartnerMutation = useMutation({
+    mutationFn: async ({ id, reason }: { id: number; reason: string }) => {
+      await apiRequest("DELETE", `/api/admin/partners/${id}`, { reason });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/partners"] });
+      toast({ title: "Partner deleted successfully" });
+      setDeleteDialogOpen(false);
+      setDeleteTarget(null);
+      setDeleteReason("");
+    },
+    onError: (error: Error) => {
+      toast({ variant: "destructive", title: "Failed to delete partner", description: error?.message || "Please try again" });
+    },
+  });
+
+  const openDeleteDialog = (partner: Provider) => {
+    setDeleteTarget(partner);
+    setDeleteReason("");
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDelete = () => {
+    if (!deleteTarget || !deleteReason.trim()) return;
+    deletePartnerMutation.mutate({ id: deleteTarget.id, reason: deleteReason.trim() });
+  };
 
   const copyImpersonateLink = () => {
     navigator.clipboard.writeText(impersonateLink);
@@ -511,6 +541,14 @@ export default function AdminPartners() {
                             data-testid={`button-edit-partner-${partner.id}`}
                           >
                             <Pencil className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => openDeleteDialog(partner)}
+                            data-testid={`button-delete-partner-${partner.id}`}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
                           </Button>
                         </div>
                       </TableCell>
@@ -835,6 +873,49 @@ export default function AdminPartners() {
             <Button onClick={() => window.open(impersonateLink, '_blank')} data-testid="button-open-link">
               <ExternalLink className="h-4 w-4 mr-2" />
               Open in New Tab
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Partner</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Are you sure you want to delete <span className="font-semibold">{deleteTarget?.shopName || `Partner #${deleteTarget?.id}`}</span>? This action cannot be undone. All associated data will be removed.
+          </p>
+          <div className="space-y-2">
+            <Label htmlFor="delete-reason">Reason for deletion *</Label>
+            <Textarea
+              id="delete-reason"
+              placeholder="Enter the reason for deleting this partner..."
+              value={deleteReason}
+              onChange={(e) => setDeleteReason(e.target.value)}
+              data-testid="input-delete-partner-reason"
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}
+              data-testid="button-cancel-delete-partner"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={!deleteReason.trim() || deletePartnerMutation.isPending}
+              data-testid="button-confirm-delete-partner"
+            >
+              {deletePartnerMutation.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Trash2 className="w-4 h-4 mr-2" />
+              )}
+              Delete Partner
             </Button>
           </DialogFooter>
         </DialogContent>
