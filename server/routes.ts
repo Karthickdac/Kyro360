@@ -1149,16 +1149,21 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const { sendSmsMessage } = await import("./services/sms");
     
     // SMS to Partner
-    if (provider?.shopContact) {
+    let partnerPhone = provider?.shopContact;
+    if (!partnerPhone && provider?.userId) {
+      const providerUser = await storage.getUser(provider.userId);
+      partnerPhone = providerUser?.phoneNumber || null;
+    }
+    if (partnerPhone) {
       const partnerMsg = `Kyro 360: New lead #${lead.id} assigned to you. Customer needs CCTV service. Check your dashboard for details. EYE THIRD`;
-      sendSmsMessage(provider.shopContact, partnerMsg).catch(err => 
+      sendSmsMessage(partnerPhone, partnerMsg).catch(err => 
         console.error("[SMS] Partner lead assignment notification failed:", err)
       );
     }
     
     // SMS to Customer
-    if (lead.userId) {
-      const customer = await storage.getUser(lead.userId);
+    if (lead.customerId) {
+      const customer = await storage.getUser(lead.customerId);
       if (customer?.phoneNumber) {
         const customerMsg = `Kyro 360: Your service request #${lead.id} has been assigned to ${provider?.shopName || 'a partner'}. They will contact you soon. EYE THIRD`;
         sendSmsMessage(customer.phoneNumber, customerMsg).catch(err => 
@@ -1223,16 +1228,21 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const { sendSmsMessage } = await import("./services/sms");
     
     // SMS to New Partner
-    if (provider?.shopContact) {
+    let reassignPartnerPhone = provider?.shopContact;
+    if (!reassignPartnerPhone && provider?.userId) {
+      const providerUser = await storage.getUser(provider.userId);
+      reassignPartnerPhone = providerUser?.phoneNumber || null;
+    }
+    if (reassignPartnerPhone) {
       const partnerMsg = `Kyro 360: Lead #${leadId} has been reassigned to you. Customer needs CCTV service. Check your dashboard for details. EYE THIRD`;
-      sendSmsMessage(provider.shopContact, partnerMsg).catch(err => 
+      sendSmsMessage(reassignPartnerPhone, partnerMsg).catch(err => 
         console.error("[SMS] Partner reassignment notification failed:", err)
       );
     }
     
     // SMS to Customer
-    if (existingLead.userId) {
-      const customer = await storage.getUser(existingLead.userId);
+    if (existingLead.customerId) {
+      const customer = await storage.getUser(existingLead.customerId);
       if (customer?.phoneNumber) {
         const customerMsg = `Kyro 360: Your service request #${leadId} has been reassigned to ${provider?.shopName || 'a new partner'}. They will contact you soon. EYE THIRD`;
         sendSmsMessage(customer.phoneNumber, customerMsg).catch(err => 
