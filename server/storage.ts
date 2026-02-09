@@ -2539,10 +2539,35 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(users.isRegistered, filters.isRegistered));
     }
     
-    return db.select().from(users).where(and(...conditions)).orderBy(desc(users.createdAt));
+    return db.select().from(users).where(and(...conditions)).orderBy(desc(users.createdAt)).limit(5000);
   }
 
   async getPartnersReport(filters: { fromDate?: string; toDate?: string; district?: string; city?: string; subscriptionStatus?: string; isVerified?: string }): Promise<any[]> {
+    const conditions: any[] = [];
+    
+    if (filters.fromDate) {
+      conditions.push(gte(users.createdAt, new Date(filters.fromDate)));
+    }
+    if (filters.toDate) {
+      conditions.push(lte(users.createdAt, new Date(filters.toDate + 'T23:59:59')));
+    }
+    if (filters.district) {
+      conditions.push(eq(providers.shopDistrict, filters.district));
+    }
+    if (filters.city) {
+      conditions.push(eq(providers.shopCity, filters.city));
+    }
+    if (filters.subscriptionStatus === 'active') {
+      conditions.push(eq(providers.subscriptionActive, true));
+    } else if (filters.subscriptionStatus === 'inactive') {
+      conditions.push(eq(providers.subscriptionActive, false));
+    }
+    if (filters.isVerified === 'true') {
+      conditions.push(eq(providers.isVerified, true));
+    } else if (filters.isVerified === 'false') {
+      conditions.push(eq(providers.isVerified, false));
+    }
+    
     const result = await db
       .select({
         provider: providers,
@@ -2550,9 +2575,11 @@ export class DatabaseStorage implements IStorage {
       })
       .from(providers)
       .innerJoin(users, eq(providers.userId, users.id))
-      .orderBy(desc(providers.id));
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(providers.id))
+      .limit(5000);
     
-    let filtered = result.map(r => ({
+    return result.map(r => ({
       ...r.provider,
       user: r.user,
       fullName: r.user.fullName,
@@ -2560,56 +2587,52 @@ export class DatabaseStorage implements IStorage {
       email: r.user.email,
       createdAt: r.user.createdAt,
     }));
-    
-    if (filters.fromDate) {
-      filtered = filtered.filter(p => p.createdAt && new Date(p.createdAt) >= new Date(filters.fromDate!));
-    }
-    if (filters.toDate) {
-      filtered = filtered.filter(p => p.createdAt && new Date(p.createdAt) <= new Date(filters.toDate! + 'T23:59:59'));
-    }
-    if (filters.district) {
-      filtered = filtered.filter(p => p.shopDistrict === filters.district);
-    }
-    if (filters.city) {
-      filtered = filtered.filter(p => p.shopCity === filters.city);
-    }
-    if (filters.subscriptionStatus === 'active') {
-      filtered = filtered.filter(p => p.subscriptionActive === true);
-    } else if (filters.subscriptionStatus === 'inactive') {
-      filtered = filtered.filter(p => p.subscriptionActive === false);
-    }
-    if (filters.isVerified === 'true') {
-      filtered = filtered.filter(p => p.isVerified === true);
-    } else if (filters.isVerified === 'false') {
-      filtered = filtered.filter(p => p.isVerified === false);
-    }
-    
-    return filtered;
   }
 
   async getProductsReport(filters: { category?: string; brand?: string; inStock?: boolean; minPrice?: number; maxPrice?: number }): Promise<any[]> {
-    let result = await db.select().from(products).orderBy(desc(products.id));
+    const conditions: any[] = [];
     
     if (filters.category) {
-      result = result.filter(p => p.category === filters.category);
+      conditions.push(eq(products.category, filters.category));
     }
     if (filters.brand) {
-      result = result.filter(p => p.brand === filters.brand);
+      conditions.push(eq(products.brand, filters.brand));
     }
     if (filters.inStock !== undefined) {
-      result = result.filter(p => p.inStock === filters.inStock);
+      conditions.push(eq(products.inStock, filters.inStock));
     }
     if (filters.minPrice !== undefined) {
-      result = result.filter(p => parseFloat(p.customerPrice || '0') >= filters.minPrice!);
+      conditions.push(gte(products.customerPrice, String(filters.minPrice)));
     }
     if (filters.maxPrice !== undefined) {
-      result = result.filter(p => parseFloat(p.customerPrice || '0') <= filters.maxPrice!);
+      conditions.push(lte(products.customerPrice, String(filters.maxPrice)));
     }
     
-    return result;
+    return db.select().from(products)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(products.id))
+      .limit(5000);
   }
 
   async getSalesReport(filters: { fromDate?: string; toDate?: string; status?: string; paymentStatus?: string; userType?: string }): Promise<any[]> {
+    const conditions: any[] = [];
+    
+    if (filters.fromDate) {
+      conditions.push(gte(orders.createdAt, new Date(filters.fromDate)));
+    }
+    if (filters.toDate) {
+      conditions.push(lte(orders.createdAt, new Date(filters.toDate + 'T23:59:59')));
+    }
+    if (filters.status) {
+      conditions.push(eq(orders.status, filters.status));
+    }
+    if (filters.paymentStatus) {
+      conditions.push(eq(orders.paymentStatus, filters.paymentStatus));
+    }
+    if (filters.userType) {
+      conditions.push(eq(orders.userType, filters.userType));
+    }
+    
     const result = await db
       .select({
         order: orders,
@@ -2617,35 +2640,40 @@ export class DatabaseStorage implements IStorage {
       })
       .from(orders)
       .innerJoin(users, eq(orders.userId, users.id))
-      .orderBy(desc(orders.createdAt));
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(orders.createdAt))
+      .limit(5000);
     
-    let filtered = result.map(r => ({
+    return result.map(r => ({
       ...r.order,
       customerName: r.user.fullName,
       customerPhone: r.user.phoneNumber,
       customerEmail: r.user.email,
     }));
-    
-    if (filters.fromDate) {
-      filtered = filtered.filter(o => o.createdAt && new Date(o.createdAt) >= new Date(filters.fromDate!));
-    }
-    if (filters.toDate) {
-      filtered = filtered.filter(o => o.createdAt && new Date(o.createdAt) <= new Date(filters.toDate! + 'T23:59:59'));
-    }
-    if (filters.status) {
-      filtered = filtered.filter(o => o.status === filters.status);
-    }
-    if (filters.paymentStatus) {
-      filtered = filtered.filter(o => o.paymentStatus === filters.paymentStatus);
-    }
-    if (filters.userType) {
-      filtered = filtered.filter(o => o.userType === filters.userType);
-    }
-    
-    return filtered;
   }
 
   async getLeadsReport(filters: { fromDate?: string; toDate?: string; status?: string; priority?: string; source?: string; providerId?: number }): Promise<any[]> {
+    const conditions: any[] = [];
+    
+    if (filters.fromDate) {
+      conditions.push(gte(leads.createdAt, new Date(filters.fromDate)));
+    }
+    if (filters.toDate) {
+      conditions.push(lte(leads.createdAt, new Date(filters.toDate + 'T23:59:59')));
+    }
+    if (filters.status) {
+      conditions.push(eq(leads.status, filters.status));
+    }
+    if (filters.priority) {
+      conditions.push(eq(leads.priority, filters.priority));
+    }
+    if (filters.source) {
+      conditions.push(eq(leads.source, filters.source));
+    }
+    if (filters.providerId) {
+      conditions.push(eq(leads.providerId, filters.providerId));
+    }
+    
     const result = await db
       .select({
         lead: leads,
@@ -2653,38 +2681,37 @@ export class DatabaseStorage implements IStorage {
       })
       .from(leads)
       .innerJoin(users, eq(leads.customerId, users.id))
-      .orderBy(desc(leads.createdAt));
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(leads.createdAt))
+      .limit(5000);
     
-    let filtered = result.map(r => ({
+    return result.map(r => ({
       ...r.lead,
       customerName: r.customer.fullName,
       customerPhone: r.customer.phoneNumber,
       customerCity: r.customer.city,
     }));
-    
-    if (filters.fromDate) {
-      filtered = filtered.filter(l => l.createdAt && new Date(l.createdAt) >= new Date(filters.fromDate!));
-    }
-    if (filters.toDate) {
-      filtered = filtered.filter(l => l.createdAt && new Date(l.createdAt) <= new Date(filters.toDate! + 'T23:59:59'));
-    }
-    if (filters.status) {
-      filtered = filtered.filter(l => l.status === filters.status);
-    }
-    if (filters.priority) {
-      filtered = filtered.filter(l => l.priority === filters.priority);
-    }
-    if (filters.source) {
-      filtered = filtered.filter(l => l.source === filters.source);
-    }
-    if (filters.providerId) {
-      filtered = filtered.filter(l => l.providerId === filters.providerId);
-    }
-    
-    return filtered;
   }
 
   async getNvrsReport(filters: { fromDate?: string; toDate?: string; brand?: string; providerId?: number; customerId?: string }): Promise<any[]> {
+    const conditions: any[] = [];
+    
+    if (filters.fromDate) {
+      conditions.push(gte(nvrs.createdAt, new Date(filters.fromDate)));
+    }
+    if (filters.toDate) {
+      conditions.push(lte(nvrs.createdAt, new Date(filters.toDate + 'T23:59:59')));
+    }
+    if (filters.brand) {
+      conditions.push(eq(nvrs.brand, filters.brand));
+    }
+    if (filters.providerId) {
+      conditions.push(eq(nvrs.providerId, filters.providerId));
+    }
+    if (filters.customerId) {
+      conditions.push(eq(nvrs.customerId, filters.customerId));
+    }
+    
     const result = await db
       .select({
         nvr: nvrs,
@@ -2692,58 +2719,63 @@ export class DatabaseStorage implements IStorage {
       })
       .from(nvrs)
       .innerJoin(users, eq(nvrs.customerId, users.id))
-      .orderBy(desc(nvrs.createdAt));
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(nvrs.createdAt))
+      .limit(5000);
     
-    let filtered = result.map(r => ({
+    return result.map(r => ({
       ...r.nvr,
       customerName: r.customer.fullName,
       customerPhone: r.customer.phoneNumber,
     }));
-    
-    if (filters.fromDate) {
-      filtered = filtered.filter(n => n.createdAt && new Date(n.createdAt) >= new Date(filters.fromDate!));
-    }
-    if (filters.toDate) {
-      filtered = filtered.filter(n => n.createdAt && new Date(n.createdAt) <= new Date(filters.toDate! + 'T23:59:59'));
-    }
-    if (filters.brand) {
-      filtered = filtered.filter(n => n.brand === filters.brand);
-    }
-    if (filters.providerId) {
-      filtered = filtered.filter(n => n.providerId === filters.providerId);
-    }
-    if (filters.customerId) {
-      filtered = filtered.filter(n => n.customerId === filters.customerId);
-    }
-    
-    return filtered;
   }
 
   async getNvrIssuesReport(filters: { fromDate?: string; toDate?: string; status?: string; severity?: string; incidentType?: string }): Promise<any[]> {
-    const result = await db.select().from(nvrIssues).orderBy(desc(nvrIssues.createdAt));
-    
-    let filtered = [...result];
+    const conditions: any[] = [];
     
     if (filters.fromDate) {
-      filtered = filtered.filter(i => i.createdAt && new Date(i.createdAt) >= new Date(filters.fromDate!));
+      conditions.push(gte(nvrIssues.createdAt, new Date(filters.fromDate)));
     }
     if (filters.toDate) {
-      filtered = filtered.filter(i => i.createdAt && new Date(i.createdAt) <= new Date(filters.toDate! + 'T23:59:59'));
+      conditions.push(lte(nvrIssues.createdAt, new Date(filters.toDate + 'T23:59:59')));
     }
     if (filters.status) {
-      filtered = filtered.filter(i => i.status === filters.status);
+      conditions.push(eq(nvrIssues.status, filters.status));
     }
     if (filters.severity) {
-      filtered = filtered.filter(i => i.severity === filters.severity);
+      conditions.push(eq(nvrIssues.severity, filters.severity));
     }
     if (filters.incidentType) {
-      filtered = filtered.filter(i => i.incidentType === filters.incidentType);
+      conditions.push(eq(nvrIssues.incidentType, filters.incidentType));
     }
     
-    return filtered;
+    return db.select().from(nvrIssues)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(nvrIssues.createdAt))
+      .limit(5000);
   }
 
   async getWorkersReport(filters: { fromDate?: string; toDate?: string; status?: string; providerId?: number; hasAadhaar?: boolean }): Promise<any[]> {
+    const conditions: any[] = [];
+    
+    if (filters.fromDate) {
+      conditions.push(gte(labourers.createdAt, new Date(filters.fromDate)));
+    }
+    if (filters.toDate) {
+      conditions.push(lte(labourers.createdAt, new Date(filters.toDate + 'T23:59:59')));
+    }
+    if (filters.status) {
+      conditions.push(eq(labourers.status, filters.status));
+    }
+    if (filters.providerId) {
+      conditions.push(eq(labourers.providerId, filters.providerId));
+    }
+    if (filters.hasAadhaar === true) {
+      conditions.push(sql`${labourers.aadhaarNumber} IS NOT NULL AND ${labourers.aadhaarNumber} != ''`);
+    } else if (filters.hasAadhaar === false) {
+      conditions.push(sql`(${labourers.aadhaarNumber} IS NULL OR ${labourers.aadhaarNumber} = '')`);
+    }
+    
     const result = await db
       .select({
         labourer: labourers,
@@ -2751,31 +2783,15 @@ export class DatabaseStorage implements IStorage {
       })
       .from(labourers)
       .innerJoin(providers, eq(labourers.providerId, providers.id))
-      .orderBy(desc(labourers.createdAt));
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(labourers.createdAt))
+      .limit(5000);
     
-    let filtered = result.map(r => ({
+    return result.map(r => ({
       ...r.labourer,
       providerName: r.provider.shopName || r.provider.ownerName,
       providerPhone: r.provider.shopContact,
     }));
-    
-    if (filters.fromDate) {
-      filtered = filtered.filter(w => w.createdAt && new Date(w.createdAt) >= new Date(filters.fromDate!));
-    }
-    if (filters.toDate) {
-      filtered = filtered.filter(w => w.createdAt && new Date(w.createdAt) <= new Date(filters.toDate! + 'T23:59:59'));
-    }
-    if (filters.status) {
-      filtered = filtered.filter(w => w.status === filters.status);
-    }
-    if (filters.providerId) {
-      filtered = filtered.filter(w => w.providerId === filters.providerId);
-    }
-    if (filters.hasAadhaar !== undefined) {
-      filtered = filtered.filter(w => filters.hasAadhaar ? !!w.aadhaarNumber : !w.aadhaarNumber);
-    }
-    
-    return filtered;
   }
 
   async getAllProviders(): Promise<any[]> {
