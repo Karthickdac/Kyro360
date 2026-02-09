@@ -1,0 +1,404 @@
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-1.log last 200 lines:
+1|kyro360  |   message: 'This instance ID has not been activated yet'
+1|kyro360  | }
+1|kyro360  | 2026-02-09T00:15:00: [Email Ingestion] Failed to process email: error: duplicate key value violates unique constraint "nvr_issues_external_message_id_unique"
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async qB.createNvrIssue (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:159965)
+1|kyro360  |     at async rQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:13890)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15039
+1|kyro360  |     at async Promise.all (index 24)
+1|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15250) {
+1|kyro360  |   length: 302,
+1|kyro360  |   severity: 'ERROR',
+1|kyro360  |   code: '23505',
+1|kyro360  |   detail: 'Key (external_message_id)=(<4f8Px52bFzz1yY3@fr-int-smtpout20.hostinger.io>) already exists.',
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: undefined,
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: 'public',
+1|kyro360  |   table: 'nvr_issues',
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: 'nvr_issues_external_message_id_unique',
+1|kyro360  |   file: 'nbtinsert.c',
+1|kyro360  |   line: '666',
+1|kyro360  |   routine: '_bt_check_unique'
+1|kyro360  | }
+1|kyro360  | 2026-02-09T00:15:00: [Email Ingestion] Failed to process email: error: duplicate key value violates unique constraint "nvr_issues_external_message_id_unique"
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async qB.createNvrIssue (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:159965)
+1|kyro360  |     at async rQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:13890)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15039
+1|kyro360  |     at async Promise.all (index 23)
+1|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15250) {
+1|kyro360  |   length: 302,
+1|kyro360  |   severity: 'ERROR',
+1|kyro360  |   code: '23505',
+1|kyro360  |   detail: 'Key (external_message_id)=(<4f8Pwl6lgNz2y9w@fr-int-smtpout28.hostinger.io>) already exists.',
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: undefined,
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: 'public',
+1|kyro360  |   table: 'nvr_issues',
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: 'nvr_issues_external_message_id_unique',
+1|kyro360  |   file: 'nbtinsert.c',
+1|kyro360  |   line: '666',
+1|kyro360  |   routine: '_bt_check_unique'
+1|kyro360  | }
+1|kyro360  | 2026-02-09T05:30:00: [Email Ingestion] Failed to process email: error: duplicate key value violates unique constraint "nvr_issues_external_message_id_unique"
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async qB.createNvrIssue (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:159965)
+1|kyro360  |     at async rQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:13890)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15039
+1|kyro360  |     at async Promise.all (index 36)
+1|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15250) {
+1|kyro360  |   length: 301,
+1|kyro360  |   severity: 'ERROR',
+1|kyro360  |   code: '23505',
+1|kyro360  |   detail: 'Key (external_message_id)=(<4f8Y7g3MHXz43vt@de-fra-smtpout4.hostinger.io>) already exists.',
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: undefined,
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: 'public',
+1|kyro360  |   table: 'nvr_issues',
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: 'nvr_issues_external_message_id_unique',
+1|kyro360  |   file: 'nbtinsert.c',
+1|kyro360  |   line: '666',
+1|kyro360  |   routine: '_bt_check_unique'
+1|kyro360  | }
+1|kyro360  | 2026-02-09T05:30:00: [Email Ingestion] Failed to process email: error: duplicate key value violates unique constraint "nvr_issues_external_message_id_unique"
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async qB.createNvrIssue (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:159965)
+1|kyro360  |     at async rQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:13890)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15039
+1|kyro360  |     at async Promise.all (index 37)
+1|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15250) {
+1|kyro360  |   length: 302,
+1|kyro360  |   severity: 'ERROR',
+1|kyro360  |   code: '23505',
+1|kyro360  |   detail: 'Key (external_message_id)=(<4f8Y7k46k0z1yXx@fr-int-smtpout20.hostinger.io>) already exists.',
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: undefined,
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: 'public',
+1|kyro360  |   table: 'nvr_issues',
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: 'nvr_issues_external_message_id_unique',
+1|kyro360  |   file: 'nbtinsert.c',
+1|kyro360  |   line: '666',
+1|kyro360  |   routine: '_bt_check_unique'
+1|kyro360  | }
+1|kyro360  | 2026-02-09T05:30:00: [Email Ingestion] Failed to process email: error: duplicate key value violates unique constraint "nvr_issues_external_message_id_unique"
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async qB.createNvrIssue (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:159965)
+1|kyro360  |     at async rQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:13890)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15039
+1|kyro360  |     at async Promise.all (index 40)
+1|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15250) {
+1|kyro360  |   length: 302,
+1|kyro360  |   severity: 'ERROR',
+1|kyro360  |   code: '23505',
+1|kyro360  |   detail: 'Key (external_message_id)=(<4f8Y7q5CSKz1y1D@fr-int-smtpout20.hostinger.io>) already exists.',
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: undefined,
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: 'public',
+1|kyro360  |   table: 'nvr_issues',
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: 'nvr_issues_external_message_id_unique',
+1|kyro360  |   file: 'nbtinsert.c',
+1|kyro360  |   line: '666',
+1|kyro360  |   routine: '_bt_check_unique'
+1|kyro360  | }
+1|kyro360  | 2026-02-09T05:30:00: [Email Ingestion] Failed to process email: error: duplicate key value violates unique constraint "nvr_issues_external_message_id_unique"
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async qB.createNvrIssue (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:159965)
+1|kyro360  |     at async rQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:13890)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15039
+1|kyro360  |     at async Promise.all (index 38)
+1|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15250) {
+1|kyro360  |   length: 301,
+1|kyro360  |   severity: 'ERROR',
+1|kyro360  |   code: '23505',
+1|kyro360  |   detail: 'Key (external_message_id)=(<4f8Y7t05M9z445k@de-fra-smtpout4.hostinger.io>) already exists.',
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: undefined,
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: 'public',
+1|kyro360  |   table: 'nvr_issues',
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: 'nvr_issues_external_message_id_unique',
+1|kyro360  |   file: 'nbtinsert.c',
+1|kyro360  |   line: '666',
+1|kyro360  |   routine: '_bt_check_unique'
+1|kyro360  | }
+1|kyro360  | 2026-02-09T05:30:00: [Email Ingestion] Failed to process email: error: duplicate key value violates unique constraint "nvr_issues_external_message_id_unique"
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:64:13356
+1|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:38079
+1|kyro360  |     at async qB.createNvrIssue (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:159965)
+1|kyro360  |     at async rQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:13890)
+1|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15039
+1|kyro360  |     at async Promise.all (index 39)
+1|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:342:15250) {
+1|kyro360  |   length: 302,
+1|kyro360  |   severity: 'ERROR',
+1|kyro360  |   code: '23505',
+1|kyro360  |   detail: 'Key (external_message_id)=(<4f8Y7n38Lmz31Y3@fr-int-smtpout28.hostinger.io>) already exists.',
+1|kyro360  |   hint: undefined,
+1|kyro360  |   position: undefined,
+1|kyro360  |   internalPosition: undefined,
+1|kyro360  |   internalQuery: undefined,
+1|kyro360  |   where: undefined,
+1|kyro360  |   schema: 'public',
+1|kyro360  |   table: 'nvr_issues',
+1|kyro360  |   column: undefined,
+1|kyro360  |   dataType: undefined,
+1|kyro360  |   constraint: 'nvr_issues_external_message_id_unique',
+1|kyro360  |   file: 'nbtinsert.c',
+1|kyro360  |   line: '666',
+1|kyro360  |   routine: '_bt_check_unique'
+1|kyro360  | }
+1|kyro360  | 2026-02-09T05:30:05: [WhatsApp] API returned non-success status for 917010923391: {
+1|kyro360  |   status: 'error',
+1|kyro360  |   message: 'This instance ID has not been activated yet'
+1|kyro360  | }
+1|kyro360  | 2026-02-09T05:30:05: [WhatsApp] API returned non-success status for 917358337470: {
+1|kyro360  |   status: 'error',
+1|kyro360  |   message: 'This instance ID has not been activated yet'
+1|kyro360  | }
+1|kyro360  | 2026-02-09T16:18:37: Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-0.log last 200 lines:
+0|kyro360  |       [Symbol(kTrailers)]: null,
+0|kyro360  |       [Symbol(kTrailersCount)]: 0
+0|kyro360  |     },
+0|kyro360  |     aborted: false,
+0|kyro360  |     timeoutCb: null,
+0|kyro360  |     upgradeOrConnect: false,
+0|kyro360  |     parser: null,
+0|kyro360  |     maxHeadersCount: null,
+0|kyro360  |     reusedSocket: false,
+0|kyro360  |     host: 'wa.mtechlivedemo.com',
+0|kyro360  |     protocol: 'https:',
+0|kyro360  |     _redirectable: Writable {
+0|kyro360  |       _events: [Object],
+0|kyro360  |       _writableState: [WritableState],
+0|kyro360  |       _maxListeners: undefined,
+0|kyro360  |       _options: [Object],
+0|kyro360  |       _ended: true,
+0|kyro360  |       _ending: true,
+0|kyro360  |       _redirectCount: 0,
+0|kyro360  |       _redirects: [],
+0|kyro360  |       _requestBodyLength: 0,
+0|kyro360  |       _requestBodyBuffers: [],
+0|kyro360  |       _eventsCount: 3,
+0|kyro360  |       _onNativeResponse: [Function (anonymous)],
+0|kyro360  |       _currentRequest: [Circular *1],
+0|kyro360  |       _currentUrl: 'https://wa.mtechlivedemo.com/api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D36%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+0|kyro360  |       _timeout: null,
+0|kyro360  |       [Symbol(shapeMode)]: true,
+0|kyro360  |       [Symbol(kCapture)]: false
+0|kyro360  |     },
+0|kyro360  |     [Symbol(shapeMode)]: false,
+0|kyro360  |     [Symbol(kCapture)]: false,
+0|kyro360  |     [Symbol(kBytesWritten)]: 0,
+0|kyro360  |     [Symbol(kNeedDrain)]: false,
+0|kyro360  |     [Symbol(corked)]: 0,
+0|kyro360  |     [Symbol(kOutHeaders)]: [Object: null prototype] {
+0|kyro360  |       accept: [Array],
+0|kyro360  |       'user-agent': [Array],
+0|kyro360  |       'accept-encoding': [Array],
+0|kyro360  |       host: [Array]
+0|kyro360  |     },
+0|kyro360  |     [Symbol(errored)]: null,
+0|kyro360  |     [Symbol(kHighWaterMark)]: 16384,
+0|kyro360  |     [Symbol(kRejectNonStandardBodyWrites)]: false,
+0|kyro360  |     [Symbol(kUniqueHeaders)]: null
+0|kyro360  |   },
+0|kyro360  |   response: {
+0|kyro360  |     status: 500,
+0|kyro360  |     statusText: 'Internal Server Error',
+0|kyro360  |     headers: Object [AxiosHeaders] {
+0|kyro360  |       server: 'nginx',
+0|kyro360  |       'content-type': 'application/json; charset=UTF-8',
+0|kyro360  |       'transfer-encoding': 'chunked',
+0|kyro360  |       connection: 'keep-alive',
+0|kyro360  |       'set-cookie': [Array],
+0|kyro360  |       expires: 'Thu, 19 Nov 1981 08:52:00 GMT',
+0|kyro360  |       'cache-control': 'no-store, no-cache, must-revalidate, no-store, max-age=0, no-cache',
+0|kyro360  |       pragma: 'no-cache',
+0|kyro360  |       date: 'Mon, 09 Feb 2026 13:45:05 GMT'
+0|kyro360  |     },
+0|kyro360  |     config: {
+0|kyro360  |       transitional: [Object],
+0|kyro360  |       adapter: [Array],
+0|kyro360  |       transformRequest: [Array],
+0|kyro360  |       transformResponse: [Array],
+0|kyro360  |       timeout: 10000,
+0|kyro360  |       xsrfCookieName: 'XSRF-TOKEN',
+0|kyro360  |       xsrfHeaderName: 'X-XSRF-TOKEN',
+0|kyro360  |       maxContentLength: -1,
+0|kyro360  |       maxBodyLength: -1,
+0|kyro360  |       env: [Object],
+0|kyro360  |       validateStatus: [Function: validateStatus],
+0|kyro360  |       headers: [Object [AxiosHeaders]],
+0|kyro360  |       params: [Object],
+0|kyro360  |       method: 'get',
+0|kyro360  |       url: 'https://wa.mtechlivedemo.com/api/send',
+0|kyro360  |       allowAbsoluteUrls: true,
+0|kyro360  |       data: undefined
+0|kyro360  |     },
+0|kyro360  |     request: <ref *1> ClientRequest {
+0|kyro360  |       _events: [Object: null prototype],
+0|kyro360  |       _eventsCount: 7,
+0|kyro360  |       _maxListeners: undefined,
+0|kyro360  |       outputData: [],
+0|kyro360  |       outputSize: 0,
+0|kyro360  |       writable: true,
+0|kyro360  |       destroyed: true,
+0|kyro360  |       _last: true,
+0|kyro360  |       chunkedEncoding: false,
+0|kyro360  |       shouldKeepAlive: true,
+0|kyro360  |       maxRequestsOnConnectionReached: false,
+0|kyro360  |       _defaultKeepAlive: true,
+0|kyro360  |       useChunkedEncodingByDefault: false,
+0|kyro360  |       sendDate: false,
+0|kyro360  |       _removedConnection: false,
+0|kyro360  |       _removedContLen: false,
+0|kyro360  |       _removedTE: false,
+0|kyro360  |       strictContentLength: false,
+0|kyro360  |       _contentLength: 0,
+0|kyro360  |       _hasBody: true,
+0|kyro360  |       _trailer: '',
+0|kyro360  |       finished: true,
+0|kyro360  |       _headerSent: true,
+0|kyro360  |       _closed: true,
+0|kyro360  |       socket: [TLSSocket],
+0|kyro360  |       _header: 'GET /api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D36%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec HTTP/1.1\r\n' +
+0|kyro360  |         'Accept: application/json, text/plain, */*\r\n' +
+0|kyro360  |         'User-Agent: axios/1.13.2\r\n' +
+0|kyro360  |         'Accept-Encoding: gzip, compress, deflate, br\r\n' +
+0|kyro360  |         'Host: wa.mtechlivedemo.com\r\n' +
+0|kyro360  |         'Connection: keep-alive\r\n' +
+0|kyro360  |         '\r\n',
+0|kyro360  |       _keepAliveTimeout: 0,
+0|kyro360  |       _onPendingData: [Function: nop],
+0|kyro360  |       agent: [Agent],
+0|kyro360  |       socketPath: undefined,
+0|kyro360  |       method: 'GET',
+0|kyro360  |       maxHeaderSize: undefined,
+0|kyro360  |       insecureHTTPParser: undefined,
+0|kyro360  |       joinDuplicateHeaders: undefined,
+0|kyro360  |       path: '/api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D36%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+0|kyro360  |       _ended: true,
+0|kyro360  |       res: [IncomingMessage],
+0|kyro360  |       aborted: false,
+0|kyro360  |       timeoutCb: null,
+0|kyro360  |       upgradeOrConnect: false,
+0|kyro360  |       parser: null,
+0|kyro360  |       maxHeadersCount: null,
+0|kyro360  |       reusedSocket: false,
+0|kyro360  |       host: 'wa.mtechlivedemo.com',
+0|kyro360  |       protocol: 'https:',
+0|kyro360  |       _redirectable: [Writable],
+0|kyro360  |       [Symbol(shapeMode)]: false,
+0|kyro360  |       [Symbol(kCapture)]: false,
+0|kyro360  |       [Symbol(kBytesWritten)]: 0,
+0|kyro360  |       [Symbol(kNeedDrain)]: false,
+0|kyro360  |       [Symbol(corked)]: 0,
+0|kyro360  |       [Symbol(kOutHeaders)]: [Object: null prototype],
+0|kyro360  |       [Symbol(errored)]: null,
+0|kyro360  |       [Symbol(kHighWaterMark)]: 16384,
+0|kyro360  |       [Symbol(kRejectNonStandardBodyWrites)]: false,
+0|kyro360  |       [Symbol(kUniqueHeaders)]: null
+0|kyro360  |     },
+0|kyro360  |     data: {
+0|kyro360  |       title: 'Error',
+0|kyro360  |       type: 'Error',
+0|kyro360  |       code: 500,
+0|kyro360  |       message: 'Cannot use a scalar value as an array',
+0|kyro360  |       file: '/www/wwwroot/wa.mtechlivedemo.com/app/Helpers/Common_helper.php',
+0|kyro360  |       line: 655,
+0|kyro360  |       trace: [Array]
+0|kyro360  |     }
+0|kyro360  |   },
+0|kyro360  |   status: 500
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:06: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:07: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:07: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:07: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:07: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T16:51:58: Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'

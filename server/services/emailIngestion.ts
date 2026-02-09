@@ -269,7 +269,16 @@ async function processEmail(mail: ParsedMail): Promise<void> {
     status: nvrId ? "open" : "unmatched",
   };
 
-  const newIssue = await storage.createNvrIssue(issueData);
+  let newIssue;
+  try {
+    newIssue = await storage.createNvrIssue(issueData);
+  } catch (err: any) {
+    if (err?.code === "23505" || err?.constraint?.includes("unique")) {
+      console.log(`[Email Ingestion] Skipping duplicate (race condition): ${messageId}`);
+      return;
+    }
+    throw err;
+  }
   console.log(`[Email Ingestion] Created issue #${newIssue.id} for serial: ${parsed.serialNumber || "unknown"}`);
 
   if (nvrId) {
