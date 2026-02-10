@@ -22,6 +22,11 @@ async function getSmsSettings(): Promise<SmsSettings> {
   };
 }
 
+export const SMS_TEMPLATE_IDS = {
+  LEAD: "1607100000000372840",
+  REQUEST: "1607100000000372841",
+};
+
 export async function sendSmsMessage(phoneNumber: string, message: string, templateId?: string): Promise<boolean> {
   try {
     const settings = await getSmsSettings();
@@ -105,7 +110,7 @@ export async function sendSmsMessage(phoneNumber: string, message: string, templ
 
 export async function sendOtpViaSms(phoneNumber: string, otp: string, expiryMinutes: number = 10): Promise<boolean> {
   const settings = await getSmsSettings();
-  const message = `Your Kyro 360 verification code is: ${otp}. Valid for ${expiryMinutes} minutes. EYE THIRD`;
+  const message = `Your Kyro 360 verification code is: ${otp}. Valid for ${expiryMinutes} minutes.`;
   return sendSmsMessage(phoneNumber, message, settings.templateId);
 }
 
