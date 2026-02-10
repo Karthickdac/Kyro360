@@ -40,6 +40,7 @@ import {
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { SiWhatsapp } from "react-icons/si";
 import type { Lead, Provider } from "@shared/schema";
 import { districtsList, getCitiesForDistrict } from "@/lib/tamilnadu-locations";
 
@@ -361,6 +362,33 @@ export default function AdminLeads() {
     const url = `https://wa.me/?text=${encodeURIComponent(lines)}`;
     window.open(url, "_blank");
   };
+
+  const sendLeadToPartnerWhatsApp = (lead: LeadWithDetails) => {
+    if (!lead.providerPhone) {
+      toast({ title: "No partner phone number available", variant: "destructive" });
+      return;
+    }
+    const phone = lead.providerPhone.replace(/[^0-9]/g, "");
+    const formattedPhone = phone.startsWith("91") ? phone : `91${phone}`;
+    const status = statusConfig[lead.status as keyof typeof statusConfig]?.label || lead.status;
+    const priority = priorityConfig[lead.priority as keyof typeof priorityConfig]?.label || lead.priority;
+    const lines = [
+      `*Kyro 360 - Lead #${lead.id}*`,
+      ``,
+      `*Status:* ${status}`,
+      `*Priority:* ${priority}`,
+      `*Description:* ${lead.description || "N/A"}`,
+      ``,
+      `*Customer Details:*`,
+      `Name: ${lead.customerName || "N/A"}`,
+      `Phone: ${lead.customerPhone || "N/A"}`,
+      lead.customerDistrict ? `Location: ${lead.customerCity ? lead.customerCity + ", " : ""}${lead.customerDistrict}` : "",
+      ``,
+      `*Created:* ${lead.createdAt ? format(new Date(lead.createdAt), "PPp") : "N/A"}`,
+    ].filter(Boolean).join("\n");
+    const url = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(lines)}`;
+    window.open(url, "_blank");
+  };
   
   const filteredLeads = leads?.filter(lead => {
     const searchLower = searchTerm.toLowerCase();
@@ -655,9 +683,19 @@ export default function AdminLeads() {
                             size="icon"
                             onClick={() => shareLeadToWhatsApp(lead)}
                             data-testid={`button-share-lead-${lead.id}`}
-                            title="Share to WhatsApp"
+                            title="Share lead details"
                           >
                             <Share2 className="w-4 h-4 text-green-600" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => sendLeadToPartnerWhatsApp(lead)}
+                            data-testid={`button-whatsapp-partner-${lead.id}`}
+                            title="Send to partner WhatsApp"
+                            disabled={!lead.providerPhone}
+                          >
+                            <SiWhatsapp className="w-4 h-4 text-green-600" />
                           </Button>
                           <Button
                             variant="ghost"
