@@ -68,7 +68,9 @@ export async function sendSmsMessage(phoneNumber: string, message: string, templ
     const url = `${settings.apiUrl}?${params.toString()}`;
     
     console.log(`[SMS] Sending message to ${formattedPhone} via Ping4SMS`);
-    console.log(`[SMS] URL (without key): ${settings.apiUrl}?route=${settings.route}&sender=${settings.senderId}&number=${formattedPhone}&templateid=${usedTemplateId}`);
+    console.log(`[SMS] Template ID: ${usedTemplateId}`);
+    console.log(`[SMS] Sender ID: ${settings.senderId}`);
+    console.log(`[SMS] Message content (${message.length} chars): "${message}"`);
     
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
