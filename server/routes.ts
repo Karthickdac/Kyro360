@@ -1234,7 +1234,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       reassignPartnerPhone = providerUser?.phoneNumber || null;
     }
     if (reassignPartnerPhone) {
-      const partnerMsg = `Kyro 360: Lead #${leadId} has been reassigned to you. Customer needs CCTV service. Check your dashboard for details. EYE THIRD`;
+      const partnerMsg = `Kyro 360: New lead #${leadId} assigned to you. Customer needs CCTV service. Check your dashboard for details. EYE THIRD`;
       sendSmsMessage(reassignPartnerPhone, partnerMsg).catch(err => 
         console.error("[SMS] Partner reassignment notification failed:", err)
       );
@@ -1244,7 +1244,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (existingLead.customerId) {
       const customer = await storage.getUser(existingLead.customerId);
       if (customer?.phoneNumber) {
-        const customerMsg = `Kyro 360: Your service request #${leadId} has been reassigned to ${provider?.shopName || 'a new partner'}. They will contact you soon. EYE THIRD`;
+        const customerMsg = `Kyro 360: Your service request #${leadId} has been assigned to ${provider?.shopName || 'a partner'}. They will contact you soon. EYE THIRD`;
         sendSmsMessage(customer.phoneNumber, customerMsg).catch(err => 
           console.error("[SMS] Customer reassignment notification failed:", err)
         );
