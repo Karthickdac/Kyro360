@@ -1,0 +1,203 @@
+home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-1.log last 100 lines:
+1|kyro360  |     },
+1|kyro360  |     _ended: true,
+1|kyro360  |     _ending: true,
+1|kyro360  |     _redirectCount: 0,
+1|kyro360  |     _redirects: [],
+1|kyro360  |     _requestBodyLength: 0,
+1|kyro360  |     _requestBodyBuffers: [],
+1|kyro360  |     _eventsCount: 3,
+1|kyro360  |     _onNativeResponse: [Function (anonymous)],
+1|kyro360  |     _currentRequest: ClientRequest {
+1|kyro360  |       _events: [Object: null prototype],
+1|kyro360  |       _eventsCount: 2,
+1|kyro360  |       _maxListeners: undefined,
+1|kyro360  |       outputData: [],
+1|kyro360  |       outputSize: 0,
+1|kyro360  |       writable: true,
+1|kyro360  |       destroyed: true,
+1|kyro360  |       _last: true,
+1|kyro360  |       chunkedEncoding: false,
+1|kyro360  |       shouldKeepAlive: true,
+1|kyro360  |       maxRequestsOnConnectionReached: false,
+1|kyro360  |       _defaultKeepAlive: true,
+1|kyro360  |       useChunkedEncodingByDefault: false,
+1|kyro360  |       sendDate: false,
+1|kyro360  |       _removedConnection: false,
+1|kyro360  |       _removedContLen: false,
+1|kyro360  |       _removedTE: false,
+1|kyro360  |       strictContentLength: false,
+1|kyro360  |       _contentLength: 0,
+1|kyro360  |       _hasBody: true,
+1|kyro360  |       _trailer: '',
+1|kyro360  |       finished: true,
+1|kyro360  |       _headerSent: true,
+1|kyro360  |       _closed: false,
+1|kyro360  |       socket: [TLSSocket],
+1|kyro360  |       _header: 'GET /api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D33%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec HTTP/1.1\r\n' +
+1|kyro360  |         'Accept: application/json, text/plain, */*\r\n' +
+1|kyro360  |         'User-Agent: axios/1.13.2\r\n' +
+1|kyro360  |         'Accept-Encoding: gzip, compress, deflate, br\r\n' +
+1|kyro360  |         'Host: wa.mtechlivedemo.com\r\n' +
+1|kyro360  |         'Connection: keep-alive\r\n' +
+1|kyro360  |         '\r\n',
+1|kyro360  |       _keepAliveTimeout: 0,
+1|kyro360  |       _onPendingData: [Function: nop],
+1|kyro360  |       agent: [Agent],
+1|kyro360  |       socketPath: undefined,
+1|kyro360  |       method: 'GET',
+1|kyro360  |       maxHeaderSize: undefined,
+1|kyro360  |       insecureHTTPParser: undefined,
+1|kyro360  |       joinDuplicateHeaders: undefined,
+1|kyro360  |       path: '/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D33%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+1|kyro360  |       _ended: false,
+1|kyro360  |       res: null,
+1|kyro360  |       aborted: false,
+1|kyro360  |       timeoutCb: [Function: emitRequestTimeout],
+1|kyro360  |       upgradeOrConnect: false,
+1|kyro360  |       parser: null,
+1|kyro360  |       maxHeadersCount: null,
+1|kyro360  |       reusedSocket: false,
+1|kyro360  |       host: 'wa.mtechlivedemo.com',
+1|kyro360  |       protocol: 'https:',
+1|kyro360  |       _redirectable: [Circular *2],
+1|kyro360  |       [Symbol(shapeMode)]: false,
+1|kyro360  |       [Symbol(kCapture)]: false,
+1|kyro360  |       [Symbol(kBytesWritten)]: 0,
+1|kyro360  |       [Symbol(kNeedDrain)]: false,
+1|kyro360  |       [Symbol(corked)]: 0,
+1|kyro360  |       [Symbol(kOutHeaders)]: [Object: null prototype],
+1|kyro360  |       [Symbol(errored)]: null,
+1|kyro360  |       [Symbol(kHighWaterMark)]: 16384,
+1|kyro360  |       [Symbol(kRejectNonStandardBodyWrites)]: false,
+1|kyro360  |       [Symbol(kUniqueHeaders)]: null,
+1|kyro360  |       [Symbol(kError)]: [Circular *1]
+1|kyro360  |     },
+1|kyro360  |     _currentUrl: 'https://wa.mtechlivedemo.com/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D33%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+1|kyro360  |     _timeout: null,
+1|kyro360  |     [Symbol(shapeMode)]: true,
+1|kyro360  |     [Symbol(kCapture)]: false
+1|kyro360  |   }
+1|kyro360  | }
+1|kyro360  | 2026-02-09T23:00:11: [WhatsApp] API returned non-success status for 917010923391: {
+1|kyro360  |   status: 'error',
+1|kyro360  |   message: 'This instance ID has not been activated yet'
+1|kyro360  | }
+1|kyro360  | 2026-02-10T02:15:04: [WhatsApp] API returned non-success status for 917358337470: {
+1|kyro360  |   status: 'error',
+1|kyro360  |   message: 'This instance ID has not been activated yet'
+1|kyro360  | }
+1|kyro360  | 2026-02-10T02:15:05: [WhatsApp] API returned non-success status for 917358337470: {
+1|kyro360  |   status: 'error',
+1|kyro360  |   message: 'This instance ID has not been activated yet'
+1|kyro360  | }
+1|kyro360  | 2026-02-10T02:15:05: [WhatsApp] API returned non-success status for 917010923391: {
+1|kyro360  |   status: 'error',
+1|kyro360  |   message: 'This instance ID has not been activated yet'
+1|kyro360  | }
+1|kyro360  | 2026-02-10T02:15:05: [WhatsApp] API returned non-success status for 917010923391: {
+1|kyro360  |   status: 'error',
+1|kyro360  |   message: 'This instance ID has not been activated yet'
+1|kyro360  | }
+
+/home/kyro360/htdocs/www.kyro360.com/kyro360/logs/err-0.log last 100 lines:
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:07: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:07: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:07: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:07: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T13:45:08: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T16:51:58: Error: ENOENT: no such file or directory, stat '/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/public/index.html'
+0|kyro360  | 2026-02-09T18:30:06: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T18:30:07: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T18:30:07: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T18:30:07: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T18:30:07: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-09T18:30:07: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-10T02:15:04: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-10T02:15:04: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-10T02:15:05: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-10T02:15:05: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-10T02:15:05: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-10T02:15:05: [WhatsApp] API returned non-success status for 917010923391: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-10T02:15:05: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
+0|kyro360  | 2026-02-10T02:15:05: [WhatsApp] API returned non-success status for 917358337470: {
+0|kyro360  |   status: 'error',
+0|kyro360  |   message: 'This instance ID has not been activated yet'
+0|kyro360  | }
