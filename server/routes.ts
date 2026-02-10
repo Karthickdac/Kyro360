@@ -921,6 +921,30 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       providerId,
       description || "Customer initiated call to provider"
     );
+    
+    const { sendSmsMessage, getSmsTemplateIds } = await import("./services/sms");
+    const smsTemplates = await getSmsTemplateIds();
+    
+    let partnerPhone = provider?.shopContact;
+    if (!partnerPhone && provider?.userId) {
+      const providerUser = await storage.getUser(provider.userId);
+      partnerPhone = providerUser?.phoneNumber || null;
+    }
+    if (partnerPhone) {
+      const partnerMsg = `Kyro 360: New lead ${lead.id} assigned to you. Customer needs CCTV service. Check your dashboard for details. EYE THIRD`;
+      sendSmsMessage(partnerPhone, partnerMsg, smsTemplates.LEAD).catch(err => 
+        console.error("[SMS] Partner lead-call notification failed:", err)
+      );
+    }
+    
+    const customer = await storage.getUser(userId);
+    if (customer?.phoneNumber) {
+      const customerMsg = `Kyro 360: Your service request ${lead.id} has been assigned to ${provider?.shopName || 'a partner'}. They will contact you soon. EYE THIRD`;
+      sendSmsMessage(customer.phoneNumber, customerMsg, smsTemplates.REQUEST).catch(err => 
+        console.error("[SMS] Customer lead-call notification failed:", err)
+      );
+    }
+    
     res.status(201).json(lead);
   });
 
