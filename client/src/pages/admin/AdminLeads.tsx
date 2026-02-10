@@ -21,7 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { 
   Clock, UserPlus, Loader2, Phone, MapPin, User, Store, Search, Filter, 
   CheckCircle, XCircle, AlertCircle, RefreshCw, Calendar, FileText, 
-  DollarSign, Star, MessageSquare, Eye, AlertTriangle, Briefcase, Plus, Trash2
+  DollarSign, Star, MessageSquare, Eye, AlertTriangle, Briefcase, Plus, Trash2, Share2
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import {
@@ -337,6 +337,30 @@ export default function AdminLeads() {
   };
 
   const inProgressStatuses = ["site_visit_scheduled", "site_visit_done", "quotation_sent", "quotation_approved", "work_in_progress", "work_completed", "payment_pending", "payment_collected"];
+
+  const shareLeadToWhatsApp = (lead: LeadWithDetails) => {
+    const status = statusConfig[lead.status as keyof typeof statusConfig]?.label || lead.status;
+    const priority = priorityConfig[lead.priority as keyof typeof priorityConfig]?.label || lead.priority;
+    const lines = [
+      `*Kyro 360 - Lead #${lead.id}*`,
+      ``,
+      `*Status:* ${status}`,
+      `*Priority:* ${priority}`,
+      `*Description:* ${lead.description || "N/A"}`,
+      ``,
+      `*Customer Details:*`,
+      `Name: ${lead.customerName || "N/A"}`,
+      `Phone: ${lead.customerPhone || "N/A"}`,
+      lead.customerDistrict ? `Location: ${lead.customerCity ? lead.customerCity + ", " : ""}${lead.customerDistrict}` : "",
+      ``,
+      lead.providerName ? `*Assigned Provider:* ${lead.providerName}` : "*Assigned Provider:* Not assigned",
+      lead.providerPhone ? `Provider Phone: ${lead.providerPhone}` : "",
+      ``,
+      `*Created:* ${lead.createdAt ? format(new Date(lead.createdAt), "PPp") : "N/A"}`,
+    ].filter(Boolean).join("\n");
+    const url = `https://wa.me/?text=${encodeURIComponent(lines)}`;
+    window.open(url, "_blank");
+  };
   
   const filteredLeads = leads?.filter(lead => {
     const searchLower = searchTerm.toLowerCase();
@@ -625,6 +649,15 @@ export default function AdminLeads() {
                           >
                             <Eye className="w-4 h-4 mr-2" />
                             View Details
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => shareLeadToWhatsApp(lead)}
+                            data-testid={`button-share-lead-${lead.id}`}
+                            title="Share to WhatsApp"
+                          >
+                            <Share2 className="w-4 h-4 text-green-600" />
                           </Button>
                           <Button
                             variant="ghost"
