@@ -358,6 +358,8 @@ export default function AdminLeads() {
       lead.providerPhone ? `Provider Phone: ${lead.providerPhone}` : "",
       ``,
       `*Created:* ${lead.createdAt ? format(new Date(lead.createdAt), "PPp") : "N/A"}`,
+      ``,
+      `Visit: https://www.kyro360.com`,
     ].filter(Boolean).join("\n");
     const url = `https://wa.me/?text=${encodeURIComponent(lines)}`;
     window.open(url, "_blank");
@@ -385,6 +387,8 @@ export default function AdminLeads() {
       lead.customerDistrict ? `Location: ${lead.customerCity ? lead.customerCity + ", " : ""}${lead.customerDistrict}` : "",
       ``,
       `*Created:* ${lead.createdAt ? format(new Date(lead.createdAt), "PPp") : "N/A"}`,
+      ``,
+      `Visit: https://www.kyro360.com`,
     ].filter(Boolean).join("\n");
     const url = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(lines)}`;
     window.open(url, "_blank");
