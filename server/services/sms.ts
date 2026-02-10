@@ -120,7 +120,7 @@ export async function sendSmsMessage(phoneNumber: string, message: string, templ
 
 export async function sendOtpViaSms(phoneNumber: string, otp: string, expiryMinutes: number = 10): Promise<boolean> {
   const settings = await getSmsSettings();
-  const message = `EYE THIRD Your Kyro 360 verification code is: ${otp}. Valid for ${expiryMinutes} minutes.`;
+  const message = `Your Kyro 360 verification code is: ${otp}. Valid for ${expiryMinutes} minutes. EYE THIRD`;
   return sendSmsMessage(phoneNumber, message, settings.templateId);
 }
 

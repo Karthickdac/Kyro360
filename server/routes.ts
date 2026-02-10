@@ -1156,7 +1156,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       partnerPhone = providerUser?.phoneNumber || null;
     }
     if (partnerPhone) {
-      const partnerMsg = `EYE THIRD Kyro 360: New lead ${lead.id} assigned to you. Customer needs CCTV service. Check your dashboard for details.`;
+      const partnerMsg = `Kyro 360: New lead ${lead.id} assigned to you. Customer needs CCTV service. Check your dashboard for details. EYE THIRD`;
       sendSmsMessage(partnerPhone, partnerMsg, smsTemplates.LEAD).catch(err => 
         console.error("[SMS] Partner lead assignment notification failed:", err)
       );
@@ -1166,7 +1166,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (lead.customerId) {
       const customer = await storage.getUser(lead.customerId);
       if (customer?.phoneNumber) {
-        const customerMsg = `EYE THIRD Kyro 360: Your service request ${lead.id} has been assigned to ${provider?.shopName || 'a partner'}. They will contact you soon.`;
+        const customerMsg = `Kyro 360: Your service request ${lead.id} has been assigned to ${provider?.shopName || 'a partner'}. They will contact you soon. EYE THIRD`;
         sendSmsMessage(customer.phoneNumber, customerMsg, smsTemplates.REQUEST).catch(err => 
           console.error("[SMS] Customer lead assignment notification failed:", err)
         );
@@ -1236,7 +1236,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       reassignPartnerPhone = providerUser?.phoneNumber || null;
     }
     if (reassignPartnerPhone) {
-      const partnerMsg = `EYE THIRD Kyro 360: New lead ${leadId} assigned to you. Customer needs CCTV service. Check your dashboard for details.`;
+      const partnerMsg = `Kyro 360: New lead ${leadId} assigned to you. Customer needs CCTV service. Check your dashboard for details. EYE THIRD`;
       sendSmsMessage(reassignPartnerPhone, partnerMsg, smsTemplates.LEAD).catch(err => 
         console.error("[SMS] Partner reassignment notification failed:", err)
       );
@@ -1246,7 +1246,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (existingLead.customerId) {
       const customer = await storage.getUser(existingLead.customerId);
       if (customer?.phoneNumber) {
-        const customerMsg = `EYE THIRD Kyro 360: Your service request ${leadId} has been assigned to ${provider?.shopName || 'a partner'}. They will contact you soon.`;
+        const customerMsg = `Kyro 360: Your service request ${leadId} has been assigned to ${provider?.shopName || 'a partner'}. They will contact you soon. EYE THIRD`;
         sendSmsMessage(customer.phoneNumber, customerMsg, smsTemplates.REQUEST).catch(err => 
           console.error("[SMS] Customer reassignment notification failed:", err)
         );
@@ -5043,10 +5043,10 @@ _Powered by Kyro 360_`;
       let message: string;
       let templateId: string;
       if (messageType === "otp") {
-        message = `EYE THIRD Your Kyro 360 verification code is: 123456. Valid for 10 minutes.`;
+        message = `Your Kyro 360 verification code is: 123456. Valid for 10 minutes. EYE THIRD`;
         templateId = smsTemplates.OTP;
       } else {
-        message = `EYE THIRD Kyro 360: New lead TEST assigned to you. Customer needs CCTV service. Check your dashboard for details.`;
+        message = `Kyro 360: New lead TEST assigned to you. Customer needs CCTV service. Check your dashboard for details. EYE THIRD`;
         templateId = smsTemplates.LEAD;
       }
       
