@@ -5,6 +5,8 @@ interface SmsSettings {
   apiKey: string;
   senderId: string;
   templateId: string;
+  leadTemplateId: string;
+  requestTemplateId: string;
   route: string;
   enabled: boolean;
 }
@@ -17,15 +19,21 @@ async function getSmsSettings(): Promise<SmsSettings> {
     apiKey: settings.find(s => s.settingKey === "api_key")?.settingValue || "",
     senderId: settings.find(s => s.settingKey === "sender_id")?.settingValue || "",
     templateId: settings.find(s => s.settingKey === "template_id")?.settingValue || "",
+    leadTemplateId: settings.find(s => s.settingKey === "lead_template_id")?.settingValue || "",
+    requestTemplateId: settings.find(s => s.settingKey === "request_template_id")?.settingValue || "",
     route: settings.find(s => s.settingKey === "route")?.settingValue || "2",
     enabled: settings.find(s => s.settingKey === "enabled")?.settingValue === "true",
   };
 }
 
-export const SMS_TEMPLATE_IDS = {
-  LEAD: "1607100000000372840",
-  REQUEST: "1607100000000372841",
-};
+export async function getSmsTemplateIds() {
+  const settings = await getSmsSettings();
+  return {
+    LEAD: settings.leadTemplateId,
+    REQUEST: settings.requestTemplateId,
+    OTP: settings.templateId,
+  };
+}
 
 export async function sendSmsMessage(phoneNumber: string, message: string, templateId?: string): Promise<boolean> {
   try {
