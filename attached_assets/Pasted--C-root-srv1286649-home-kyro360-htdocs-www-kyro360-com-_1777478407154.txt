@@ -1,0 +1,230 @@
+^C
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com/kyro360# cd /home/kyro360/htdocs/www.kyro360.com/kyro360 && git pull origin main && npm install && npm run build && pm2 reload kyro360 --update-env && pm2 logs kyro360 --lines 30
+From https://github.com/Karthickdac/kyro360
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+
+up to date, audited 817 packages in 2s
+
+113 packages are looking for funding
+  run `npm fund` for details
+
+37 vulnerabilities (4 low, 13 moderate, 18 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+
+> rest-express@1.0.0 build
+> tsx script/build.ts
+
+building client...
+vite v7.3.0 building client environment for production...
+transforming (1) src/main.tsxBrowserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 3546 modules transformed.
+../dist/public/index.html                                  8.10 kB │ gzip:   2.28 kB
+../dist/public/assets/index-BGJhDqlj.css                  95.18 kB │ gzip:  15.72 kB
+../dist/public/assets/minus-BE8r3Yoy.js                    0.11 kB │ gzip:   0.13 kB
+../dist/public/assets/chevron-left-DmraUNNS.js             0.12 kB │ gzip:   0.14 kB
+../dist/public/assets/chevron-right-D9Ga5D2n.js            0.12 kB │ gzip:   0.13 kB
+../dist/public/assets/circle-BZ0NpyZy.js                   0.13 kB │ gzip:   0.13 kB
+../dist/public/assets/play-DgEjxQKh.js                     0.13 kB │ gzip:   0.14 kB
+../dist/public/assets/plus-B7ESeyt9.js                     0.15 kB │ gzip:   0.14 kB
+../dist/public/assets/filter-DAv4cjPc.js                   0.15 kB │ gzip:   0.16 kB
+../dist/public/assets/search-B3COyFsH.js                   0.16 kB │ gzip:   0.16 kB
+../dist/public/assets/circle-check-C8QOVWJa.js             0.17 kB │ gzip:   0.17 kB
+../dist/public/assets/clock-BvpR5xDS.js                    0.18 kB │ gzip:   0.17 kB
+../dist/public/assets/circle-check-big-CrnVmPJd.js         0.18 kB │ gzip:   0.18 kB
+../dist/public/assets/trending-up-BAJK2Nfk.js              0.20 kB │ gzip:   0.17 kB
+../dist/public/assets/lock-DWNFY5lX.js                     0.20 kB │ gzip:   0.19 kB
+../dist/public/assets/credit-card-DPb8mpKU.js              0.20 kB │ gzip:   0.18 kB
+../dist/public/assets/circle-x-JdFh43sO.js                 0.20 kB │ gzip:   0.17 kB
+../dist/public/assets/star-BQnOYbPV.js                     0.21 kB │ gzip:   0.18 kB
+../dist/public/assets/dollar-sign-DoticFMr.js              0.21 kB │ gzip:   0.19 kB
+../dist/public/assets/briefcase-sXEu6IZK.js                0.21 kB │ gzip:   0.19 kB
+../dist/public/assets/target-8WSEN88m.js                   0.22 kB │ gzip:   0.16 kB
+../dist/public/assets/percent-DAotjHg-.js                  0.23 kB │ gzip:   0.18 kB
+../dist/public/assets/banknote-B_p6GlTm.js                 0.24 kB │ gzip:   0.20 kB
+../dist/public/assets/camera-DMwUQZvk.js                   0.25 kB │ gzip:   0.21 kB
+../dist/public/assets/shopping-bag-CCPbQ3xw.js             0.25 kB │ gzip:   0.20 kB
+../dist/public/assets/external-link-DAT-W9uK.js            0.25 kB │ gzip:   0.20 kB
+../dist/public/assets/calendar-C6a_gpvI.js                 0.25 kB │ gzip:   0.20 kB
+../dist/public/assets/monitor-DvDNr-Uw.js                  0.25 kB │ gzip:   0.20 kB
+../dist/public/assets/pencil-CVVwG8nq.js                   0.27 kB │ gzip:   0.22 kB
+../dist/public/assets/send-CYuAh_lD.js                     0.29 kB │ gzip:   0.23 kB
+../dist/public/assets/shopping-cart-CJgxq5j-.js            0.29 kB │ gzip:   0.23 kB
+../dist/public/assets/user-plus-BAGJeTB8.js                0.30 kB │ gzip:   0.23 kB
+../dist/public/assets/refresh-cw-SF8MHhCw.js               0.31 kB │ gzip:   0.22 kB
+../dist/public/assets/square-pen-DjK5Axwd.js               0.32 kB │ gzip:   0.24 kB
+../dist/public/assets/save-DZfc0-c_.js                     0.32 kB │ gzip:   0.23 kB
+../dist/public/assets/trash-2-CeQBLQq8.js                  0.35 kB │ gzip:   0.24 kB
+../dist/public/assets/circle-arrow-up-COI7bWEJ.js          0.37 kB │ gzip:   0.23 kB
+../dist/public/assets/truck-7Rnz1vMO.js                    0.40 kB │ gzip:   0.27 kB
+../dist/public/assets/log-in-DrHlrH28.js                   0.44 kB │ gzip:   0.31 kB
+../dist/public/assets/store-C4l8aLk-.js                    0.64 kB │ gzip:   0.30 kB
+../dist/public/assets/alert-7WSdzbq6.js                    0.91 kB │ gzip:   0.47 kB
+../dist/public/assets/badge-B_4KLT2f.js                    1.07 kB │ gzip:   0.57 kB
+../dist/public/assets/table-DyvNdi93.js                    1.49 kB │ gzip:   0.52 kB
+../dist/public/assets/switch-BNMtKdF-.js                   2.34 kB │ gzip:   1.19 kB
+../dist/public/assets/ProviderDashboard-t4PNg4PC.js        2.75 kB │ gzip:   0.85 kB
+../dist/public/assets/PaymentFailed-QDihIFzA.js            3.01 kB │ gzip:   1.26 kB
+../dist/public/assets/tabs-CONCGlD0.js                     3.21 kB │ gzip:   1.36 kB
+../dist/public/assets/index-l-47vRWZ.js                    3.34 kB │ gzip:   1.52 kB
+../dist/public/assets/AdminProviders-CJKarXxY.js           3.87 kB │ gzip:   1.57 kB
+../dist/public/assets/radio-group-CCrZ7WZ1.js              3.87 kB │ gzip:   1.76 kB
+../dist/public/assets/alert-dialog-QSbvIHf8.js             4.72 kB │ gzip:   1.72 kB
+../dist/public/assets/CompareProductsDialog-DepTR49Y.js    5.14 kB │ gzip:   2.03 kB
+../dist/public/assets/CustomerMessages-DdSiiG-E.js         5.26 kB │ gzip:   1.88 kB
+../dist/public/assets/NewSupportRequest-CyoZ53Ax.js        5.49 kB │ gzip:   2.15 kB
+../dist/public/assets/SupportDashboard-N1r6MQ0k.js         5.51 kB │ gzip:   1.78 kB
+../dist/public/assets/CustomerNvrs-plrSo09U.js             5.53 kB │ gzip:   1.72 kB
+../dist/public/assets/AdminAuditLogs-CFlbpCsE.js           5.88 kB │ gzip:   2.17 kB
+../dist/public/assets/PaymentSuccess-Dzs2ugox.js           6.00 kB │ gzip:   1.58 kB
+../dist/public/assets/Home-jutTQ1tV.js                     6.02 kB │ gzip:   1.65 kB
+../dist/public/assets/ProviderMessages-BfX8LJsg.js         6.06 kB │ gzip:   2.09 kB
+../dist/public/assets/CustomerProfile-CflvaoPm.js          7.07 kB │ gzip:   1.83 kB
+../dist/public/assets/CustomerHome-Dl5U1heZ.js             7.23 kB │ gzip:   2.41 kB
+../dist/public/assets/AdminSupportTariffs-hJtdJcCQ.js      7.40 kB │ gzip:   2.44 kB
+../dist/public/assets/Cart-DARCYrKh.js                     7.96 kB │ gzip:   2.33 kB
+../dist/public/assets/CustomerOrders-CkdhVp_S.js           8.06 kB │ gzip:   2.33 kB
+../dist/public/assets/AdminDashboard-DCjl-EHi.js           8.60 kB │ gzip:   2.22 kB
+../dist/public/assets/CustomerBills-BznBQXUS.js            8.77 kB │ gzip:   2.58 kB
+../dist/public/assets/CustomerNvrIssues-Jv61l7Nw.js        9.05 kB │ gzip:   2.72 kB
+../dist/public/assets/AdminLabourApprovals-DgJBjPaI.js     9.08 kB │ gzip:   2.78 kB
+../dist/public/assets/ProviderOrders-BcF2-Urk.js           9.34 kB │ gzip:   2.62 kB
+../dist/public/assets/ProviderDetail-Cgz2da0P.js           9.55 kB │ gzip:   2.90 kB
+../dist/public/assets/Checkout-DzP_NH91.js                 9.71 kB │ gzip:   2.75 kB
+../dist/public/assets/ProviderLabourers-CDngDQTW.js       10.32 kB │ gzip:   3.33 kB
+../dist/public/assets/ProviderNvrIssues-D5LlmZU-.js       10.37 kB │ gzip:   3.04 kB
+../dist/public/assets/ProviderWallet-DtJp6VcT.js          10.54 kB │ gzip:   3.03 kB
+../dist/public/assets/ProviderProfile-DMq3kbq2.js         10.65 kB │ gzip:   2.92 kB
+../dist/public/assets/Invoice-X4GQbPwu.js                 11.15 kB │ gzip:   3.07 kB
+../dist/public/assets/AdminSupportDashboard-CQ12TQhL.js   11.87 kB │ gzip:   2.85 kB
+../dist/public/assets/ProviderBills-75_KonLf.js           11.95 kB │ gzip:   3.53 kB
+../dist/public/assets/format-B1uBWuvd.js                  12.17 kB │ gzip:   3.27 kB
+../dist/public/assets/AdminSupportTeam-CFrZVAbi.js        12.17 kB │ gzip:   3.26 kB
+../dist/public/assets/ProviderProducts-BMLyvRhq.js        12.51 kB │ gzip:   3.99 kB
+../dist/public/assets/CityLanding-BDxllewW.js             13.09 kB │ gzip:   3.79 kB
+../dist/public/assets/AdminBroadcast-DODps8-J.js          13.17 kB │ gzip:   3.42 kB
+../dist/public/assets/AdminSystemSettings-DrWuTUKZ.js     13.42 kB │ gzip:   2.89 kB
+../dist/public/assets/ProviderNvrs-CDFFqWIJ.js            13.62 kB │ gzip:   3.35 kB
+../dist/public/assets/command-D4S6XlRr.js                 13.87 kB │ gzip:   5.31 kB
+../dist/public/assets/CustomerRequests-DFKks73-.js        14.17 kB │ gzip:   3.64 kB
+../dist/public/assets/AdminCustomers-CpgJPuRd.js          14.66 kB │ gzip:   4.04 kB
+../dist/public/assets/AdminNvrs-Pnm0HEdM.js               14.86 kB │ gzip:   3.43 kB
+../dist/public/assets/AdminPaymentSettings-xMa1Nn1V.js    15.28 kB │ gzip:   3.19 kB
+../dist/public/assets/AdminRoles-DfD0yKjy.js              15.38 kB │ gzip:   4.23 kB
+../dist/public/assets/AdminNvrIssues-dqdT9Zm_.js          15.74 kB │ gzip:   4.19 kB
+../dist/public/assets/CustomerProducts-BQXCUpXw.js        15.81 kB │ gzip:   4.98 kB
+../dist/public/assets/AdminPlans--VSBwxVT.js              15.90 kB │ gzip:   4.29 kB
+../dist/public/assets/AdminProducts-DCLkf2L6.js           17.55 kB │ gzip:   4.19 kB
+../dist/public/assets/AdminBilling-Ctv2Orhd.js            20.74 kB │ gzip:   4.39 kB
+../dist/public/assets/ProviderQuotations-BoVDW_Wu.js      20.99 kB │ gzip:   5.31 kB
+../dist/public/assets/AdminPartners-BNqylBM2.js           21.42 kB │ gzip:   5.65 kB
+../dist/public/assets/purify.es-Bzr520pe.js               22.45 kB │ gzip:   8.63 kB
+../dist/public/assets/AdminAccounts-B4wSgD2E.js           22.50 kB │ gzip:   3.65 kB
+../dist/public/assets/ProviderLeads-rqvb-PrD.js           24.77 kB │ gzip:   5.90 kB
+../dist/public/assets/AdminLeads-D5_hyBX6.js              41.80 kB │ gzip:  10.46 kB
+../dist/public/assets/AdminOrders-BT8L-Ui_.js             44.26 kB │ gzip:  11.21 kB
+../dist/public/assets/AdminSupportQueue-B5azLxix.js       55.43 kB │ gzip:  15.90 kB
+../dist/public/assets/AppShell-BOJAx_L8.js                62.41 kB │ gzip:  17.98 kB
+../dist/public/assets/SupportCall-B724iLWB.js            113.07 kB │ gzip:  31.06 kB
+../dist/public/assets/index.es-D2uRFnow.js               158.95 kB │ gzip:  53.12 kB
+../dist/public/assets/html2canvas.esm-DXEQVQnt.js        201.04 kB │ gzip:  47.43 kB
+../dist/public/assets/index-BbuUZ8T7.js                  374.41 kB │ gzip: 121.85 kB
+../dist/public/assets/chart-UQfODr38.js                  423.58 kB │ gzip: 114.25 kB
+../dist/public/assets/AdminReports-3hKZBdwQ.js           733.85 kB │ gzip: 236.99 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 13.02s
+building server...
+
+  dist/index.cjs  4.8mb ⚠️
+
+⚡ Done in 651ms
+[PM2] Applying action reloadProcessId on app [kyro360](ids: [ 7 ])
+[PM2] [kyro360](7) ✓
+[TAILING] Tailing last 30 lines for [kyro360] process (change the value with --lines option)
+/root/.pm2/logs/kyro360-out.log last 30 lines:
+7|kyro360  | [Push] VAPID keys not configured, skipping push notification
+7|kyro360  | [Push] VAPID keys not configured, skipping push notification
+7|kyro360  | [WhatsApp] Sending message to 917358337470 via https://wa.mtechlivedemo.com/api/send
+7|kyro360  | [WhatsApp] Sending message to 917010923391 via https://wa.mtechlivedemo.com/api/send
+7|kyro360  | [WhatsApp] Sending message to 917010923391 via https://wa.mtechlivedemo.com/api/send
+7|kyro360  | [Push] VAPID keys not configured, skipping push notification
+7|kyro360  | [WhatsApp] Sending message to 917010923391 via https://wa.mtechlivedemo.com/api/send
+7|kyro360  | [Email Parse] Extracted serial number: "1620231012CCRRAH0293138WCVU" using pattern: /nvr\s*s\/n[:\s]+([A-Z0-9]{8,30})/i
+7|kyro360  | [Email Parse] Extracted NVR name: "PSM TEMPLE" using pattern: /nvr\s*name[:\s]+([^\n,;]+)/i
+7|kyro360  | [Email Ingestion] Attempting to match NVR with serial="1620231012CCRRAH0293138WCVU", name="PSM TEMPLE"
+7|kyro360  | [NVR Match] Looking for serial="1620231012CCRRAH0293138WCVU", name="PSM TEMPLE"
+7|kyro360  | [NVR Match] Found by serial: 1, by name: 1
+7|kyro360  | [Email Ingestion] Matched NVR #1 (1620231012CCRRAH0293138WCVU) for customer 39266a6e-f373-4766-adfc-48f4cd3295ec, provider 2
+7|kyro360  | [Email Ingestion] Created issue #3608 for serial: 1620231012CCRRAH0293138WCVU
+7|kyro360  | [Email Parse] Extracted serial number: "1620231012CCRRAH0293138WCVU" using pattern: /nvr\s*s\/n[:\s]+([A-Z0-9]{8,30})/i
+7|kyro360  | [Email Parse] Extracted NVR name: "PSM TEMPLE" using pattern: /nvr\s*name[:\s]+([^\n,;]+)/i
+7|kyro360  | [Email Ingestion] Attempting to match NVR with serial="1620231012CCRRAH0293138WCVU", name="PSM TEMPLE"
+7|kyro360  | [NVR Match] Looking for serial="1620231012CCRRAH0293138WCVU", name="PSM TEMPLE"
+7|kyro360  | [Push] VAPID keys not configured, skipping push notification
+7|kyro360  | [NVR Match] Found by serial: 1, by name: 1
+7|kyro360  | [Email Ingestion] Matched NVR #1 (1620231012CCRRAH0293138WCVU) for customer 39266a6e-f373-4766-adfc-48f4cd3295ec, provider 2
+7|kyro360  | [WhatsApp] Sending message to 917358337470 via https://wa.mtechlivedemo.com/api/send
+7|kyro360  | [Email Ingestion] Created issue #3609 for serial: 1620231012CCRRAH0293138WCVU
+7|kyro360  | [Push] VAPID keys not configured, skipping push notification
+7|kyro360  | [WhatsApp] Sending message to 917358337470 via https://wa.mtechlivedemo.com/api/send
+7|kyro360  | [Push] VAPID keys not configured, skipping push notification
+7|kyro360  | [WhatsApp] Sending message to 917010923391 via https://wa.mtechlivedemo.com/api/send
+7|kyro360  | [Push] VAPID keys not configured, skipping push notification
+7|kyro360  | [WhatsApp] Sending message to 917010923391 via https://wa.mtechlivedemo.com/api/send
+7|kyro360  | [Email Ingestion] Completed: 352 processed, 0 skipped (already in DB), 0 errors
+
+/root/.pm2/logs/kyro360-error.log last 30 lines:
+7|kyro360  |       aborted: false,
+7|kyro360  |       timeoutCb: [Function: emitRequestTimeout],
+7|kyro360  |       upgradeOrConnect: false,
+7|kyro360  |       parser: null,
+7|kyro360  |       maxHeadersCount: null,
+7|kyro360  |       reusedSocket: false,
+7|kyro360  |       host: 'wa.mtechlivedemo.com',
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       _redirectable: [Circular *2],
+7|kyro360  |       [Symbol(shapeMode)]: false,
+7|kyro360  |       [Symbol(kCapture)]: false,
+7|kyro360  |       [Symbol(kBytesWritten)]: 0,
+7|kyro360  |       [Symbol(kNeedDrain)]: false,
+7|kyro360  |       [Symbol(corked)]: 0,
+7|kyro360  |       [Symbol(kChunkedBuffer)]: [],
+7|kyro360  |       [Symbol(kChunkedLength)]: 0,
+7|kyro360  |       [Symbol(kSocket)]: [TLSSocket],
+7|kyro360  |       [Symbol(kOutHeaders)]: [Object: null prototype],
+7|kyro360  |       [Symbol(errored)]: null,
+7|kyro360  |       [Symbol(kHighWaterMark)]: 65536,
+7|kyro360  |       [Symbol(kRejectNonStandardBodyWrites)]: false,
+7|kyro360  |       [Symbol(kUniqueHeaders)]: null,
+7|kyro360  |       [Symbol(kError)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _currentUrl: 'https://wa.mtechlivedemo.com/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |     _timeout: null,
+7|kyro360  |     [Symbol(shapeMode)]: true,
+7|kyro360  |     [Symbol(kCapture)]: false
+7|kyro360  |   }
+7|kyro360  | }
+
+7|kyro360  | [ObjectStorage] Running outside Replit - object storage disabled
+7|kyro360  | [ObjectStorage] Object storage not available - routes skipped
+7|kyro360  | 3:59:40 PM [express] serving on port 3000
+7|kyro360  | [Email Ingestion] Scheduler started - will sync every 15 minutes
+7|kyro360  | [Email Cleanup] Scheduler started - will clean up emails older than 24 hours daily at midnight
+7|kyro360  | [Email Ingestion] Found 352 emails in inbox
+7|kyro360  | [Email Ingestion] Completed: 0 processed, 352 skipped (already in DB), 0 errors
