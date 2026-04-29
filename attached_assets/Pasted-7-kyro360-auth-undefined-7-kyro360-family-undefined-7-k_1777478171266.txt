@@ -1,0 +1,1004 @@
+7|kyro360  |       auth: undefined,
+7|kyro360  |       family: undefined,
+7|kyro360  |       beforeRedirect: [Function: _W0],
+7|kyro360  |       beforeRedirects: [Object],
+7|kyro360  |       http2Options: undefined,
+7|kyro360  |       hostname: 'wa.mtechlivedemo.com',
+7|kyro360  |       port: '',
+7|kyro360  |       agent: undefined,
+7|kyro360  |       nativeProtocols: [Object],
+7|kyro360  |       pathname: '/api/send',
+7|kyro360  |       search: '?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D10+D11+D17+D23+D25%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     _ended: true,
+7|kyro360  |     _ending: true,
+7|kyro360  |     _redirectCount: 0,
+7|kyro360  |     _redirects: [],
+7|kyro360  |     _requestBodyLength: 0,
+7|kyro360  |     _requestBodyBuffers: [],
+7|kyro360  |     _eventsCount: 3,
+7|kyro360  |     _onNativeResponse: [Function (anonymous)],
+7|kyro360  |     _currentRequest: ClientRequest {
+7|kyro360  |       _events: [Object: null prototype],
+7|kyro360  |       _eventsCount: 2,
+7|kyro360  |       _maxListeners: undefined,
+7|kyro360  |       outputData: [],
+7|kyro360  |       outputSize: 0,
+7|kyro360  |       writable: true,
+7|kyro360  |       destroyed: true,
+7|kyro360  |       _last: true,
+7|kyro360  |       chunkedEncoding: false,
+7|kyro360  |       shouldKeepAlive: true,
+7|kyro360  |       maxRequestsOnConnectionReached: false,
+7|kyro360  |       _defaultKeepAlive: true,
+7|kyro360  |       useChunkedEncodingByDefault: false,
+7|kyro360  |       sendDate: false,
+7|kyro360  |       _removedConnection: false,
+7|kyro360  |       _removedContLen: false,
+7|kyro360  |       _removedTE: false,
+7|kyro360  |       strictContentLength: false,
+7|kyro360  |       _contentLength: 0,
+7|kyro360  |       _hasBody: true,
+7|kyro360  |       _trailer: '',
+7|kyro360  |       finished: true,
+7|kyro360  |       _headerSent: true,
+7|kyro360  |       _closed: false,
+7|kyro360  |       _header: 'GET /api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D10+D11+D17+D23+D25%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec HTTP/1.1\r\n' +
+7|kyro360  |         'Accept: application/json, text/plain, */*\r\n' +
+7|kyro360  |         'User-Agent: axios/1.13.2\r\n' +
+7|kyro360  |         'Accept-Encoding: gzip, compress, deflate, br\r\n' +
+7|kyro360  |         'Host: wa.mtechlivedemo.com\r\n' +
+7|kyro360  |         'Connection: keep-alive\r\n' +
+7|kyro360  |         '\r\n',
+7|kyro360  |       _keepAliveTimeout: 0,
+7|kyro360  |       _onPendingData: [Function: nop],
+7|kyro360  |       agent: [Agent],
+7|kyro360  |       socketPath: undefined,
+7|kyro360  |       method: 'GET',
+7|kyro360  |       maxHeaderSize: undefined,
+7|kyro360  |       insecureHTTPParser: undefined,
+7|kyro360  |       joinDuplicateHeaders: undefined,
+7|kyro360  |       path: '/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D10+D11+D17+D23+D25%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       _ended: false,
+7|kyro360  |       res: null,
+7|kyro360  |       aborted: false,
+7|kyro360  |       timeoutCb: [Function: emitRequestTimeout],
+7|kyro360  |       upgradeOrConnect: false,
+7|kyro360  |       parser: null,
+7|kyro360  |       maxHeadersCount: null,
+7|kyro360  |       reusedSocket: false,
+7|kyro360  |       host: 'wa.mtechlivedemo.com',
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       _redirectable: [Circular *2],
+7|kyro360  |       [Symbol(shapeMode)]: false,
+7|kyro360  |       [Symbol(kCapture)]: false,
+7|kyro360  |       [Symbol(kBytesWritten)]: 0,
+7|kyro360  |       [Symbol(kNeedDrain)]: false,
+7|kyro360  |       [Symbol(corked)]: 0,
+7|kyro360  |       [Symbol(kChunkedBuffer)]: [],
+7|kyro360  |       [Symbol(kChunkedLength)]: 0,
+7|kyro360  |       [Symbol(kSocket)]: [TLSSocket],
+7|kyro360  |       [Symbol(kOutHeaders)]: [Object: null prototype],
+7|kyro360  |       [Symbol(errored)]: null,
+7|kyro360  |       [Symbol(kHighWaterMark)]: 65536,
+7|kyro360  |       [Symbol(kRejectNonStandardBodyWrites)]: false,
+7|kyro360  |       [Symbol(kUniqueHeaders)]: null,
+7|kyro360  |       [Symbol(kError)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _currentUrl: 'https://wa.mtechlivedemo.com/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D10+D11+D17+D23+D25%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |     _timeout: null,
+7|kyro360  |     [Symbol(shapeMode)]: true,
+7|kyro360  |     [Symbol(kCapture)]: false
+7|kyro360  |   }
+7|kyro360  | }
+7|kyro360  | [WhatsApp] Failed to send message: <ref *1> Zu [AxiosError]: timeout of 10000ms exceeded
+7|kyro360  |     at cr.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:175:13396)
+7|kyro360  |     at cr.emit (node:events:519:28)
+7|kyro360  |     at Timeout._onTimeout (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:85:3251)
+7|kyro360  |     at listOnTimeout (node:internal/timers:588:17)
+7|kyro360  |     at process.processTimers (node:internal/timers:523:7)
+7|kyro360  |     at rl.request (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:177:2530)
+7|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+7|kyro360  |     at async N2 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:178:6594)
+7|kyro360  |     at async Promise.all (index 4)
+7|kyro360  |     at async aQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:13444)
+7|kyro360  |     at async sQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:14861)
+7|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:15884
+7|kyro360  |     at async Promise.all (index 286)
+7|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:16095) {
+7|kyro360  |   code: 'ECONNABORTED',
+7|kyro360  |   config: {
+7|kyro360  |     transitional: {
+7|kyro360  |       silentJSONParsing: true,
+7|kyro360  |       forcedJSONParsing: true,
+7|kyro360  |       clarifyTimeoutError: false
+7|kyro360  |     },
+7|kyro360  |     adapter: [ 'xhr', 'http', 'fetch' ],
+7|kyro360  |     transformRequest: [ [Function (anonymous)] ],
+7|kyro360  |     transformResponse: [ [Function (anonymous)] ],
+7|kyro360  |     timeout: 10000,
+7|kyro360  |     xsrfCookieName: 'XSRF-TOKEN',
+7|kyro360  |     xsrfHeaderName: 'X-XSRF-TOKEN',
+7|kyro360  |     maxContentLength: -1,
+7|kyro360  |     maxBodyLength: -1,
+7|kyro360  |     env: { FormData: [Function], Blob: [class Blob] },
+7|kyro360  |     validateStatus: [Function: validateStatus],
+7|kyro360  |     headers: Object [AxiosHeaders] {
+7|kyro360  |       Accept: 'application/json, text/plain, */*',
+7|kyro360  |       'Content-Type': undefined,
+7|kyro360  |       'User-Agent': 'axios/1.13.2',
+7|kyro360  |       'Accept-Encoding': 'gzip, compress, deflate, br'
+7|kyro360  |     },
+7|kyro360  |     params: {
+7|kyro360  |       number: '917010923391',
+7|kyro360  |       type: 'text',
+7|kyro360  |       message: 'ℹ️ *NVR Issue Alert*\n' +
+7|kyro360  |         '\n' +
+7|kyro360  |         '*NVR:* PSM TEMPLE\n' +
+7|kyro360  |         '*Issue:* PSM TEMPLE: Video Signal Lost On Channel D27\n' +
+7|kyro360  |         '*Severity:* LOW\n' +
+7|kyro360  |         '\n' +
+7|kyro360  |         'Please check your Kyro 360 dashboard for more details.',
+7|kyro360  |       instance_id: '691C948388F6B',
+7|kyro360  |       access_token: '691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     method: 'get',
+7|kyro360  |     url: 'https://wa.mtechlivedemo.com/api/send',
+7|kyro360  |     allowAbsoluteUrls: true,
+7|kyro360  |     data: undefined
+7|kyro360  |   },
+7|kyro360  |   request: <ref *2> Writable {
+7|kyro360  |     _events: {
+7|kyro360  |       close: undefined,
+7|kyro360  |       error: [Function (anonymous)],
+7|kyro360  |       prefinish: undefined,
+7|kyro360  |       finish: undefined,
+7|kyro360  |       drain: undefined,
+7|kyro360  |       response: [Function (anonymous)],
+7|kyro360  |       socket: [Array],
+7|kyro360  |       timeout: undefined,
+7|kyro360  |       abort: undefined
+7|kyro360  |     },
+7|kyro360  |     _writableState: WritableState {
+7|kyro360  |       highWaterMark: 65536,
+7|kyro360  |       length: 0,
+7|kyro360  |       corked: 0,
+7|kyro360  |       onwrite: [Function: bound onwrite],
+7|kyro360  |       writelen: 0,
+7|kyro360  |       bufferedIndex: 0,
+7|kyro360  |       pendingcb: 0,
+7|kyro360  |       [Symbol(kState)]: 17581054,
+7|kyro360  |       [Symbol(kBufferedValue)]: null,
+7|kyro360  |       [Symbol(kErroredValue)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _maxListeners: undefined,
+7|kyro360  |     _options: {
+7|kyro360  |       maxRedirects: 21,
+7|kyro360  |       maxBodyLength: Infinity,
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       path: '/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D27%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       method: 'GET',
+7|kyro360  |       headers: [Object: null prototype],
+7|kyro360  |       agents: [Object],
+7|kyro360  |       auth: undefined,
+7|kyro360  |       family: undefined,
+7|kyro360  |       beforeRedirect: [Function: _W0],
+7|kyro360  |       beforeRedirects: [Object],
+7|kyro360  |       http2Options: undefined,
+7|kyro360  |       hostname: 'wa.mtechlivedemo.com',
+7|kyro360  |       port: '',
+7|kyro360  |       agent: undefined,
+7|kyro360  |       nativeProtocols: [Object],
+7|kyro360  |       pathname: '/api/send',
+7|kyro360  |       search: '?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D27%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     _ended: true,
+7|kyro360  |     _ending: true,
+7|kyro360  |     _redirectCount: 0,
+7|kyro360  |     _redirects: [],
+7|kyro360  |     _requestBodyLength: 0,
+7|kyro360  |     _requestBodyBuffers: [],
+7|kyro360  |     _eventsCount: 3,
+7|kyro360  |     _onNativeResponse: [Function (anonymous)],
+7|kyro360  |     _currentRequest: ClientRequest {
+7|kyro360  |       _events: [Object: null prototype],
+7|kyro360  |       _eventsCount: 2,
+7|kyro360  |       _maxListeners: undefined,
+7|kyro360  |       outputData: [],
+7|kyro360  |       outputSize: 0,
+7|kyro360  |       writable: true,
+7|kyro360  |       destroyed: true,
+7|kyro360  |       _last: true,
+7|kyro360  |       chunkedEncoding: false,
+7|kyro360  |       shouldKeepAlive: true,
+7|kyro360  |       maxRequestsOnConnectionReached: false,
+7|kyro360  |       _defaultKeepAlive: true,
+7|kyro360  |       useChunkedEncodingByDefault: false,
+7|kyro360  |       sendDate: false,
+7|kyro360  |       _removedConnection: false,
+7|kyro360  |       _removedContLen: false,
+7|kyro360  |       _removedTE: false,
+7|kyro360  |       strictContentLength: false,
+7|kyro360  |       _contentLength: 0,
+7|kyro360  |       _hasBody: true,
+7|kyro360  |       _trailer: '',
+7|kyro360  |       finished: true,
+7|kyro360  |       _headerSent: true,
+7|kyro360  |       _closed: false,
+7|kyro360  |       _header: 'GET /api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D27%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec HTTP/1.1\r\n' +
+7|kyro360  |         'Accept: application/json, text/plain, */*\r\n' +
+7|kyro360  |         'User-Agent: axios/1.13.2\r\n' +
+7|kyro360  |         'Accept-Encoding: gzip, compress, deflate, br\r\n' +
+7|kyro360  |         'Host: wa.mtechlivedemo.com\r\n' +
+7|kyro360  |         'Connection: keep-alive\r\n' +
+7|kyro360  |         '\r\n',
+7|kyro360  |       _keepAliveTimeout: 0,
+7|kyro360  |       _onPendingData: [Function: nop],
+7|kyro360  |       agent: [Agent],
+7|kyro360  |       socketPath: undefined,
+7|kyro360  |       method: 'GET',
+7|kyro360  |       maxHeaderSize: undefined,
+7|kyro360  |       insecureHTTPParser: undefined,
+7|kyro360  |       joinDuplicateHeaders: undefined,
+7|kyro360  |       path: '/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D27%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       _ended: false,
+7|kyro360  |       res: null,
+7|kyro360  |       aborted: false,
+7|kyro360  |       timeoutCb: [Function: emitRequestTimeout],
+7|kyro360  |       upgradeOrConnect: false,
+7|kyro360  |       parser: null,
+7|kyro360  |       maxHeadersCount: null,
+7|kyro360  |       reusedSocket: false,
+7|kyro360  |       host: 'wa.mtechlivedemo.com',
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       _redirectable: [Circular *2],
+7|kyro360  |       [Symbol(shapeMode)]: false,
+7|kyro360  |       [Symbol(kCapture)]: false,
+7|kyro360  |       [Symbol(kBytesWritten)]: 0,
+7|kyro360  |       [Symbol(kNeedDrain)]: false,
+7|kyro360  |       [Symbol(corked)]: 0,
+7|kyro360  |       [Symbol(kChunkedBuffer)]: [],
+7|kyro360  |       [Symbol(kChunkedLength)]: 0,
+7|kyro360  |       [Symbol(kSocket)]: [TLSSocket],
+7|kyro360  |       [Symbol(kOutHeaders)]: [Object: null prototype],
+7|kyro360  |       [Symbol(errored)]: null,
+7|kyro360  |       [Symbol(kHighWaterMark)]: 65536,
+7|kyro360  |       [Symbol(kRejectNonStandardBodyWrites)]: false,
+7|kyro360  |       [Symbol(kUniqueHeaders)]: null,
+7|kyro360  |       [Symbol(kError)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _currentUrl: 'https://wa.mtechlivedemo.com/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D27%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |     _timeout: null,
+7|kyro360  |     [Symbol(shapeMode)]: true,
+7|kyro360  |     [Symbol(kCapture)]: false
+7|kyro360  |   }
+7|kyro360  | }
+7|kyro360  | [WhatsApp] Failed to send message: <ref *1> Zu [AxiosError]: timeout of 10000ms exceeded
+7|kyro360  |     at cr.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:175:13396)
+7|kyro360  |     at cr.emit (node:events:519:28)
+7|kyro360  |     at Timeout._onTimeout (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:85:3251)
+7|kyro360  |     at listOnTimeout (node:internal/timers:588:17)
+7|kyro360  |     at process.processTimers (node:internal/timers:523:7)
+7|kyro360  |     at rl.request (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:177:2530)
+7|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+7|kyro360  |     at async N2 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:178:6594)
+7|kyro360  |     at async Promise.all (index 1)
+7|kyro360  |     at async aQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:13444)
+7|kyro360  |     at async sQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:14861)
+7|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:15884
+7|kyro360  |     at async Promise.all (index 252)
+7|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:16095) {
+7|kyro360  |   code: 'ECONNABORTED',
+7|kyro360  |   config: {
+7|kyro360  |     transitional: {
+7|kyro360  |       silentJSONParsing: true,
+7|kyro360  |       forcedJSONParsing: true,
+7|kyro360  |       clarifyTimeoutError: false
+7|kyro360  |     },
+7|kyro360  |     adapter: [ 'xhr', 'http', 'fetch' ],
+7|kyro360  |     transformRequest: [ [Function (anonymous)] ],
+7|kyro360  |     transformResponse: [ [Function (anonymous)] ],
+7|kyro360  |     timeout: 10000,
+7|kyro360  |     xsrfCookieName: 'XSRF-TOKEN',
+7|kyro360  |     xsrfHeaderName: 'X-XSRF-TOKEN',
+7|kyro360  |     maxContentLength: -1,
+7|kyro360  |     maxBodyLength: -1,
+7|kyro360  |     env: { FormData: [Function], Blob: [class Blob] },
+7|kyro360  |     validateStatus: [Function: validateStatus],
+7|kyro360  |     headers: Object [AxiosHeaders] {
+7|kyro360  |       Accept: 'application/json, text/plain, */*',
+7|kyro360  |       'Content-Type': undefined,
+7|kyro360  |       'User-Agent': 'axios/1.13.2',
+7|kyro360  |       'Accept-Encoding': 'gzip, compress, deflate, br'
+7|kyro360  |     },
+7|kyro360  |     params: {
+7|kyro360  |       number: '917358337470',
+7|kyro360  |       type: 'text',
+7|kyro360  |       message: 'ℹ️ *NVR Issue Alert*\n' +
+7|kyro360  |         '\n' +
+7|kyro360  |         '*NVR:* PSM TEMPLE\n' +
+7|kyro360  |         '*Issue:* PSM TEMPLE: Video Signal Lost On Channel D4\n' +
+7|kyro360  |         '*Severity:* LOW\n' +
+7|kyro360  |         '\n' +
+7|kyro360  |         'Please check your Kyro 360 dashboard for more details.',
+7|kyro360  |       instance_id: '691C948388F6B',
+7|kyro360  |       access_token: '691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     method: 'get',
+7|kyro360  |     url: 'https://wa.mtechlivedemo.com/api/send',
+7|kyro360  |     allowAbsoluteUrls: true,
+7|kyro360  |     data: undefined
+7|kyro360  |   },
+7|kyro360  |   request: <ref *2> Writable {
+7|kyro360  |     _events: {
+7|kyro360  |       close: undefined,
+7|kyro360  |       error: [Function (anonymous)],
+7|kyro360  |       prefinish: undefined,
+7|kyro360  |       finish: undefined,
+7|kyro360  |       drain: undefined,
+7|kyro360  |       response: [Function (anonymous)],
+7|kyro360  |       socket: [Array],
+7|kyro360  |       timeout: undefined,
+7|kyro360  |       abort: undefined
+7|kyro360  |     },
+7|kyro360  |     _writableState: WritableState {
+7|kyro360  |       highWaterMark: 65536,
+7|kyro360  |       length: 0,
+7|kyro360  |       corked: 0,
+7|kyro360  |       onwrite: [Function: bound onwrite],
+7|kyro360  |       writelen: 0,
+7|kyro360  |       bufferedIndex: 0,
+7|kyro360  |       pendingcb: 0,
+7|kyro360  |       [Symbol(kState)]: 17581054,
+7|kyro360  |       [Symbol(kBufferedValue)]: null,
+7|kyro360  |       [Symbol(kErroredValue)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _maxListeners: undefined,
+7|kyro360  |     _options: {
+7|kyro360  |       maxRedirects: 21,
+7|kyro360  |       maxBodyLength: Infinity,
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       path: '/api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D4%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       method: 'GET',
+7|kyro360  |       headers: [Object: null prototype],
+7|kyro360  |       agents: [Object],
+7|kyro360  |       auth: undefined,
+7|kyro360  |       family: undefined,
+7|kyro360  |       beforeRedirect: [Function: _W0],
+7|kyro360  |       beforeRedirects: [Object],
+7|kyro360  |       http2Options: undefined,
+7|kyro360  |       hostname: 'wa.mtechlivedemo.com',
+7|kyro360  |       port: '',
+7|kyro360  |       agent: undefined,
+7|kyro360  |       nativeProtocols: [Object],
+7|kyro360  |       pathname: '/api/send',
+7|kyro360  |       search: '?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D4%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     _ended: true,
+7|kyro360  |     _ending: true,
+7|kyro360  |     _redirectCount: 0,
+7|kyro360  |     _redirects: [],
+7|kyro360  |     _requestBodyLength: 0,
+7|kyro360  |     _requestBodyBuffers: [],
+7|kyro360  |     _eventsCount: 3,
+7|kyro360  |     _onNativeResponse: [Function (anonymous)],
+7|kyro360  |     _currentRequest: ClientRequest {
+7|kyro360  |       _events: [Object: null prototype],
+7|kyro360  |       _eventsCount: 2,
+7|kyro360  |       _maxListeners: undefined,
+7|kyro360  |       outputData: [],
+7|kyro360  |       outputSize: 0,
+7|kyro360  |       writable: true,
+7|kyro360  |       destroyed: true,
+7|kyro360  |       _last: true,
+7|kyro360  |       chunkedEncoding: false,
+7|kyro360  |       shouldKeepAlive: true,
+7|kyro360  |       maxRequestsOnConnectionReached: false,
+7|kyro360  |       _defaultKeepAlive: true,
+7|kyro360  |       useChunkedEncodingByDefault: false,
+7|kyro360  |       sendDate: false,
+7|kyro360  |       _removedConnection: false,
+7|kyro360  |       _removedContLen: false,
+7|kyro360  |       _removedTE: false,
+7|kyro360  |       strictContentLength: false,
+7|kyro360  |       _contentLength: 0,
+7|kyro360  |       _hasBody: true,
+7|kyro360  |       _trailer: '',
+7|kyro360  |       finished: true,
+7|kyro360  |       _headerSent: true,
+7|kyro360  |       _closed: false,
+7|kyro360  |       _header: 'GET /api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D4%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec HTTP/1.1\r\n' +
+7|kyro360  |         'Accept: application/json, text/plain, */*\r\n' +
+7|kyro360  |         'User-Agent: axios/1.13.2\r\n' +
+7|kyro360  |         'Accept-Encoding: gzip, compress, deflate, br\r\n' +
+7|kyro360  |         'Host: wa.mtechlivedemo.com\r\n' +
+7|kyro360  |         'Connection: keep-alive\r\n' +
+7|kyro360  |         '\r\n',
+7|kyro360  |       _keepAliveTimeout: 0,
+7|kyro360  |       _onPendingData: [Function: nop],
+7|kyro360  |       agent: [Agent],
+7|kyro360  |       socketPath: undefined,
+7|kyro360  |       method: 'GET',
+7|kyro360  |       maxHeaderSize: undefined,
+7|kyro360  |       insecureHTTPParser: undefined,
+7|kyro360  |       joinDuplicateHeaders: undefined,
+7|kyro360  |       path: '/api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D4%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       _ended: false,
+7|kyro360  |       res: null,
+7|kyro360  |       aborted: false,
+7|kyro360  |       timeoutCb: [Function: emitRequestTimeout],
+7|kyro360  |       upgradeOrConnect: false,
+7|kyro360  |       parser: null,
+7|kyro360  |       maxHeadersCount: null,
+7|kyro360  |       reusedSocket: false,
+7|kyro360  |       host: 'wa.mtechlivedemo.com',
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       _redirectable: [Circular *2],
+7|kyro360  |       [Symbol(shapeMode)]: false,
+7|kyro360  |       [Symbol(kCapture)]: false,
+7|kyro360  |       [Symbol(kBytesWritten)]: 0,
+7|kyro360  |       [Symbol(kNeedDrain)]: false,
+7|kyro360  |       [Symbol(corked)]: 0,
+7|kyro360  |       [Symbol(kChunkedBuffer)]: [],
+7|kyro360  |       [Symbol(kChunkedLength)]: 0,
+7|kyro360  |       [Symbol(kSocket)]: [TLSSocket],
+7|kyro360  |       [Symbol(kOutHeaders)]: [Object: null prototype],
+7|kyro360  |       [Symbol(errored)]: null,
+7|kyro360  |       [Symbol(kHighWaterMark)]: 65536,
+7|kyro360  |       [Symbol(kRejectNonStandardBodyWrites)]: false,
+7|kyro360  |       [Symbol(kUniqueHeaders)]: null,
+7|kyro360  |       [Symbol(kError)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _currentUrl: 'https://wa.mtechlivedemo.com/api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D4%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |     _timeout: null,
+7|kyro360  |     [Symbol(shapeMode)]: true,
+7|kyro360  |     [Symbol(kCapture)]: false
+7|kyro360  |   }
+7|kyro360  | }
+7|kyro360  | [WhatsApp] Failed to send message: <ref *1> Zu [AxiosError]: timeout of 10000ms exceeded
+7|kyro360  |     at cr.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:175:13396)
+7|kyro360  |     at cr.emit (node:events:519:28)
+7|kyro360  |     at Timeout._onTimeout (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:85:3251)
+7|kyro360  |     at listOnTimeout (node:internal/timers:588:17)
+7|kyro360  |     at process.processTimers (node:internal/timers:523:7)
+7|kyro360  |     at rl.request (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:177:2530)
+7|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+7|kyro360  |     at async N2 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:178:6594)
+7|kyro360  |     at async Promise.all (index 1)
+7|kyro360  |     at async aQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:13444)
+7|kyro360  |     at async sQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:14861)
+7|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:15884
+7|kyro360  |     at async Promise.all (index 251)
+7|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:16095) {
+7|kyro360  |   code: 'ECONNABORTED',
+7|kyro360  |   config: {
+7|kyro360  |     transitional: {
+7|kyro360  |       silentJSONParsing: true,
+7|kyro360  |       forcedJSONParsing: true,
+7|kyro360  |       clarifyTimeoutError: false
+7|kyro360  |     },
+7|kyro360  |     adapter: [ 'xhr', 'http', 'fetch' ],
+7|kyro360  |     transformRequest: [ [Function (anonymous)] ],
+7|kyro360  |     transformResponse: [ [Function (anonymous)] ],
+7|kyro360  |     timeout: 10000,
+7|kyro360  |     xsrfCookieName: 'XSRF-TOKEN',
+7|kyro360  |     xsrfHeaderName: 'X-XSRF-TOKEN',
+7|kyro360  |     maxContentLength: -1,
+7|kyro360  |     maxBodyLength: -1,
+7|kyro360  |     env: { FormData: [Function], Blob: [class Blob] },
+7|kyro360  |     validateStatus: [Function: validateStatus],
+7|kyro360  |     headers: Object [AxiosHeaders] {
+7|kyro360  |       Accept: 'application/json, text/plain, */*',
+7|kyro360  |       'Content-Type': undefined,
+7|kyro360  |       'User-Agent': 'axios/1.13.2',
+7|kyro360  |       'Accept-Encoding': 'gzip, compress, deflate, br'
+7|kyro360  |     },
+7|kyro360  |     params: {
+7|kyro360  |       number: '917358337470',
+7|kyro360  |       type: 'text',
+7|kyro360  |       message: 'ℹ️ *NVR Issue Alert*\n' +
+7|kyro360  |         '\n' +
+7|kyro360  |         '*NVR:* PSM TEMPLE\n' +
+7|kyro360  |         '*Issue:* PSM TEMPLE: Video Signal Lost On Channel D3\n' +
+7|kyro360  |         '*Severity:* LOW\n' +
+7|kyro360  |         '\n' +
+7|kyro360  |         'Please check your Kyro 360 dashboard for more details.',
+7|kyro360  |       instance_id: '691C948388F6B',
+7|kyro360  |       access_token: '691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     method: 'get',
+7|kyro360  |     url: 'https://wa.mtechlivedemo.com/api/send',
+7|kyro360  |     allowAbsoluteUrls: true,
+7|kyro360  |     data: undefined
+7|kyro360  |   },
+7|kyro360  |   request: <ref *2> Writable {
+7|kyro360  |     _events: {
+7|kyro360  |       close: undefined,
+7|kyro360  |       error: [Function (anonymous)],
+7|kyro360  |       prefinish: undefined,
+7|kyro360  |       finish: undefined,
+7|kyro360  |       drain: undefined,
+7|kyro360  |       response: [Function (anonymous)],
+7|kyro360  |       socket: [Array],
+7|kyro360  |       timeout: undefined,
+7|kyro360  |       abort: undefined
+7|kyro360  |     },
+7|kyro360  |     _writableState: WritableState {
+7|kyro360  |       highWaterMark: 65536,
+7|kyro360  |       length: 0,
+7|kyro360  |       corked: 0,
+7|kyro360  |       onwrite: [Function: bound onwrite],
+7|kyro360  |       writelen: 0,
+7|kyro360  |       bufferedIndex: 0,
+7|kyro360  |       pendingcb: 0,
+7|kyro360  |       [Symbol(kState)]: 17581054,
+7|kyro360  |       [Symbol(kBufferedValue)]: null,
+7|kyro360  |       [Symbol(kErroredValue)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _maxListeners: undefined,
+7|kyro360  |     _options: {
+7|kyro360  |       maxRedirects: 21,
+7|kyro360  |       maxBodyLength: Infinity,
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       path: '/api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       method: 'GET',
+7|kyro360  |       headers: [Object: null prototype],
+7|kyro360  |       agents: [Object],
+7|kyro360  |       auth: undefined,
+7|kyro360  |       family: undefined,
+7|kyro360  |       beforeRedirect: [Function: _W0],
+7|kyro360  |       beforeRedirects: [Object],
+7|kyro360  |       http2Options: undefined,
+7|kyro360  |       hostname: 'wa.mtechlivedemo.com',
+7|kyro360  |       port: '',
+7|kyro360  |       agent: undefined,
+7|kyro360  |       nativeProtocols: [Object],
+7|kyro360  |       pathname: '/api/send',
+7|kyro360  |       search: '?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     _ended: true,
+7|kyro360  |     _ending: true,
+7|kyro360  |     _redirectCount: 0,
+7|kyro360  |     _redirects: [],
+7|kyro360  |     _requestBodyLength: 0,
+7|kyro360  |     _requestBodyBuffers: [],
+7|kyro360  |     _eventsCount: 3,
+7|kyro360  |     _onNativeResponse: [Function (anonymous)],
+7|kyro360  |     _currentRequest: ClientRequest {
+7|kyro360  |       _events: [Object: null prototype],
+7|kyro360  |       _eventsCount: 2,
+7|kyro360  |       _maxListeners: undefined,
+7|kyro360  |       outputData: [],
+7|kyro360  |       outputSize: 0,
+7|kyro360  |       writable: true,
+7|kyro360  |       destroyed: true,
+7|kyro360  |       _last: true,
+7|kyro360  |       chunkedEncoding: false,
+7|kyro360  |       shouldKeepAlive: true,
+7|kyro360  |       maxRequestsOnConnectionReached: false,
+7|kyro360  |       _defaultKeepAlive: true,
+7|kyro360  |       useChunkedEncodingByDefault: false,
+7|kyro360  |       sendDate: false,
+7|kyro360  |       _removedConnection: false,
+7|kyro360  |       _removedContLen: false,
+7|kyro360  |       _removedTE: false,
+7|kyro360  |       strictContentLength: false,
+7|kyro360  |       _contentLength: 0,
+7|kyro360  |       _hasBody: true,
+7|kyro360  |       _trailer: '',
+7|kyro360  |       finished: true,
+7|kyro360  |       _headerSent: true,
+7|kyro360  |       _closed: false,
+7|kyro360  |       _header: 'GET /api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec HTTP/1.1\r\n' +
+7|kyro360  |         'Accept: application/json, text/plain, */*\r\n' +
+7|kyro360  |         'User-Agent: axios/1.13.2\r\n' +
+7|kyro360  |         'Accept-Encoding: gzip, compress, deflate, br\r\n' +
+7|kyro360  |         'Host: wa.mtechlivedemo.com\r\n' +
+7|kyro360  |         'Connection: keep-alive\r\n' +
+7|kyro360  |         '\r\n',
+7|kyro360  |       _keepAliveTimeout: 0,
+7|kyro360  |       _onPendingData: [Function: nop],
+7|kyro360  |       agent: [Agent],
+7|kyro360  |       socketPath: undefined,
+7|kyro360  |       method: 'GET',
+7|kyro360  |       maxHeaderSize: undefined,
+7|kyro360  |       insecureHTTPParser: undefined,
+7|kyro360  |       joinDuplicateHeaders: undefined,
+7|kyro360  |       path: '/api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       _ended: false,
+7|kyro360  |       res: null,
+7|kyro360  |       aborted: false,
+7|kyro360  |       timeoutCb: [Function: emitRequestTimeout],
+7|kyro360  |       upgradeOrConnect: false,
+7|kyro360  |       parser: null,
+7|kyro360  |       maxHeadersCount: null,
+7|kyro360  |       reusedSocket: false,
+7|kyro360  |       host: 'wa.mtechlivedemo.com',
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       _redirectable: [Circular *2],
+7|kyro360  |       [Symbol(shapeMode)]: false,
+7|kyro360  |       [Symbol(kCapture)]: false,
+7|kyro360  |       [Symbol(kBytesWritten)]: 0,
+7|kyro360  |       [Symbol(kNeedDrain)]: false,
+7|kyro360  |       [Symbol(corked)]: 0,
+7|kyro360  |       [Symbol(kChunkedBuffer)]: [],
+7|kyro360  |       [Symbol(kChunkedLength)]: 0,
+7|kyro360  |       [Symbol(kSocket)]: [TLSSocket],
+7|kyro360  |       [Symbol(kOutHeaders)]: [Object: null prototype],
+7|kyro360  |       [Symbol(errored)]: null,
+7|kyro360  |       [Symbol(kHighWaterMark)]: 65536,
+7|kyro360  |       [Symbol(kRejectNonStandardBodyWrites)]: false,
+7|kyro360  |       [Symbol(kUniqueHeaders)]: null,
+7|kyro360  |       [Symbol(kError)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _currentUrl: 'https://wa.mtechlivedemo.com/api/send?number=917358337470&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |     _timeout: null,
+7|kyro360  |     [Symbol(shapeMode)]: true,
+7|kyro360  |     [Symbol(kCapture)]: false
+7|kyro360  |   }
+7|kyro360  | }
+7|kyro360  | [WhatsApp] Failed to send message: <ref *1> Zu [AxiosError]: timeout of 10000ms exceeded
+7|kyro360  |     at cr.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:175:13396)
+7|kyro360  |     at cr.emit (node:events:519:28)
+7|kyro360  |     at Timeout._onTimeout (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:85:3251)
+7|kyro360  |     at listOnTimeout (node:internal/timers:588:17)
+7|kyro360  |     at process.processTimers (node:internal/timers:523:7)
+7|kyro360  |     at rl.request (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:177:2530)
+7|kyro360  |     at processTicksAndRejections (node:internal/process/task_queues:105:5)
+7|kyro360  |     at runNextTicks (node:internal/process/task_queues:69:3)
+7|kyro360  |     at listOnTimeout (node:internal/timers:549:9)
+7|kyro360  |     at process.processTimers (node:internal/timers:523:7)
+7|kyro360  |     at async N2 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:178:6594)
+7|kyro360  |     at async Promise.all (index 4)
+7|kyro360  |     at async aQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:13444)
+7|kyro360  |     at async sQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:14861)
+7|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:15884 {
+7|kyro360  |   code: 'ECONNABORTED',
+7|kyro360  |   config: {
+7|kyro360  |     transitional: {
+7|kyro360  |       silentJSONParsing: true,
+7|kyro360  |       forcedJSONParsing: true,
+7|kyro360  |       clarifyTimeoutError: false
+7|kyro360  |     },
+7|kyro360  |     adapter: [ 'xhr', 'http', 'fetch' ],
+7|kyro360  |     transformRequest: [ [Function (anonymous)] ],
+7|kyro360  |     transformResponse: [ [Function (anonymous)] ],
+7|kyro360  |     timeout: 10000,
+7|kyro360  |     xsrfCookieName: 'XSRF-TOKEN',
+7|kyro360  |     xsrfHeaderName: 'X-XSRF-TOKEN',
+7|kyro360  |     maxContentLength: -1,
+7|kyro360  |     maxBodyLength: -1,
+7|kyro360  |     env: { FormData: [Function], Blob: [class Blob] },
+7|kyro360  |     validateStatus: [Function: validateStatus],
+7|kyro360  |     headers: Object [AxiosHeaders] {
+7|kyro360  |       Accept: 'application/json, text/plain, */*',
+7|kyro360  |       'Content-Type': undefined,
+7|kyro360  |       'User-Agent': 'axios/1.13.2',
+7|kyro360  |       'Accept-Encoding': 'gzip, compress, deflate, br'
+7|kyro360  |     },
+7|kyro360  |     params: {
+7|kyro360  |       number: '917010923391',
+7|kyro360  |       type: 'text',
+7|kyro360  |       message: 'ℹ️ *NVR Issue Alert*\n' +
+7|kyro360  |         '\n' +
+7|kyro360  |         '*NVR:* PSM TEMPLE\n' +
+7|kyro360  |         '*Issue:* PSM TEMPLE: Video Signal Lost On Channel D4\n' +
+7|kyro360  |         '*Severity:* LOW\n' +
+7|kyro360  |         '\n' +
+7|kyro360  |         'Please check your Kyro 360 dashboard for more details.',
+7|kyro360  |       instance_id: '691C948388F6B',
+7|kyro360  |       access_token: '691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     method: 'get',
+7|kyro360  |     url: 'https://wa.mtechlivedemo.com/api/send',
+7|kyro360  |     allowAbsoluteUrls: true,
+7|kyro360  |     data: undefined
+7|kyro360  |   },
+7|kyro360  |   request: <ref *2> Writable {
+7|kyro360  |     _events: {
+7|kyro360  |       close: undefined,
+7|kyro360  |       error: [Function (anonymous)],
+7|kyro360  |       prefinish: undefined,
+7|kyro360  |       finish: undefined,
+7|kyro360  |       drain: undefined,
+7|kyro360  |       response: [Function (anonymous)],
+7|kyro360  |       socket: [Array],
+7|kyro360  |       timeout: undefined,
+7|kyro360  |       abort: undefined
+7|kyro360  |     },
+7|kyro360  |     _writableState: WritableState {
+7|kyro360  |       highWaterMark: 65536,
+7|kyro360  |       length: 0,
+7|kyro360  |       corked: 0,
+7|kyro360  |       onwrite: [Function: bound onwrite],
+7|kyro360  |       writelen: 0,
+7|kyro360  |       bufferedIndex: 0,
+7|kyro360  |       pendingcb: 0,
+7|kyro360  |       [Symbol(kState)]: 17581054,
+7|kyro360  |       [Symbol(kBufferedValue)]: null,
+7|kyro360  |       [Symbol(kErroredValue)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _maxListeners: undefined,
+7|kyro360  |     _options: {
+7|kyro360  |       maxRedirects: 21,
+7|kyro360  |       maxBodyLength: Infinity,
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       path: '/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D4%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       method: 'GET',
+7|kyro360  |       headers: [Object: null prototype],
+7|kyro360  |       agents: [Object],
+7|kyro360  |       auth: undefined,
+7|kyro360  |       family: undefined,
+7|kyro360  |       beforeRedirect: [Function: _W0],
+7|kyro360  |       beforeRedirects: [Object],
+7|kyro360  |       http2Options: undefined,
+7|kyro360  |       hostname: 'wa.mtechlivedemo.com',
+7|kyro360  |       port: '',
+7|kyro360  |       agent: undefined,
+7|kyro360  |       nativeProtocols: [Object],
+7|kyro360  |       pathname: '/api/send',
+7|kyro360  |       search: '?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D4%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     _ended: true,
+7|kyro360  |     _ending: true,
+7|kyro360  |     _redirectCount: 0,
+7|kyro360  |     _redirects: [],
+7|kyro360  |     _requestBodyLength: 0,
+7|kyro360  |     _requestBodyBuffers: [],
+7|kyro360  |     _eventsCount: 3,
+7|kyro360  |     _onNativeResponse: [Function (anonymous)],
+7|kyro360  |     _currentRequest: ClientRequest {
+7|kyro360  |       _events: [Object: null prototype],
+7|kyro360  |       _eventsCount: 2,
+7|kyro360  |       _maxListeners: undefined,
+7|kyro360  |       outputData: [],
+7|kyro360  |       outputSize: 0,
+7|kyro360  |       writable: true,
+7|kyro360  |       destroyed: true,
+7|kyro360  |       _last: true,
+7|kyro360  |       chunkedEncoding: false,
+7|kyro360  |       shouldKeepAlive: true,
+7|kyro360  |       maxRequestsOnConnectionReached: false,
+7|kyro360  |       _defaultKeepAlive: true,
+7|kyro360  |       useChunkedEncodingByDefault: false,
+7|kyro360  |       sendDate: false,
+7|kyro360  |       _removedConnection: false,
+7|kyro360  |       _removedContLen: false,
+7|kyro360  |       _removedTE: false,
+7|kyro360  |       strictContentLength: false,
+7|kyro360  |       _contentLength: 0,
+7|kyro360  |       _hasBody: true,
+7|kyro360  |       _trailer: '',
+7|kyro360  |       finished: true,
+7|kyro360  |       _headerSent: true,
+7|kyro360  |       _closed: false,
+7|kyro360  |       _header: 'GET /api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D4%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec HTTP/1.1\r\n' +
+7|kyro360  |         'Accept: application/json, text/plain, */*\r\n' +
+7|kyro360  |         'User-Agent: axios/1.13.2\r\n' +
+7|kyro360  |         'Accept-Encoding: gzip, compress, deflate, br\r\n' +
+7|kyro360  |         'Host: wa.mtechlivedemo.com\r\n' +
+7|kyro360  |         'Connection: keep-alive\r\n' +
+7|kyro360  |         '\r\n',
+7|kyro360  |       _keepAliveTimeout: 0,
+7|kyro360  |       _onPendingData: [Function: nop],
+7|kyro360  |       agent: [Agent],
+7|kyro360  |       socketPath: undefined,
+7|kyro360  |       method: 'GET',
+7|kyro360  |       maxHeaderSize: undefined,
+7|kyro360  |       insecureHTTPParser: undefined,
+7|kyro360  |       joinDuplicateHeaders: undefined,
+7|kyro360  |       path: '/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D4%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       _ended: false,
+7|kyro360  |       res: null,
+7|kyro360  |       aborted: false,
+7|kyro360  |       timeoutCb: [Function: emitRequestTimeout],
+7|kyro360  |       upgradeOrConnect: false,
+7|kyro360  |       parser: null,
+7|kyro360  |       maxHeadersCount: null,
+7|kyro360  |       reusedSocket: false,
+7|kyro360  |       host: 'wa.mtechlivedemo.com',
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       _redirectable: [Circular *2],
+7|kyro360  |       [Symbol(shapeMode)]: false,
+7|kyro360  |       [Symbol(kCapture)]: false,
+7|kyro360  |       [Symbol(kBytesWritten)]: 0,
+7|kyro360  |       [Symbol(kNeedDrain)]: false,
+7|kyro360  |       [Symbol(corked)]: 0,
+7|kyro360  |       [Symbol(kChunkedBuffer)]: [],
+7|kyro360  |       [Symbol(kChunkedLength)]: 0,
+7|kyro360  |       [Symbol(kSocket)]: [TLSSocket],
+7|kyro360  |       [Symbol(kOutHeaders)]: [Object: null prototype],
+7|kyro360  |       [Symbol(errored)]: null,
+7|kyro360  |       [Symbol(kHighWaterMark)]: 65536,
+7|kyro360  |       [Symbol(kRejectNonStandardBodyWrites)]: false,
+7|kyro360  |       [Symbol(kUniqueHeaders)]: null,
+7|kyro360  |       [Symbol(kError)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _currentUrl: 'https://wa.mtechlivedemo.com/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D4%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |     _timeout: null,
+7|kyro360  |     [Symbol(shapeMode)]: true,
+7|kyro360  |     [Symbol(kCapture)]: false
+7|kyro360  |   }
+7|kyro360  | }
+7|kyro360  | [WhatsApp] Failed to send message: <ref *1> Zu [AxiosError]: timeout of 10000ms exceeded
+7|kyro360  |     at cr.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:175:13396)
+7|kyro360  |     at cr.emit (node:events:519:28)
+7|kyro360  |     at Timeout._onTimeout (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:85:3251)
+7|kyro360  |     at listOnTimeout (node:internal/timers:588:17)
+7|kyro360  |     at process.processTimers (node:internal/timers:523:7)
+7|kyro360  |     at rl.request (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:177:2530)
+7|kyro360  |     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+7|kyro360  |     at async N2 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:178:6594)
+7|kyro360  |     at async Promise.all (index 4)
+7|kyro360  |     at async aQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:13444)
+7|kyro360  |     at async sQ0 (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:14861)
+7|kyro360  |     at async /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:15884
+7|kyro360  |     at async Promise.all (index 251)
+7|kyro360  |     at async EventEmitter.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:16095) {
+7|kyro360  |   code: 'ECONNABORTED',
+7|kyro360  |   config: {
+7|kyro360  |     transitional: {
+7|kyro360  |       silentJSONParsing: true,
+7|kyro360  |       forcedJSONParsing: true,
+7|kyro360  |       clarifyTimeoutError: false
+7|kyro360  |     },
+7|kyro360  |     adapter: [ 'xhr', 'http', 'fetch' ],
+7|kyro360  |     transformRequest: [ [Function (anonymous)] ],
+7|kyro360  |     transformResponse: [ [Function (anonymous)] ],
+7|kyro360  |     timeout: 10000,
+7|kyro360  |     xsrfCookieName: 'XSRF-TOKEN',
+7|kyro360  |     xsrfHeaderName: 'X-XSRF-TOKEN',
+7|kyro360  |     maxContentLength: -1,
+7|kyro360  |     maxBodyLength: -1,
+7|kyro360  |     env: { FormData: [Function], Blob: [class Blob] },
+7|kyro360  |     validateStatus: [Function: validateStatus],
+7|kyro360  |     headers: Object [AxiosHeaders] {
+7|kyro360  |       Accept: 'application/json, text/plain, */*',
+7|kyro360  |       'Content-Type': undefined,
+7|kyro360  |       'User-Agent': 'axios/1.13.2',
+7|kyro360  |       'Accept-Encoding': 'gzip, compress, deflate, br'
+7|kyro360  |     },
+7|kyro360  |     params: {
+7|kyro360  |       number: '917010923391',
+7|kyro360  |       type: 'text',
+7|kyro360  |       message: 'ℹ️ *NVR Issue Alert*\n' +
+7|kyro360  |         '\n' +
+7|kyro360  |         '*NVR:* PSM TEMPLE\n' +
+7|kyro360  |         '*Issue:* PSM TEMPLE: Video Signal Lost On Channel D3\n' +
+7|kyro360  |         '*Severity:* LOW\n' +
+7|kyro360  |         '\n' +
+7|kyro360  |         'Please check your Kyro 360 dashboard for more details.',
+7|kyro360  |       instance_id: '691C948388F6B',
+7|kyro360  |       access_token: '691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     method: 'get',
+7|kyro360  |     url: 'https://wa.mtechlivedemo.com/api/send',
+7|kyro360  |     allowAbsoluteUrls: true,
+7|kyro360  |     data: undefined
+7|kyro360  |   },
+7|kyro360  |   request: <ref *2> Writable {
+7|kyro360  |     _events: {
+7|kyro360  |       close: undefined,
+7|kyro360  |       error: [Function (anonymous)],
+7|kyro360  |       prefinish: undefined,
+7|kyro360  |       finish: undefined,
+7|kyro360  |       drain: undefined,
+7|kyro360  |       response: [Function (anonymous)],
+7|kyro360  |       socket: [Array],
+7|kyro360  |       timeout: undefined,
+7|kyro360  |       abort: undefined
+7|kyro360  |     },
+7|kyro360  |     _writableState: WritableState {
+7|kyro360  |       highWaterMark: 65536,
+7|kyro360  |       length: 0,
+7|kyro360  |       corked: 0,
+7|kyro360  |       onwrite: [Function: bound onwrite],
+7|kyro360  |       writelen: 0,
+7|kyro360  |       bufferedIndex: 0,
+7|kyro360  |       pendingcb: 0,
+7|kyro360  |       [Symbol(kState)]: 17581054,
+7|kyro360  |       [Symbol(kBufferedValue)]: null,
+7|kyro360  |       [Symbol(kErroredValue)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _maxListeners: undefined,
+7|kyro360  |     _options: {
+7|kyro360  |       maxRedirects: 21,
+7|kyro360  |       maxBodyLength: Infinity,
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       path: '/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       method: 'GET',
+7|kyro360  |       headers: [Object: null prototype],
+7|kyro360  |       agents: [Object],
+7|kyro360  |       auth: undefined,
+7|kyro360  |       family: undefined,
+7|kyro360  |       beforeRedirect: [Function: _W0],
+7|kyro360  |       beforeRedirects: [Object],
+7|kyro360  |       http2Options: undefined,
+7|kyro360  |       hostname: 'wa.mtechlivedemo.com',
+7|kyro360  |       port: '',
+7|kyro360  |       agent: undefined,
+7|kyro360  |       nativeProtocols: [Object],
+7|kyro360  |       pathname: '/api/send',
+7|kyro360  |       search: '?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec'
+7|kyro360  |     },
+7|kyro360  |     _ended: true,
+7|kyro360  |     _ending: true,
+7|kyro360  |     _redirectCount: 0,
+7|kyro360  |     _redirects: [],
+7|kyro360  |     _requestBodyLength: 0,
+7|kyro360  |     _requestBodyBuffers: [],
+7|kyro360  |     _eventsCount: 3,
+7|kyro360  |     _onNativeResponse: [Function (anonymous)],
+7|kyro360  |     _currentRequest: ClientRequest {
+7|kyro360  |       _events: [Object: null prototype],
+7|kyro360  |       _eventsCount: 2,
+7|kyro360  |       _maxListeners: undefined,
+7|kyro360  |       outputData: [],
+7|kyro360  |       outputSize: 0,
+7|kyro360  |       writable: true,
+7|kyro360  |       destroyed: true,
+7|kyro360  |       _last: true,
+7|kyro360  |       chunkedEncoding: false,
+7|kyro360  |       shouldKeepAlive: true,
+7|kyro360  |       maxRequestsOnConnectionReached: false,
+7|kyro360  |       _defaultKeepAlive: true,
+7|kyro360  |       useChunkedEncodingByDefault: false,
+7|kyro360  |       sendDate: false,
+7|kyro360  |       _removedConnection: false,
+7|kyro360  |       _removedContLen: false,
+7|kyro360  |       _removedTE: false,
+7|kyro360  |       strictContentLength: false,
+7|kyro360  |       _contentLength: 0,
+7|kyro360  |       _hasBody: true,
+7|kyro360  |       _trailer: '',
+7|kyro360  |       finished: true,
+7|kyro360  |       _headerSent: true,
+7|kyro360  |       _closed: false,
+7|kyro360  |       _header: 'GET /api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec HTTP/1.1\r\n' +
+7|kyro360  |         'Accept: application/json, text/plain, */*\r\n' +
+7|kyro360  |         'User-Agent: axios/1.13.2\r\n' +
+7|kyro360  |         'Accept-Encoding: gzip, compress, deflate, br\r\n' +
+7|kyro360  |         'Host: wa.mtechlivedemo.com\r\n' +
+7|kyro360  |         'Connection: keep-alive\r\n' +
+7|kyro360  |         '\r\n',
+7|kyro360  |       _keepAliveTimeout: 0,
+7|kyro360  |       _onPendingData: [Function: nop],
+7|kyro360  |       agent: [Agent],
+7|kyro360  |       socketPath: undefined,
+7|kyro360  |       method: 'GET',
+7|kyro360  |       maxHeaderSize: undefined,
+7|kyro360  |       insecureHTTPParser: undefined,
+7|kyro360  |       joinDuplicateHeaders: undefined,
+7|kyro360  |       path: '/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |       _ended: false,
+7|kyro360  |       res: null,
+7|kyro360  |       aborted: false,
+7|kyro360  |       timeoutCb: [Function: emitRequestTimeout],
+7|kyro360  |       upgradeOrConnect: false,
+7|kyro360  |       parser: null,
+7|kyro360  |       maxHeadersCount: null,
+7|kyro360  |       reusedSocket: false,
+7|kyro360  |       host: 'wa.mtechlivedemo.com',
+7|kyro360  |       protocol: 'https:',
+7|kyro360  |       _redirectable: [Circular *2],
+7|kyro360  |       [Symbol(shapeMode)]: false,
+7|kyro360  |       [Symbol(kCapture)]: false,
+7|kyro360  |       [Symbol(kBytesWritten)]: 0,
+7|kyro360  |       [Symbol(kNeedDrain)]: false,
+7|kyro360  |       [Symbol(corked)]: 0,
+7|kyro360  |       [Symbol(kChunkedBuffer)]: [],
+7|kyro360  |       [Symbol(kChunkedLength)]: 0,
+7|kyro360  |       [Symbol(kSocket)]: [TLSSocket],
+7|kyro360  |       [Symbol(kOutHeaders)]: [Object: null prototype],
+7|kyro360  |       [Symbol(errored)]: null,
+7|kyro360  |       [Symbol(kHighWaterMark)]: 65536,
+7|kyro360  |       [Symbol(kRejectNonStandardBodyWrites)]: false,
+7|kyro360  |       [Symbol(kUniqueHeaders)]: null,
+7|kyro360  |       [Symbol(kError)]: [Circular *1]
+7|kyro360  |     },
+7|kyro360  |     _currentUrl: 'https://wa.mtechlivedemo.com/api/send?number=917010923391&type=text&message=%E2%84%B9%EF%B8%8F+*NVR+Issue+Alert*%0A%0A*NVR:*+PSM+TEMPLE%0A*Issue:*+PSM+TEMPLE:+Video+Signal+Lost+On+Channel+D3%0A*Severity:*+LOW%0A%0APlease+check+your+Kyro+360+dashboard+for+more+details.&instance_id=691C948388F6B&access_token=691c9337d1fec',
+7|kyro360  |     _timeout: null,
+7|kyro360  |     [Symbol(shapeMode)]: true,
+7|kyro360  |     [Symbol(kCapture)]: false
+7|kyro360  |   }
+7|kyro360  | }
