@@ -139,10 +139,12 @@ function parseEmailContent(subject: string, body: string): ParsedIssue {
 }
 
 async function createNotificationsForIssue(issue: { nvrId: number | null; providerId: number | null; customerId: string | null; id: number; summary: string; severity: string; nvrName?: string }) {
-  const notificationPromises: Promise<unknown>[] = [];
+  // DB writes are awaited (fast, local). External sends (WhatsApp/Push) are fire-and-forget
+  // so a slow third-party gateway can never stall email ingestion.
+  const dbWrites: Promise<unknown>[] = [];
+  const externalSends: Array<() => Promise<unknown>> = [];
   const severityLabel = issue.severity === "high" ? "Critical" : issue.severity === "medium" ? "Warning" : "Info";
 
-  // Import notification services
   const { sendNvrIssueAlert } = await import("./whatsapp");
   const { sendNvrIssuePushNotification } = await import("./pushNotification");
 
@@ -155,28 +157,28 @@ async function createNotificationsForIssue(issue: { nvrId: number | null; provid
       title: `${severityLabel}: NVR Issue Detected`,
       message: issue.summary,
     };
-    notificationPromises.push(storage.createNotification(notification));
+    dbWrites.push(storage.createNotification(notification));
 
-    // Send WhatsApp alert to customer
     const customer = await storage.getUser(issue.customerId);
     if (customer?.phoneNumber) {
-      notificationPromises.push(
-        sendNvrIssueAlert(customer.phoneNumber, {
+      const phone = customer.phoneNumber;
+      externalSends.push(() =>
+        sendNvrIssueAlert(phone, {
           nvrName: issue.nvrName || "Unknown NVR",
           issueType: "nvr_issue",
           severity: issue.severity,
           summary: issue.summary,
-        }).catch(err => console.error("[WhatsApp] Customer alert failed:", err))
+        }).catch(err => console.error("[WhatsApp] Customer alert failed:", err?.message || err))
       );
     }
 
-    // Send push notification to customer
-    notificationPromises.push(
-      sendNvrIssuePushNotification(issue.customerId, {
+    const customerId = issue.customerId;
+    externalSends.push(() =>
+      sendNvrIssuePushNotification(customerId, {
         nvrName: issue.nvrName || "Unknown NVR",
         summary: issue.summary,
         severity: issue.severity,
-      }, "customer").catch(err => console.error("[Push] Customer alert failed:", err))
+      }, "customer").catch(err => console.error("[Push] Customer alert failed:", err?.message || err))
     );
   }
 
@@ -191,33 +193,41 @@ async function createNotificationsForIssue(issue: { nvrId: number | null; provid
         title: `${severityLabel}: Customer NVR Issue`,
         message: issue.summary,
       };
-      notificationPromises.push(storage.createNotification(notification));
+      dbWrites.push(storage.createNotification(notification));
 
-      // Send WhatsApp alert to provider
       const providerUser = await storage.getUser(provider.userId);
       if (providerUser?.phoneNumber) {
-        notificationPromises.push(
-          sendNvrIssueAlert(providerUser.phoneNumber, {
+        const phone = providerUser.phoneNumber;
+        externalSends.push(() =>
+          sendNvrIssueAlert(phone, {
             nvrName: issue.nvrName || "Unknown NVR",
             issueType: "nvr_issue",
             severity: issue.severity,
             summary: issue.summary,
-          }).catch(err => console.error("[WhatsApp] Provider alert failed:", err))
+          }).catch(err => console.error("[WhatsApp] Provider alert failed:", err?.message || err))
         );
       }
 
-      // Send push notification to provider
-      notificationPromises.push(
-        sendNvrIssuePushNotification(provider.userId, {
+      const providerUserId = provider.userId;
+      externalSends.push(() =>
+        sendNvrIssuePushNotification(providerUserId, {
           nvrName: issue.nvrName || "Unknown NVR",
           summary: issue.summary,
           severity: issue.severity,
-        }, "provider").catch(err => console.error("[Push] Provider alert failed:", err))
+        }, "provider").catch(err => console.error("[Push] Provider alert failed:", err?.message || err))
       );
     }
   }
 
-  await Promise.all(notificationPromises);
+  // Wait for DB writes to complete
+  await Promise.all(dbWrites);
+
+  // Fire external sends in the background — do not await
+  for (const send of externalSends) {
+    setImmediate(() => {
+      send().catch(() => {});
+    });
+  }
 }
 
 async function processEmail(mail: ParsedMail): Promise<void> {

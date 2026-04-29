@@ -51,7 +51,7 @@ export async function sendWhatsAppMessage(
         instance_id: config.instanceId,
         access_token: config.accessToken,
       },
-      timeout: 10000,
+      timeout: 5000,
     });
 
     const isSuccess = response.data?.status === "success";
@@ -61,8 +61,10 @@ export async function sendWhatsAppMessage(
       console.error(`[WhatsApp] API returned non-success status for ${formattedNumber}:`, response.data);
     }
     return isSuccess;
-  } catch (error) {
-    console.error("[WhatsApp] Failed to send message:", error);
+  } catch (error: any) {
+    const code = error?.code || "UNKNOWN";
+    const msg = error?.message || String(error);
+    console.error(`[WhatsApp] Failed to send message (${code}): ${msg}`);
     return false;
   }
 }
