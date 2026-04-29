@@ -1,0 +1,229 @@
+PORT=3000
+# ...plus your WhatsApp, Razorpay, IMAP, object storage vars
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com# nano .env
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com# pm2 delete kyro360
+pm2 start npm --name kyro360 -- start
+pm2 save
+pm2 logs kyro360 --lines 50
+[PM2] Applying action deleteProcessId on app [kyro360](ids: [ 1 ])
+[PM2] [kyro360](1) ✓
+┌────┬─────────────────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name                    │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼─────────────────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ 3  │ dynamic-green-energy    │ default     │ 1.0.0   │ cluster │ 7939     │ 2m     │ 1    │ online    │ 0%       │ 78.8mb   │ root     │ disabled │
+│ 4  │ dynamic-green-energy    │ default     │ 1.0.0   │ cluster │ 7949     │ 2m     │ 1    │ online    │ 0%       │ 79.8mb   │ root     │ disabled │
+│ 5  │ fish-market-pro         │ default     │ 1.0.0   │ cluster │ 8071     │ 2m     │ 1    │ online    │ 0%       │ 111.4mb  │ root     │ disabled │
+│ 2  │ fitro360                │ default     │ 1.0.0   │ fork    │ 7947     │ 2m     │ 1    │ online    │ 0%       │ 81.5mb   │ root     │ disabled │
+│ 0  │ kuralai                 │ default     │ 1.0.0   │ fork    │ 7925     │ 2m     │ 1    │ online    │ 0%       │ 121.6mb  │ root     │ disabled │
+└────┴─────────────────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+[PM2] Starting /root/.nvm/versions/node/v22.22.0/bin/npm in fork_mode (1 instance)
+[PM2] Done.
+┌────┬─────────────────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name                    │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼─────────────────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ 3  │ dynamic-green-energy    │ default     │ 1.0.0   │ cluster │ 7939     │ 2m     │ 1    │ online    │ 0%       │ 78.8mb   │ root     │ disabled │
+│ 4  │ dynamic-green-energy    │ default     │ 1.0.0   │ cluster │ 7949     │ 2m     │ 1    │ online    │ 0%       │ 79.8mb   │ root     │ disabled │
+│ 5  │ fish-market-pro         │ default     │ 1.0.0   │ cluster │ 8071     │ 2m     │ 1    │ online    │ 0%       │ 111.4mb  │ root     │ disabled │
+│ 2  │ fitro360                │ default     │ 1.0.0   │ fork    │ 7947     │ 2m     │ 1    │ online    │ 0%       │ 81.5mb   │ root     │ disabled │
+│ 0  │ kuralai                 │ default     │ 1.0.0   │ fork    │ 7925     │ 2m     │ 1    │ online    │ 0%       │ 121.6mb  │ root     │ disabled │
+│ 6  │ kyro360                 │ default     │ 0.39.7  │ fork    │ 8673     │ 0s     │ 0    │ online    │ 0%       │ 20.8mb   │ root     │ disabled │
+└────┴─────────────────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+[PM2] Saving current process list...
+[PM2] Successfully saved in /root/.pm2/dump.pm2
+[TAILING] Tailing last 50 lines for [kyro360] process (change the value with --lines option)
+/root/.pm2/logs/kyro360-out.log last 50 lines:
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+6|kyro360  | 
+6|kyro360  | > rest-express@1.0.0 start
+6|kyro360  | > NODE_ENV=production node dist/index.cjs
+6|kyro360  | 
+
+/root/.pm2/logs/kyro360-error.log last 50 lines:
+6|kyro360  | imaryKey(),userId:l0("user_id").references(()=>x0.id).notNull(),adminRoleId:V0("admin_role_id").references(()=>rn.id).notNull(),assignedAt:u0("assigned_at").defaultNow(),assignedBy:l0("assigned_by").references(()=>x0.id)}),CB0=ve(rn).omit({id:!0,createdAt:!0,updatedAt:!0}),DB0=ve(ur).omit({id:!0,assignedAt:!0}),Sr=ie("broadcast_templates",{id:de("id").primaryKey(),name:l0("name",{length:100}).notNull(),content:i0("content").notNull(),channel:l0("channel",{length:20}).notNull().default("both"),category:l0("category",{length:50}),isActive:gt("is_active").default(!0),createdBy:l0("created_by").references(()=>x0.id),createdAt:u0("created_at").defaultNow(),updatedAt:u0("updated_at").defaultNow()}),Fr=ie("broadcast_campaigns",{id:de("id").primaryKey(),name:l0("name",{length:255}).notNull(),message:i0("message").notNull(),channel:l0("channel",{length:20}).notNull(),audienceType:l0("audience_type",{length:50}).notNull(),audienceFilter:Za("audience_filter").$type(),templateId:V0("template_id").references(()=>Sr.id),status:l0("status",{length:20}).notNull().default("draft"),scheduledAt:u0("scheduled_at"),startedAt:u0("started_at"),completedAt:u0("completed_at"),totalRecipients:V0("total_recipients").default(0),sentCount:V0("sent_count").default(0),deliveredCount:V0("delivered_count").default(0),failedCount:V0("failed_count").default(0),createdBy:l0("created_by").references(()=>x0.id).notNull(),createdAt:u0("created_at").defaultNow(),updatedAt:u0("updated_at").defaultNow()}),si=ie("broadcast_recipients",{id:de("id").primaryKey(),campaignId:V0("campaign_id").references(()=>Fr.id).notNull(),userId:l0("user_id").references(()=>x0.id),phoneNumber:l0("phone_number",{length:20}).notNull(),recipientName:l0("recipient_name",{length:255}),recipientType:l0("recipient_type",{length:20}),whatsappStatus:l0("whatsapp_status",{length:20}).default("pending"),smsStatus:l0("sms_status",{length:20}).default("pending"),whatsappSentAt:u0("whatsapp_sent_at"),smsSentAt:u0("sms_sent_at"),errorMessage:i0("error_message"),createdAt:u0("created_at").defaultNow()},x=>({campaignIdIdx:v4("broadcast_recipients_campaign_id_idx").on(x.campaignId)})),_B0=ve(Sr).omit({id:!0,createdAt:!0,updatedAt:!0}),SB0=ve(Fr).omit({id:!0,createdAt:!0,updatedAt:!0,status:!0,startedAt:!0,completedAt:!0,totalRecipients:!0,sentCount:!0,deliveredCount:!0,failedCount:!0}),FB0=ve(si).omit({id:!0,createdAt:!0}),S0={DASHBOARD_VIEW:"dashboard:view",CUSTOMERS_VIEW:"customers:view",CUSTOMERS_MANAGE:"customers:manage",PARTNERS_VIEW:"partners:view",PARTNERS_MANAGE:"partners:manage",PRODUCTS_VIEW:"products:view",PRODUCTS_MANAGE:"products:manage",ORDERS_VIEW:"orders:view",ORDERS_MANAGE:"orders:manage",LEADS_VIEW:"leads:view",LEADS_MANAGE:"leads:manage",LEADS_ASSIGN:"leads:assign",BILLING_VIEW:"billing:view",BILLING_MANAGE:"billing:manage",NVRS_VIEW:"nvrs:view",NVRS_MANAGE:"nvrs:manage",NVR_ISSUES_VIEW:"nvr_issues:view",NVR_ISSUES_MANAGE:"nvr_issues:manage",WORKERS_VIEW:"workers:view",WORKERS_MANAGE:"workers:manage",PLANS_VIEW:"plans:view",PLANS_MANAGE:"plans:manage",SETTINGS_VIEW:"settings:view",SETTINGS_MANAGE:"settings:manage",SUPPORT_VIEW:"support:view",SUPPORT_MANAGE:"support:manage",ROLES_VIEW:"roles:view",ROLES_MANAGE:"roles:manage",BROADCAST_VIEW:"broadcast:view",BROADCAST_MANAGE:"broadcast:manage"}});var TB0,kB0,z,SW=e0(()=>{"use strict";aW();S8();C9();({Pool:TB0}=Xa);if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL must be set. Did you forget to provision a database?");kB0=new TB0({connectionString:process.env.DATABASE_URL}),z=E9(kB0,{schema:UB})});var $B,C,r2=e0(()=>{"use strict";SW();C9();w4();$B=class{async getUser(e){let[t]=await z.select().from(x0).where(V(x0.id,e));return t}async getUserByUsername(e){let[t]=await z.select().from(x0).where(V(x0.username,e));return t}async createUser(e){let[t]=await z.insert(x0).values(e).returning();return t}async getUserByPhone(e){let[t]=await z.select().from(x0).where(V(x0.phoneNumber,e));return t}async updateUser(e,t){let[n]=await z.update(x0).set(t).where(V(x0.id,e)).returning();return n}async deleteUser(e){await z.delete(x0).where(V(x0.id,e))}async canDeleteUser(e){let t=await z.select({count:G`count(*)::int`}).from(_0).where(V(_0.customerId,e));if(t[0]?.count>0)return{canDelete:!1,reason:`Customer has ${t[0].count} service request(s)`};let n=await z.select({count:G`count(*)::int`}).from(X0).where(V(X0.userId,e));return n[0]?.count>0?{canDelete:!1,reason:`Customer has ${n[0].count} order(s)`}:{canDelete:!0}}async upgradeCustomerToPartner(e){let[t]=await z.select().from(x0).where(V(x0.id,e));if(!t)throw new Error("User not found");if(t.role!=="customer")throw new Error("User is not a customer");return await z.transaction(async n=>{await n.update(x0).set({role:"provider"}).where(V(x0.id,e));let[r]=await n.insert(Y).values({userId:e,ownerName:t.fullName||"",shopName:"",shopAddress:t.address||"",shopDistrict:t.district||"",shopCity:t.city||"",shopPinCode:"",shopContact:t.phoneNumber||"",bio:"",isAvailable:!0,isVerified:!1,subscriptionActive:!1,requestTypes:[],serviceTypes:[]}).returning();return r})}async getUsersByRole(e){return await z.select().from(x0).where(V(x0.role,e))}async getAllUsers(){return await z.select().from(x0)}async getCustomersWithFilters(e){let{search:t,district:n,city:r,page:i=1,limit:a=20}=e,s=[V(x0.role,"customer")];t&&s.push(Es(Xx(x0.fullName,`%${t}%`),Xx(x0.phoneNumber,`%${t}%`),Xx(x0.email,`%${t}%`))),n&&s.push(Xx(x0.district,n)),r&&s.push(Xx(x0.city,r));let o=(i-1)*a,l=await z.select().from(x0).where(oe(...s)).limit(a).offset(o),u=(await z.select({count:G`count(*)::int`}).from(x0).where(oe(...s)))[0]?.count||0;return{data:l,total:u}}async getDashboardStats(){let[e]=await z.select({total:G`count(*)::int`,new:G`count(*) filter (where ${_0.status} = 'new')::int`,completed:G`count(*) filter (where ${_0.status} = 'completed')::int`}).from(_0),[t]=await z.select({count:G`count(*)::int`}).from(Y),[n]=await z.select({count:G`count(*) filter (where ${x0.role} = 'customer')::int`}).from(x0),[r]=await z.select({count:G`count(*)::int`}).from(E0),[i]=await z.select({count:G`count(*)::int`}).from(X0),[a]=await z.select({total:G`coalesce(sum(${X0.total}), 0)::numeric`}).from(X0).where(V(X0.paymentStatus,"paid")),s=await z.select({status:_0.status,count:G`count(*)::int`}).from(_0).groupBy(_0.status),o=await z.select({month:G`to_char(${X0.createdAt}, 'YYYY-MM')`,amount:G`coalesce(sum(${X0.total}), 0)::numeric`}).from(X0).where(V(X0.paymentStatus,"paid")).groupBy(G`to_char(${X0.createdAt}, 'YYYY-MM')`).orderBy(G`to_char(${X0.createdAt}, 'YYYY-MM')`).limit(12),l=await z.select({month:G`to_char(${_0.createdAt}, 'YYYY-MM')`,count:G`count(*)::int`}).from(_0).groupBy(G`to_char(${_0.createdAt}, 'YYYY-MM')`).orderBy(G`to_char(${_0.createdAt}, 'YYYY-MM')`).limit(12);return{totalLeads:e?.total||0,newLeads:e?.new||0,completedLeads:e?.completed||0,totalProviders:t?.count||0,totalCustomers:n?.count||0,totalNvrs:r?.count||0,totalSales:Number(a?.total)||0,totalOrders:i?.count||0,leadsByStatus:s.map(d=>({status:d.status||"unknown",count:d.count})),salesByMonth:o.map(d=>({month:d.month||"",amount:Number(d.amount)})),leadsByMonth:l.map(d=>({month:d.month||"",count:d.count}))}}async getCustomersByReferredProvider(e){return await z.select().from(x0).where(V(x0.referredByProviderId,String(e)))}async getUsersByIds(e){return e.length===0?[]:await z.select().from(x0).where(sr(x0.id,e))}async getProvider(e){let[t]=await z.select().from(Y).where(V(Y.id,e));return t}async getProviderByUserId(e){let[t]=await z.select().from(Y).where(V(Y.userId,e));return t}async getProviderByShopContact(e){let[t]=await z.select().from(Y).where(V(Y.shopContact,e));return t}async setImpersonationToken(e,t){await z.execute(G`
+6|kyro360  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+6|kyro360  | 
+6|kyro360  | Error: DATABASE_URL must be set. Did you forget to provision a database?
+6|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:133856
+6|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:231
+6|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:134049
+6|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:231
+6|kyro360  |     at Object.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:9360)
+6|kyro360  |     at Module._compile (node:internal/modules/cjs/loader:1706:14)
+6|kyro360  |     at Object..js (node:internal/modules/cjs/loader:1839:10)
+6|kyro360  |     at Module.load (node:internal/modules/cjs/loader:1441:32)
+6|kyro360  |     at Function._load (node:internal/modules/cjs/loader:1263:12)
+6|kyro360  |     at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_51_635Z-debug-0.log
+
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_51_842Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_52_010Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_52_189Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_52_359Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_52_534Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_52_702Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_52_874Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_53_049Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_53_214Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_53_384Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_53_552Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_53_719Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_53_892Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_54_058Z-debug-0.log
+6|kyro360  | npm error code ENOENT
+6|kyro360  | npm error syscall open
+6|kyro360  | npm error path /home/kyro360/htdocs/www.kyro360.com/package.json
+6|kyro360  | npm error errno -2
+6|kyro360  | npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/kyro360/htdocs/www.kyro360.com/package.json'
+6|kyro360  | npm error enoent This is related to npm not being able to find a file.
+6|kyro360  | npm error enoent
+6|kyro360  | npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-29T15_24_54_224Z-debug-0.log
