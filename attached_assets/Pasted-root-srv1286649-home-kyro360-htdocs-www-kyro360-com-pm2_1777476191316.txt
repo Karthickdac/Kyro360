@@ -1,0 +1,152 @@
+root@srv1286649:/home/kyro360/htdocs/www.kyro360.com# pm2 list                 # see what's running and current status
+pm2 logs                 # tail live logs from all processes
+pm2 logs --lines 200     # last 200 lines
+pm2 reload kyro360       # reload only the kyro360 process (zero-downtime)
+pm2 restart kyro360      # full restart of just kyro360
+pm2 save                 # save current process list (so it survives reboot)
+┌────┬─────────────────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name                    │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼─────────────────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ 3  │ dynamic-green-energy    │ default     │ 1.0.0   │ cluster │ 7939     │ 35s    │ 1    │ online    │ 0%       │ 77.3mb   │ root     │ disabled │
+│ 4  │ dynamic-green-energy    │ default     │ 1.0.0   │ cluster │ 7949     │ 35s    │ 1    │ online    │ 0%       │ 78.1mb   │ root     │ disabled │
+│ 5  │ fish-market-pro         │ default     │ 1.0.0   │ cluster │ 8071     │ 32s    │ 1    │ online    │ 0%       │ 109.7mb  │ root     │ disabled │
+│ 2  │ fitro360                │ default     │ 1.0.0   │ fork    │ 7947     │ 35s    │ 1    │ online    │ 0%       │ 79.8mb   │ root     │ disabled │
+│ 0  │ kuralai                 │ default     │ 1.0.0   │ fork    │ 7925     │ 35s    │ 1    │ online    │ 0%       │ 151.1mb  │ root     │ disabled │
+│ 1  │ kyro360                 │ default     │ 0.39.7  │ fork    │ 0        │ 0      │ 323  │ errored   │ 0%       │ 0b       │ root     │ disabled │
+└────┴─────────────────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+[TAILING] Tailing last 15 lines for [all] processes (change the value with --lines option)
+/root/.pm2/pm2.log last 15 lines:
+PM2        | 2026-04-29T15:22:27: PM2 log: App [kyro360:1] online
+PM2        | 2026-04-29T15:22:27: PM2 log: App [kyro360:1] exited with code [1] via signal [SIGINT]
+PM2        | 2026-04-29T15:22:27: PM2 log: App [kyro360:1] starting in -fork mode-
+PM2        | 2026-04-29T15:22:27: PM2 log: App [kyro360:1] online
+PM2        | 2026-04-29T15:22:28: PM2 log: App [kyro360:1] exited with code [1] via signal [SIGINT]
+PM2        | 2026-04-29T15:22:28: PM2 log: App [kyro360:1] starting in -fork mode-
+PM2        | 2026-04-29T15:22:28: PM2 log: App [kyro360:1] online
+PM2        | 2026-04-29T15:22:28: PM2 log: App [kyro360:1] exited with code [1] via signal [SIGINT]
+PM2        | 2026-04-29T15:22:28: PM2 log: App [kyro360:1] starting in -fork mode-
+PM2        | 2026-04-29T15:22:28: PM2 log: App [kyro360:1] online
+PM2        | 2026-04-29T15:22:29: PM2 log: App [kyro360:1] exited with code [1] via signal [SIGINT]
+PM2        | 2026-04-29T15:22:29: PM2 log: App [kyro360:1] starting in -fork mode-
+PM2        | 2026-04-29T15:22:29: PM2 log: App [kyro360:1] online
+PM2        | 2026-04-29T15:22:29: PM2 log: App [kyro360:1] exited with code [1] via signal [SIGINT]
+PM2        | 2026-04-29T15:22:29: PM2 log: Script /root/.nvm/versions/node/v22.22.0/bin/npm had too many unstable restarts (16). Stopped. "errored"
+
+/root/.pm2/logs/fitro360-out.log last 15 lines:
+2|fitro360 | > rest-express@1.0.0 start
+2|fitro360 | > NODE_ENV=production node dist/index.cjs
+2|fitro360 | 
+2|fitro360 | 
+2|fitro360 | > rest-express@1.0.0 start
+2|fitro360 | > NODE_ENV=production node dist/index.cjs
+2|fitro360 | 
+2|fitro360 | 
+2|fitro360 | > rest-express@1.0.0 start
+2|fitro360 | > NODE_ENV=production node dist/index.cjs
+2|fitro360 | 
+2|fitro360 | 
+2|fitro360 | > rest-express@1.0.0 start
+2|fitro360 | > NODE_ENV=production node dist/index.cjs
+2|fitro360 | 
+
+/root/.pm2/logs/kuralai-error.log last 15 lines:
+/var/log/dge/error-3.log last 15 lines:
+/var/log/dge/error-4.log last 15 lines:
+/root/.pm2/logs/fish-market-pro-error-5.log last 15 lines:
+/var/log/dge/out-3.log last 15 lines:
+3|dynamic- | 2026-04-29 14:55:04: 2:55:04 PM [express] serving on port 6000
+3|dynamic- | 2026-04-29 15:11:01: 3:11:01 PM [express] serving on port 6000
+3|dynamic- | 2026-04-29 15:15:37: 3:15:37 PM [express] serving on port 6000
+3|dynamic- | 2026-04-29 15:19:37: 3:19:37 PM [express] serving on port 6000
+3|dynamic- | 2026-04-29 15:22:21: 3:22:21 PM [express] serving on port 6000
+
+/root/.pm2/logs/fitro360-error.log last 15 lines:
+2|fitro360 |     at Object..js (node:internal/modules/cjs/loader:1839:10)
+2|fitro360 |     at Module.load (node:internal/modules/cjs/loader:1441:32)
+2|fitro360 |     at Function._load (node:internal/modules/cjs/loader:1263:12)
+2|fitro360 |     at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+2|fitro360 | Error: DATABASE_URL must be set
+2|fitro360 |     at /home/fitro360/htdocs/www.fitro360.com/fitro360/dist/index.cjs:80:119305
+2|fitro360 |     at /home/fitro360/htdocs/www.fitro360.com/fitro360/dist/index.cjs:1:225
+2|fitro360 |     at /home/fitro360/htdocs/www.fitro360.com/fitro360/dist/index.cjs:80:119463
+2|fitro360 |     at /home/fitro360/htdocs/www.fitro360.com/fitro360/dist/index.cjs:1:225
+2|fitro360 |     at Object.<anonymous> (/home/fitro360/htdocs/www.fitro360.com/fitro360/dist/index.cjs:80:138837)
+2|fitro360 |     at Module._compile (node:internal/modules/cjs/loader:1706:14)
+2|fitro360 |     at Object..js (node:internal/modules/cjs/loader:1839:10)
+2|fitro360 |     at Module.load (node:internal/modules/cjs/loader:1441:32)
+2|fitro360 |     at Function._load (node:internal/modules/cjs/loader:1263:12)
+2|fitro360 |     at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+
+/var/log/dge/out-4.log last 15 lines:
+4|dynamic- | 2026-04-29 14:55:04: 2:55:04 PM [express] serving on port 6000
+4|dynamic- | 2026-04-29 15:11:01: 3:11:01 PM [express] serving on port 6000
+4|dynamic- | 2026-04-29 15:15:38: 3:15:38 PM [express] serving on port 6000
+4|dynamic- | 2026-04-29 15:19:37: 3:19:37 PM [express] serving on port 6000
+4|dynamic- | 2026-04-29 15:22:21: 3:22:21 PM [express] serving on port 6000
+
+/root/.pm2/logs/kuralai-out.log last 15 lines:
+]: Retry scheduler: processed 2 calls
+]: 📦 Serving dashboard from build directory
+]: ✅ Database connected
+]: ✅ WebSocket server initialized
+]: Retry scheduler started (runs every minute)
+]: ✅ Retry scheduler started
+]: 🚀 KuralAI server running on port 500
+]:    Environment: production
+]:    App URL: https://www.artificialintellizence.com
+]: ElevenLabs TTS completed in 280ms for 51 chars
+]: ElevenLabs TTS completed in 307ms for 82 chars
+]: ElevenLabs TTS completed in 311ms for 61 chars
+]: ElevenLabs TTS completed in 319ms for 69 chars
+]: ElevenLabs TTS completed in 352ms for 85 chars
+]: ✅ Pre-warmed 5 static TTS phrases
+
+/root/.pm2/logs/fish-market-pro-out-5.log last 15 lines:
+5|fish-mar |   severity_local: 'WARNING',
+5|fish-mar |   severity: 'WARNING',
+5|fish-mar |   code: '53100',
+5|fish-mar |   message: 'could not create relation-cache initialization file "global/pg_internal.init.37618": No space left on device',
+5|fish-mar |   detail: "Continuing anyway, but there's something wrong.",
+5|fish-mar |   file: 'relcache.c',
+5|fish-mar |   line: '6496',
+5|fish-mar |   routine: 'write_relcache_init_file'
+5|fish-mar | }
+5|fish-mar | 3:15:39 PM [express] serving on port 2000
+5|fish-mar | ✓ Tamil Nadu cities already exist for shop 1
+5|fish-mar | 3:19:40 PM [express] serving on port 2000
+5|fish-mar | ✓ Tamil Nadu cities already exist for shop 1
+5|fish-mar | 3:22:24 PM [express] serving on port 2000
+5|fish-mar | Shutting down gracefully...
+
+/root/.pm2/logs/kyro360-out.log last 15 lines:
+1|kyro360  | > rest-express@1.0.0 start
+1|kyro360  | > NODE_ENV=production node dist/index.cjs
+1|kyro360  | 
+1|kyro360  | 
+1|kyro360  | > rest-express@1.0.0 start
+1|kyro360  | > NODE_ENV=production node dist/index.cjs
+1|kyro360  | 
+1|kyro360  | 
+1|kyro360  | > rest-express@1.0.0 start
+1|kyro360  | > NODE_ENV=production node dist/index.cjs
+1|kyro360  | 
+1|kyro360  | 
+1|kyro360  | > rest-express@1.0.0 start
+1|kyro360  | > NODE_ENV=production node dist/index.cjs
+1|kyro360  | 
+
+/root/.pm2/logs/kyro360-error.log last 15 lines:
+1|kyro360  | char(${X0.createdAt}, 'YYYY-MM')`).limit(12),l=await z.select({month:G`to_char(${_0.createdAt}, 'YYYY-MM')`,count:G`count(*)::int`}).from(_0).groupBy(G`to_char(${_0.createdAt}, 'YYYY-MM')`).orderBy(G`to_char(${_0.createdAt}, 'YYYY-MM')`).limit(12);return{totalLeads:e?.total||0,newLeads:e?.new||0,completedLeads:e?.completed||0,totalProviders:t?.count||0,totalCustomers:n?.count||0,totalNvrs:r?.count||0,totalSales:Number(a?.total)||0,totalOrders:i?.count||0,leadsByStatus:s.map(d=>({status:d.status||"unknown",count:d.count})),salesByMonth:o.map(d=>({month:d.month||"",amount:Number(d.amount)})),leadsByMonth:l.map(d=>({month:d.month||"",count:d.count}))}}async getCustomersByReferredProvider(e){return await z.select().from(x0).where(V(x0.referredByProviderId,String(e)))}async getUsersByIds(e){return e.length===0?[]:await z.select().from(x0).where(sr(x0.id,e))}async getProvider(e){let[t]=await z.select().from(Y).where(V(Y.id,e));return t}async getProviderByUserId(e){let[t]=await z.select().from(Y).where(V(Y.userId,e));return t}async getProviderByShopContact(e){let[t]=await z.select().from(Y).where(V(Y.shopContact,e));return t}async setImpersonationToken(e,t){await z.execute(G`
+1|kyro360  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+1|kyro360  | 
+1|kyro360  | Error: DATABASE_URL must be set. Did you forget to provision a database?
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:133856
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:231
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:70:134049
+1|kyro360  |     at /home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:1:231
+1|kyro360  |     at Object.<anonymous> (/home/kyro360/htdocs/www.kyro360.com/kyro360/dist/index.cjs:346:9360)
+1|kyro360  |     at Module._compile (node:internal/modules/cjs/loader:1706:14)
+1|kyro360  |     at Object..js (node:internal/modules/cjs/loader:1839:10)
+1|kyro360  |     at Module.load (node:internal/modules/cjs/loader:1441:32)
+1|kyro360  |     at Function._load (node:internal/modules/cjs/loader:1263:12)
+1|kyro360  |     at TracingChannel.traceSync (node:diagnostics_channel:328:14)
